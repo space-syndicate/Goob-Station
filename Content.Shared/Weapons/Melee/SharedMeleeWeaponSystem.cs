@@ -743,7 +743,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
 
         _meleeSound.PlayHitSound(target.Value, user, GetHighestDamageSound(modifiedDamage, _protoManager), hitEvent.HitSoundOverride, component);
 
-        if (damageResult.GetTotal() > FixedPoint2.Zero)
+        if (damageResult.GetTotal() > FixedPoint2.Zero && !TerminatingOrDeleted(target.Value))
         {
             DoDamageEffect(targets, user, targetXform);
             DoMeleeScreenshake(user, targets); // Goob
@@ -863,7 +863,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
             // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            if (TerminatingOrDeleted(entity) || !Blocker.CanAttack(user, entity, (weapon, component)))
             {
                 targets.RemoveAt(i);
                 continue;
@@ -933,9 +933,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
             _meleeSound.PlayHitSound(target, user, GetHighestDamageSound(appliedDamage, _protoManager), hitEvent.HitSoundOverride, component);
         }
 
+        // A hit can also destroy another target in the same swing.
+        targets.RemoveAll(entity => TerminatingOrDeleted(entity));
         DoMeleeScreenshake(user, targets); // Goob
 
-        if (appliedDamage.GetTotal() > FixedPoint2.Zero)
+        if (appliedDamage.GetTotal() > FixedPoint2.Zero && targets.Count > 0)
         {
             DoDamageEffect(targets, user, Transform(targets[0]));
         }
