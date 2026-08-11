@@ -309,7 +309,7 @@ public abstract class SharedItemSystem : EntitySystem
                         // Funkystation - We found it in a pocket.
                         wasInPocket = true;
 
-                        if (!_inventory.CanEquip(container.Owner, uid, slot.Name, out var _, slot))
+                        if (!_inventory.CanEquip(container.Owner, uid, slot.Name, out _, slot, assumeEmpty: true))
                         {
                             // Funkystation - It no longer fits, so try to hand it to whoever toggled it.
                             _transform.AttachToGridOrMap(uid);
