@@ -1,0 +1,60 @@
+- type: entity
+  name: stunbaton "Pups"
+  parent: BaseItem
+  id: StunbatonShitSec
+  description: 
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Weapons/Melee/stunbaton.rsi
+    state: icon
+  - type: MeleeWeapon
+    animationRotation: -135
+    heavyStaminaCost: 15
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 10
+        Structural: 2.5
+    soundHit:
+      collection: MetalThud
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 10
+        Structural: 2.5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 0.9
+    baseSprintSpeed: 0.9
+  - type: Tag
+    tags:
+    - IdioSec
+    - Medal
+  - type: StaminaDamageOnHit
+    damage: 18
+  - type: MeleeThrowOnHit
+    distance: 2
+    speed: 6
+  - type: Item
+    size: Normal
+    storedRotation: 90
+    shape:
+    - 0,0,0,8
+    storedSprite:
+      state: storage
+      sprite: _CorvaxGoob/Objects/Weapons/Melee/stunbaton.rsi
+  - type: Tool
+    qualities:
+    - Rolling
+    - Hammer
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+  - type: SelfUnremovableClothing
+  - type: SelfEquipOnly
+  - type: UseDelay
+    delay: 1
+  - type: PhysicalComposition
+    materialComposition:
+      Wood: 750
