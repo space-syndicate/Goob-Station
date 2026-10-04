@@ -443,7 +443,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         return AttemptAttack(user,
             weaponUid,
             weapon,
-            new HeavyAttackEvent(GetNetEntity(weaponUid), GetNetEntityList(targets), GetNetCoordinates(coordinates)),
+            new HeavyAttackEvent(GetNetEntity(weaponUid), GetNetEntitySet(targets.ToHashSet()), GetNetCoordinates(coordinates)),
             null);
     }
 
@@ -769,7 +769,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
 
         var damage = GetDamage(meleeUid, user, component);
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
-        var entities = GetEntityList(ev.Entities);
+        var entities = GetEntitySet(ev.Entities);
 
         if (entities.Count == 0)
         {
@@ -794,42 +794,21 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
             return true;
         }
 
-        // Naughty input
         if (entities.Count > MaxTargets)
-        {
-            entities.RemoveRange(MaxTargets, entities.Count - MaxTargets);
-        }
+            entities = entities.Take(MaxTargets).ToHashSet();
 
-        // Validate client
-        for (var i = entities.Count - 1; i >= 0; i--)
-        {
-            // Goob Fix Start
-            var entity = entities[i];
+        entities.RemoveWhere(entity => !entity.IsValid() || TerminatingOrDeleted(entity) ||
+            !ArcRaySuccessful(entity,
+                userPos,
+                direction.ToWorldAngle(),
+                component.Angle,
+                distance,
+                userXform.MapID,
+                user,
+                session));
 
-            if (!entity.IsValid() || TerminatingOrDeleted(entity))
-            {
-                entities.RemoveAt(i);
-                continue;
-            }
-            // Goob Fix End
-
-            if (ArcRaySuccessful(entity,
-                    userPos,
-                    direction.ToWorldAngle(),
-                    component.Angle,
-                    distance,
-                    userXform.MapID,
-                    user,
-                    session))
-            {
-                continue;
-            }
-
-            // Bad input
-            entities.RemoveAt(i);
-        }
-
-        var targets = new List<EntityUid>();
+        // Goob melee effects index the validated targets and apply damage in reverse order.
+        var targets = new List<EntityUid>(entities.Count);
         var damageQuery = GetEntityQuery<DamageableComponent>();
 
         foreach (var entity in entities)
