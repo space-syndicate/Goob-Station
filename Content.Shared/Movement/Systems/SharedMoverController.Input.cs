@@ -187,7 +187,7 @@ namespace Content.Shared.Movement.Systems
 
             // Shitmed Change Start
             var xform = XformQuery.GetComponent(uid);
-            if (TryComp(uid, out RelayInputMoverComponent? relay)
+            if (TryComp(uid, out RelayInputMoverComponent? relay) && relay.Running
                  && TryComp(relay.RelayEntity, out TransformComponent? relayXform)
                  && MoverQuery.TryGetComponent(relay.RelayEntity, out var relayMover))
                 xform = relayXform;
@@ -333,7 +333,7 @@ namespace Content.Shared.Movement.Systems
             // the same as us.
 
             // TODO: Should move this into HandleMobMovement itself.
-            if (TryComp<RelayInputMoverComponent>(entity, out var relayMover))
+            if (TryComp<RelayInputMoverComponent>(entity, out var relayMover) && relayMover.Running)
             {
                 DebugTools.Assert(relayMover.RelayEntity != entity);
                 DebugTools.AssertNotNull(relayMover.RelayEntity);
@@ -386,7 +386,7 @@ namespace Content.Shared.Movement.Systems
         {
             MoverQuery.TryGetComponent(uid, out var moverComp);
 
-            if (TryComp<RelayInputMoverComponent>(uid, out var relayMover))
+            if (TryComp<RelayInputMoverComponent>(uid, out var relayMover) && relayMover.Running)
             {
                 // if we swap to relay then stop our existing input if we ever change back.
                 if (moverComp != null)
