@@ -101,15 +101,6 @@ public abstract partial class SharedGunSystem
         }
         // CorvaxGoob-Skills-End
 
-        userImpulse = true;
-
-        /* Goobstation - moved lower
-        // If applicable, this ensures the projectile is parented to grid on spawn, instead of the map.
-        var fromEnt = MapSystem.TryFindGridAt(fromMap, out var gridUid, out _)
-            ? TransformSystem.WithEntityId(fromCoordinates, gridUid)
-            : new EntityCoordinates(MapSystem.GetMapOrInvalid(fromMap.MapId), fromMap.Position);
-        */
-
         var toMapBeforeRecoil = toMap; // Goobstation
 
         // Update shot based on the recoil
@@ -142,6 +133,13 @@ public abstract partial class SharedGunSystem
             : new EntityCoordinates(MapSystem.GetMapOrInvalid(fromMap.MapId), fromMap.Position);
         // Goobstation End
 
+        if (!fromEnt.EntityId.Valid)
+        {
+            Log.Warning($"Tried to fire gun {ToPrettyString(gun)} at entity coordinates with an invalid EntityUid.");
+            return;
+        }
+
+        userImpulse = true;
         var gunVelocity = Physics.GetMapLinearVelocity(fromEnt);
 
         // camera recoil goes opposite of where you shoot
