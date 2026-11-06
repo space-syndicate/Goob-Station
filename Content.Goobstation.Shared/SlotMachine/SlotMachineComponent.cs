@@ -25,6 +25,7 @@ public sealed partial class SlotMachineComponent : Component
 
     // CorvaxGoob-DiceOfFate End
 
+    [DataField, AutoNetworkedField]
     public int SpinCost = 250;
 
     public EntProtoId? EmagSpawnEntity;
@@ -40,6 +41,9 @@ public sealed partial class SlotMachineComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool IsSpinning;
+
+    [ViewVariables]
+    public EntityUid? Spinner;
 }
 
 [Serializable, NetSerializable]
