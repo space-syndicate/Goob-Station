@@ -5,13 +5,13 @@ ent-ClothingModsuitGauntletsCorporate = перчатки корпоративн�
     .desc = Пара перчаток, изготовленных для корпоративного скафандра MOD.
 
 ent-ClothingModsuitHelmetCorporate = шлем корпоративного MOD
-    .desc = Ультрасовременный шлем, разработанный NanoTrasen для корпоративного скафандра MOD. Оснащён встроенным визором.
+    .desc = Передовой шлем, разработанный NanoTrasen для корпоративного скафандра MOD. Оснащён встроенным визором.
 
 ent-ClothingModsuitChestplateCorporate = нагрудник корпоративного MOD
-    .desc = Ультрасовременный нагрудник, разработанный NanoTrasen для корпоративного скафандра MOD. Оснащён силовыми сервоприводами для снижения нагрузки от снаряжения.
+    .desc = Передовой нагрудник, разработанный NanoTrasen для корпоративного скафандра MOD. Оснащён силовыми сервоприводами для снижения нагрузки от снаряжения.
 
 ent-ClothingModsuitBootsCorporate = ботинки корпоративного MOD
-    .desc = Ультрасовременная пара магнитных ботинок для корпоративного скафандра MOD. Пока костюм запитан, они не замедляют владельца.
+    .desc = Передовой пара магнитных ботинок для корпоративного скафандра MOD. Пока костюм запитан, они не замедляют владельца.
 
 ent-SuitStorageCorporate = { ent-SuitStorageBase }
     .suffix = Корпоративный MOD
@@ -21,23 +21,23 @@ ent-ClothingModsuitCorporateFilled = { ent-ClothingModsuitCorporate }
     .suffix = Заполненный
     .desc = { ent-ClothingModsuitCorporate.desc }
 
-ent-ClothingModsuitTrainer = блок управления MOD карьерного инструктора
-    .desc = Основной контроллер скафандра MOD карьерного инструктора.
+ent-ClothingModsuitTrainer = блок управления MOD наставника
+    .desc = Основной контроллер скафандра MOD наставника.
 
-ent-ClothingModsuitGauntletsTrainer = перчатки MOD карьерного инструктора
-    .desc = Пара перчаток, изготовленных для скафандра MOD карьерного инструктора.
+ent-ClothingModsuitGauntletsTrainer = перчатки MOD наставника
+    .desc = Пара перчаток, изготовленных для скафандра MOD наставника.
 
-ent-ClothingModsuitHelmetTrainer = шлем MOD карьерного инструктора
-    .desc = Ультрасовременный шлем, разработанный NanoTrasen для скафандра MOD карьерного инструктора. Оснащён встроенным визором.
+ent-ClothingModsuitHelmetTrainer = шлем MOD наставника
+    .desc = Передовой шлем, разработанный NanoTrasen для скафандра MOD наставника. Оснащён встроенным визором.
 
-ent-ClothingModsuitChestplateTrainer = нагрудник MOD карьерного инструктора
-    .desc = Ультрасовременный нагрудник, разработанный NanoTrasen для скафандра MOD карьерного инструктора. Оснащён силовыми сервоприводами для снижения нагрузки от снаряжения.
+ent-ClothingModsuitChestplateTrainer = нагрудник MOD наставника
+    .desc = Передовой нагрудник, разработанный NanoTrasen для скафандра MOD наставника. Оснащён силовыми сервоприводами для снижения нагрузки от снаряжения.
 
-ent-ClothingModsuitBootsTrainer = ботинки MOD карьерного инструктора
-    .desc = Ультрасовременная пара магнитных ботинок для скафандра MOD карьерного инструктора. Пока костюм запитан, они не замедляют владельца.
+ent-ClothingModsuitBootsTrainer = ботинки MOD наставника
+    .desc = Передовая пара магнитных ботинок для скафандра MOD наставника. Пока костюм запитан, они не замедляют владельца.
 
 ent-SuitStorageTrainer = { ent-SuitStorageBase }
-    .suffix = MOD инструктора
+    .suffix = MOD наставника
     .desc = { ent-SuitStorageBase.desc }
 
 ent-ClothingModsuitTrainerFilled = { ent-ClothingModsuitTrainer }
@@ -51,10 +51,10 @@ ent-ClothingModsuitHelmetLoader = шлем погрузочного MOD
     .desc = Шлем погрузочного скафандра MOD. Закрывает лицо, но не герметичен.
 
 ent-ClothingModsuitChestplateLoader = нагрудник погрузочного MOD
-    .desc = Титановый экзоскелет погрузочного скафандра MOD. Ножные опоры на миомерах позволяют владельцу бегать на полной скорости.
+    .desc = Титановый экзоскелет погрузочного скафандра MOD. Ножные опоры на сервоприводах позволяют владельцу бегать на полной скорости.
 
 ent-ClothingModsuitGauntletsLoader = перчатки погрузочного MOD
-    .desc = Перчатки погрузочного скафандра MOD. Частично изолированы от разрядов миомерных манипуляторов.
+    .desc = Перчатки погрузочного скафандра MOD. Частично изолированы от разрядов силовых манипуляторов.
 
 ent-ClothingModsuitBootsLoader = ботинки погрузочного MOD
     .desc = Ботинки погрузочного скафандра MOD.
@@ -146,7 +146,7 @@ ent-ModsuitCoreStandardHighCapacity = { ent-ModsuitCoreStandard }
     .desc = { ent-ModsuitCoreStandard.desc }
 
 ent-ModsuitCoreStandardHyper = { ent-ModsuitCoreStandard }
-    .suffix = Батарея сверхбольшой ёмкости
+    .suffix = Батарея гипер ёмкости
     .desc = { ent-ModsuitCoreStandard.desc }
 
 ent-ModsuitCoreStandardAntique = антикварное ядро MOD
@@ -159,7 +159,7 @@ ent-ModsuitCorePlasma = плазменное ядро MOD
     .desc = Ядро питания скафандра MOD, вырабатывающее энергию за счёт контролируемой плазменной реакции.
 
 ent-ModsuitCoreInfinite = бесконечное ядро MOD
-    .suffix = Адмемы
+    .suffix = Админ
     .desc = Источник бесконечной энергии для скафандра MOD.
 modsuit-energy-shield-examine = У щита осталось [color=cyan]{$charges}[/color] из [color=cyan]{$max}[/color] зарядов.
 modsuit-examine-complexity = Сложность: [color=yellow]{$current}/{$max}[/color]
