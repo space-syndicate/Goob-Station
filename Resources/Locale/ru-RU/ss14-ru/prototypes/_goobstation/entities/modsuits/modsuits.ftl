@@ -45,7 +45,7 @@ ent-ClothingModsuitTrainerFilled = { ent-ClothingModsuitTrainer }
     .desc = { ent-ClothingModsuitTrainer.desc }
 
 ent-ClothingModsuitLoader = блок управления погрузочного MOD
-    .desc = Негерметичный экспериментальный моторизованный экзоскелет производства Scarborough Arms для быстрой и эффективной доставки боеприпасов.
+    .desc = Негерметичный экспериментальный силовой экзоскелет производства Scarborough Arms для быстрой и эффективной доставки боеприпасов.
 
 ent-ClothingModsuitHelmetLoader = шлем погрузочного MOD
     .desc = Шлем погрузочного скафандра MOD. Закрывает лицо, но не герметичен.
@@ -156,7 +156,7 @@ ent-ModsuitCoreStandardMicroreactor = микрореакторное ядро MO
     .desc = Миниатюрный ядерный реактор, обеспечивающий скафандр MOD практически неисчерпаемой энергией.
 
 ent-ModsuitCorePlasma = плазменное ядро MOD
-    .desc = Ядро питания скафандра MOD, вырабатывающее энергию за счёт контролируемой плазменной реакции.
+    .desc = Ядро питания скафандра MOD, вырабатывающее энергию за счёт контролируемого экзотермического распада плазмы
 
 ent-ModsuitCoreInfinite = бесконечное ядро MOD
     .suffix = Админ
