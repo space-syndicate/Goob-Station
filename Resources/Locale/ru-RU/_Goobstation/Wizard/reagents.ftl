@@ -7,13 +7,13 @@
 reagent-effect-condition-guidebook-has-component =
     цель { $invert ->
         [true] не
-        *[false] имеет
+       *[false] имеет
     } { $comp }
 
 reagent-effect-guidebook-drop-items =
     { $chance ->
         [1] заставляет
-        *[other] заставляют
+       *[other] заставляют
     } ронять удерживаемые предметы
 
 reagent-name-thick-smoke = густой дым

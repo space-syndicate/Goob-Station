@@ -18,6 +18,6 @@ hastur-announcement = Король наблюдает. Пришло время �
 ghost-role-information-hastur-name-token = Король в Жёлтом (Token)
 ghost-role-information-hastur-name = Король в Жёлтом
 ghost-role-information-hastur-description = ????
-ghost-role-information-hastur-rules =  Вы — [color=yellow]???[/color].
+ghost-role-information-hastur-rules = Вы — [color=yellow]???[/color].
 hastur-round-end-agent-name = ????
 hastur-role-greeting = Я — [color=yellow]Король[/color]. Бойтесь неизвестности.

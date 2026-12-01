@@ -24,6 +24,6 @@ stack-screw = { $amount ->
 }
 
 stack-canvas-tile = {$amount ->
-    [1] canvas tile
-    *[other] canvas tiles
+    [1] холст-плитка
+    *[other] холст-плитки
 }

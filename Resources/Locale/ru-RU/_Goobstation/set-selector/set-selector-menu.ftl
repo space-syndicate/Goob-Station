@@ -4,7 +4,7 @@ set-selector-window-description =
     Внутри находятся ваши рабочие инструменты, и они будут готовы к использованию, как только будете готовы вы.
     Выбери { $maxCount ->
         [1] один набор
-        *[other] { $maxCount } разных наборов
+       *[other] { $maxCount } разных наборов
     } из списка.
 
 set-selector-window-selected = Выбрано наборов: ({ $selectedCount }/{ $maxCount })

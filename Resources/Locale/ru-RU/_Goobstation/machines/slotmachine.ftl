@@ -3,17 +3,17 @@ slotmachine-message = Тяни за рычаг и проверь свою уда
 
 slotmachine-no-money = Недостаточно денег!
 
-slotmachine-win-minor = Вы выиграли 50 денег!
-slotmachine-win-small = Вы выиграли 100 денег!
-slotmachine-win-medium = Поздравляем! Вы выиграли 500 денег!
-slotmachine-win-large = Поздравляем! Вы выиграли 5000 денег!
+slotmachine-win-minor = Вы выиграли 50 кредитов!
+slotmachine-win-small = Вы выиграли 100 кредитов!
+slotmachine-win-medium = Поздравляем! Вы выиграли 500 кредитов!
+slotmachine-win-large = Поздравляем! Вы выиграли 5000 кредитов!
 
 slotmachine-win-jackpot = ДЖЕКПОТ!!!
 slotmachine-win-godpot = ПРЕВЫШЕНО МАКСИМАЛЬНОЕ ЗНАЧЕНИЕ, ВЫДАЧА "МЕГАДЖЕКПОТА"
 
-slotmachine-win-qm-minor = Поздравляем! Вы выиграли 100,000 денег!
-slotmachine-win-qm-jackpot = ПОЗДРАВЛЯЕМ!!! ВЫ ВЫИГРАЛИ 1,000,000 ДЕНЕГ, ДЖЕКПОТ!!
-slotmachine-win-qm-throngler = Если служба безопастности попытается это у вас отобрать, напомните им, что они смертны.
+slotmachine-win-qm-minor = Поздравляем! Вы выиграли 100,000 кредитов!
+slotmachine-win-qm-jackpot = ПОЗДРАВЛЯЕМ!!! ВЫ ВЫИГРАЛИ 1,000,000 КРЕДИТОВ, ДЖЕКПОТ!!
+slotmachine-win-qm-throngler = Если служба безопасности попытается это у вас отобрать, напомните им, что они смертны.
 
 wires-board-name-slot-machine = Слот-машина
 

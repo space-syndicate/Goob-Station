@@ -4,8 +4,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-cmd-osay-desc = Forces another entity to try to send a message
-cmd-osay-help = Usage: { $command } <uid> <type> <message>
+cmd-osay-desc = Заставляет другую сущность попытаться отправить сообщение
+cmd-osay-help = Использование: { $command } <uid> <type> <message>
 
 osay-command-arg-uid = source uid
 osay-command-arg-type = type

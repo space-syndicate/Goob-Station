@@ -19,7 +19,7 @@ heretic-ability-fail-rust-stage-low = У вас недостаточно сил�
 heretic-ability-fail-target-ghoul = Цель уже является гулем!
 heretic-ability-fail-target-no-mind = Цель не имеет души!
 
-heretic-ability-lose-focus-shadow-cloak = As you lose your focus, you are pulled out of the shadows!
+heretic-ability-lose-focus-shadow-cloak = Стоит вам утратить сосредоточенность и вас вырывают из тени!
 
 heretic-cosmic-rune-fail-star-mark = Заблокировано звездной меткой!
 heretic-cosmic-rune-fail-unlinked = Нет связанной руны!

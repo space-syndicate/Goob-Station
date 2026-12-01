@@ -2,7 +2,7 @@
 # service
 ntr-document-service-starting-text1 = [color=#b8972d]███[/color][color=#1d7a1d]░███░░░░██░░░░[/color][color=#b8972d]                          ★ ★ ★[/color][color=#1d7a1d]
     ░██░████░░░██░░░░           [head=3]Бланк документа[/head]
-                           ░░█░██░██░░██░█░░                   [head=3]NanoTrasen[/head]
+   ░░█░██░██░░██░█░░                   [head=3]NanoTrasen[/head]
                            ░░░░██░░██░██░██░                        [bold]ЦК-СРВ[/bold]
     ░░░░██░░░████░[/color][color=#b8972d]███[/color][color=#b8972d]                          ★ ★ ★[/color]
     ==================================================[bold]

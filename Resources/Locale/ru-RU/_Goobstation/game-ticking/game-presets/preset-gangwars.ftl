@@ -48,8 +48,8 @@ gang-color-already-taken = Этот цвет уже был выбран!
 
 gang-spray-can-verb-paint = Баллончик с краской
 gang-spray-can-no-gang = Вы не состоите ни в одной из банд!
-gang-spray-can-empty = Балончик с краской опустел.
-gang-spray-can-clothing-painted = Вы заливаете краску с цветом своей банды в балончик.
+gang-spray-can-empty = Баллончик с краской опустел.
+gang-spray-can-clothing-painted = Вы заливаете краску с цветом своей банды в баллончик.
 gang-spray-can-points-earned = +{ $points } очков банды!
 gang-spray-can-charges-remaining = {$charges ->
     [one] Оно имеет [color=yellow]{ $charges }[/color] оставшихся использований.
@@ -57,20 +57,20 @@ gang-spray-can-charges-remaining = {$charges ->
 }
 
 gang-store-title = Магазин банды
-gang-store-in-use = Кто то другой уже использует шкафчик!
+gang-store-in-use = Кто -то другой уже использует шкафчик!
 
 store-currency-display-gangpoint = Очки банды
 
-gang-store-category-starter-equipment = Стартовая эккипировка
+gang-store-category-starter-equipment = Стартовая экипировка
 gang-store-category-consumables = Используемые
 gang-store-category-weapons = Оружие
 gang-store-category-equipment = Обмундирование
 
 gang-store-listing-beginner-bundle-name = Набор новичка
-gang-store-listing-beginner-bundle-desc = Содержит всё для нового члена банды. Крайне рекомендованно как первая покупка.
+gang-store-listing-beginner-bundle-desc = Содержит всё для нового члена банды. Крайне рекомендовано как первая покупка.
 
-gang-store-listing-medkit-name = Набор медикоментов
-gang-store-listing-medkit-desc = Стандартный набор медецины. Подлатайте себя, прежде чем вернуться в бой.
+gang-store-listing-medkit-name = Набор медикаментов
+gang-store-listing-medkit-desc = Стандартный набор медицины. Подлатайте себя, прежде чем вернуться в бой.
 
 gang-store-listing-omnizine-name = Омнизин
 gang-store-listing-omnizine-desc = Шприц с омнизином. Довольно быстро лечит большинство типов урона.
@@ -85,16 +85,16 @@ gang-store-listing-machete-name = Мачете гангстера
 gang-store-listing-machete-desc = Невероятно эффективно помогает отсекать конечности у неприятелей.
 
 gang-store-listing-throwingknife-name = Метательный нож
-gang-store-listing-throwingknife-desc = Сбалансированная конструкция, идеально подходящяя для нейтрализации недругов на среднем расстоянии.
+gang-store-listing-throwingknife-desc = Сбалансированная конструкция, идеально подходящая для нейтрализации недругов на среднем расстоянии.
 
 gang-store-listing-baseballbat-name = Бейсбольная бита
 gang-store-listing-baseballbat-desc = Классическое оружие улиц, явно не подходящее для игры.
 
-gang-store-listing-propaint-name = Балончик с краской
-gang-store-listing-propaint-desc = Балончик с краской, цвета твоей банды. Используй это для захвата территорий.
+gang-store-listing-propaint-name = Баллончик с краской
+gang-store-listing-propaint-desc = Баллончик с краской, цвета твоей банды. Используй это для захвата территорий.
 
 gang-store-listing-clothes-bundle-name = Набор одежды банды
-gang-store-listing-clothes-bundle-desc = Я хз как это перевести ЧЕК ПЕРЕД АПРУВОМ A spare set of gang threads: shoes, jumpsuit, jacket, and a flashy top hat. Rep your colors to earn territory perks.
+gang-store-listing-clothes-bundle-desc = Запасной комплект одежды банды: ботинки, комбинезон, куртка и броский цилиндр. Носи цвета своей банды, чтобы получать бонусы за контроль над территорией.
 
 gangwar-crate-drop-announcement = Появилась новости, что возле { $location } был сброшен ящик со снаряжением банды. В нём есть какие-то особенные бонусы. Каждая банда на станции захочет его заполучить, поспеши чтобы успеть.
 gangwar-duffelbag-drop-announcement = Появилась новости, что возле { $location } был сброшен мешок со снаряжением. Каждая банда на станции захочет его заполучить, поспеши чтобы успеть.
@@ -117,7 +117,7 @@ gang-store-listing-encryption-key-desc = Ключ шифрования, наст
 
 chat-radio-gang = Канал банды
 
-alerts-gang-bonus-name = Богусы за территории
+alerts-gang-bonus-name = Бонусы за территории
 alerts-gang-bonus-desc = Показывает, активен ли бонус за территорию.
 
 gang-locker-examine-header = [color=#D2691E][bold]Gang Leaderboard[/bold][/color]
@@ -127,7 +127,7 @@ gang-structure-revealed = Структура банды была раскрыт�
 
 gang-member-role-greeting =
     Вас приняли в свои ряды.
-    Ваш лидер поручился за вас, так что постарайся сделать так, что бы он не пожалел об этом.
+    Ваш лидер поручился за вас, так что постарайся сделать так, чтобы он не пожалел об этом.
     Расширяй свою территорию, прикрывай спины членов своей банды и помоги взять станцию ​​под контроль.
     Враждующие банды уже существуют. Не давайте им ни пяди земли..
 
@@ -137,7 +137,7 @@ gang-objective-recruit-title = Призвать {$count ->
     [one] { $count } члена
     *[other] { $count } членов
 } в вашу банду
-gang-objective-recruit-description = Используйте свою способность призвать, чтобы привлечь лояльных солдат.
+gang-objective-recruit-description = Используйте свою способность призыва, чтобы привлечь лояльных солдат.
 
 gang-objective-first-place-title = Будьте на первом месте
 gang-objective-first-place-description = Добейтесь того, чтобы к концу смены, ваша банда показала наилучшие результаты.
