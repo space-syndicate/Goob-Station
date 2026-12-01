@@ -41,13 +41,13 @@ traitor-gorlexmarauders-uplink = Вам выдали аплинк Синдика
 traitor-gorlexmarauders-roundend = [color=red]мародёр Gorlex[/color]
 
 traitor-legaltrouble-intro = У вас проблемы с законом.
-traitor-legaltrouble-goal =  Постарайтесь выполнить список дел и не попасться. Если узнают, чем вы на самом деле занимаетесь, это будет галактический скандал.
+traitor-legaltrouble-goal = Постарайтесь выполнить список дел и не попасться. Если узнают, чем вы на самом деле занимаетесь, это будет галактический скандал.
 traitor-legaltrouble-allies = Смерть Синдикату.
-traitor-legaltrouble-uplink =  Вы подключились к чёрному рынку, чтобы замести следы. Аплинк находится в вашем КПК. Нет улик — нет преступления.
+traitor-legaltrouble-uplink = Вы подключились к чёрному рынку, чтобы замести следы. Аплинк находится в вашем КПК. Нет улик — нет преступления.
 traitor-legaltrouble-roundend = [color=white]под следствием[/color]
 
 traitor-mi13-intro = Вы — агент MI13.
-traitor-mi13-goal =  Избегайте убийства невиновных любой ценой. Мы здесь не для того, чтобы бездумно убивать — это привлекло бы слишком много внимания. Оставайтесь незаметным.
+traitor-mi13-goal = Избегайте убийства невиновных любой ценой. Мы здесь не для того, чтобы бездумно убивать — это привлекло бы слишком много внимания. Оставайтесь незаметным.
 traitor-mi13-allies = Вы — единственный настоящий агент. Все остальные — самозванцы. Доверяйте только специалистам Cybersun.
 traitor-mi13-uplink = Вам выдали аплинк Синдиката в КПК для выполнения задания.
 traitor-mi13-roundend = [color=cyan]агент MI13[/color]
@@ -71,7 +71,7 @@ traitor-wafflecorporationterrorist-uplink = Вам выдали аплинк С�
 traitor-wafflecorporationterrorist-roundend = [color=red]террорист Waffle Corporation[/color]
 
 traitor-neulithivfederationvisionary-intro = Вы — визионер Федерации Neulithiv
-traitor-neulithivfederationvisionary-goal =  Федерация Космических Магов хочет, чтобы мы доказали, что можем с ними сотрудничать. Выполните свои задания качественно .
+traitor-neulithivfederationvisionary-goal = Федерация Космических Магов хочет, чтобы мы доказали, что можем с ними сотрудничать. Выполните свои задания качественно .
 traitor-neulithivfederationvisionary-allies = Члены Федерации Космических Магов и другие визионеры надёжны. Остальные агенты Синдиката — на ваше усмотрение.
 traitor-neulithivfederationvisionary-uplink = Федерация предоставила вам аплинк в КПК. Используйте его с умом.
 traitor-neulithivfederationvisionary-roundend = [color=violet]визионер Федерации Neulithiv[/color]

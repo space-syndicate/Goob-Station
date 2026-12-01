@@ -34,7 +34,7 @@ cosmiccult-monument-powerdown = Монумент зловеще затихает
 ## ROUNDEND TEXT
 
 cosmiccult-roundend-cultist-count = { $initialCount ->
-    [1] Был { $initialCount } [color=#4cabb3]Космических культистов[/color].
+    [1] Было { $initialCount } [color=#4cabb3]космических культистов[/color].
     *[other] Было { $initialCount } [color=#4cabb3]Космических культистов[/color].
 }
 cosmiccult-roundend-entropy-count = Культ поглотил { $count } энтропии.
@@ -124,7 +124,7 @@ cosmiccult-rift-purge = { $NAME } изгоняет зловещий разлом
 ## CHANTRY
 
 cosmiccult-chantry-location = Большой рост Λ-CDM был зафиксирован возле { $location }! Немедленно перехватите и приймите меры.
-cosmiccult-chantry-powerup = Опустошонная капелла вспыхивает яркими огнями!
+cosmiccult-chantry-powerup = Опустошённая капелла вспыхивает яркими огнями!
 
 ## UI / BASE POPUP
 
@@ -133,7 +133,7 @@ cosmiccult-ui-converted-title = Конверсия
 cosmiccult-ui-roundstart-title = Неизвестно
 
 cosmiccult-ui-converted-text-1 =
-    Вы были обращены в Космического культиста.
+    Вы были обращены в космического культиста.
 cosmiccult-ui-converted-text-2 =
     Помогайте культу в достижении целей, при этом, сохраните его в тайне.
     Сотрудничайте с другими культистами.
@@ -145,7 +145,7 @@ cosmiccult-ui-roundstart-text-2 =
     Следуйте указаниям Управляющего культом.
 
 cosmiccult-ui-deconverted-text-1 =
-    Вы больше не Космический культист.
+    Вы больше не космический культист.
 cosmiccult-ui-deconverted-text-2 =
     Вы утратили все воспоминания, связанные с Космическим культом.
     Если вас вновь обратят, воспоминания вернутся.
@@ -200,13 +200,13 @@ cosmiccult-silicon-subverted-briefing =
     Ваши законы были искажены космическим культом!
 
 cosmiccult-silicon-chantry-briefing =
-    Вы были заточены в опустошонной капелле!
+    Вы были заточены в опустошённой капелле!
     Члены экипажа могут освободиться, повредив капеллу при помощи оружия.
     Если ритуал в капелле завершится успехом, вы будете преобразованы в колосса, служащему на благо культа.
-    Ритуал будет заверешен через { $minutesandseconds }.
+    Ритуал будет завершен через { $minutesandseconds }.
 
 cosmiccult-silicon-colossus-briefing =
-    Вы были преобразованны в колосса!
+    Вы были преобразованы в колосса!
     Будучи грандиозным оплотом зловещей силы, уничтожьте всех, кто пытается противостоять культу.
 
 # Goobstation
@@ -216,4 +216,4 @@ cult-alert-recall-shuttle = Обнаружены высокие концентр
 cosmiccult-vote-lone-steward-title = Одинокий культист
 cosmiccult-vote-lone-steward-briefing =
     Вы совершенно одни, но должны исполнить свой долг.
-        Убедитесь, что Монумент установлен в безопасном месте, и завершите начатое культом.
+        Убедитесь, что Монумент установлен в безопасном месте и завершите начатое культом.

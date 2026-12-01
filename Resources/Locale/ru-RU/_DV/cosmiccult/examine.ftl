@@ -1,7 +1,7 @@
 ## CREW EXAMINES
 cosmic-examine-text-contraband = [color=#4cabb3]Это крайне незаконный контрабандный предмет с неизвестными свойствами![/color]
 cosmic-examine-text-structures = [color=#4cabb3]Этот объект не должен находиться на станции![/color]
-cosmic-examine-text-entities = [color=#4cabb3]Этот существа не должно быть на станции![/color]
+cosmic-examine-text-entities = [color=#4cabb3]Это существо не должно быть на станции![/color]
 cosmic-examine-text-glyphs = [color=#4cabb3]Выгравированные линии вызывают глубокое беспокойство при взгляде на них.[/color]
 cosmic-examine-text-abilityblank = [color=#4cabb3]Их кататонические глаза пульсируют злым светом![/color]
 cosmic-examine-text-abilitylapse = [color=#4cabb3]Они выглядят так, будто увидели то, что никто не должен был увидеть.[/color]
@@ -11,7 +11,7 @@ cosmic-examine-text-chantry = [color=#4cabb3]Вас охватывает пуг�
 cosmic-examine-text-effigy = [color=#4cabb3]Оно излучает нестабильную аномальную энергию![/color]
 cosmic-examine-text-god = [color=#4cabb3]это конец это конец это конец это конец это конец это конец это конец это конец это конец это конец это конец [/color]
 cosmic-examine-text-subtle-mark = [color=#4cabb3]В его глазах бурлит непостижимая энергия![/color]
-cosmic-examine-text-injector = [color=#4cabb3]Тебе кажется, что если ты вколишь в себя это, ты больше никогда не сможешь принять столь же глупого решения.[/color]
+cosmic-examine-text-injector = [color=#4cabb3]Тебе кажется, что если ты вколешь это в себя, то ты никогда больше не сможешь принять столь же глупого решения.[/color]
 
 ## CULTIST EXAMINES
 cosmic-examine-text-forthecult = [color=#4cabb3]Это наше дело. Как и должно быть.[/color]
@@ -19,8 +19,8 @@ cosmic-examine-text-cultentity = [color=#4cabb3]Могущественный с�
 cosmic-examine-text-culteffigy = [color=#4cabb3]Оно кажется полезным.[/color]
 cosmic-examine-transmutable = Это можно преобразовать в [color=#4cabb3]{ $result }[/color] используя [color=#4cabb3]{ $glyph }[/color].
 cosmic-examine-transmutable-verb-text = Преобразовать.
-cosmic-examine-transmutable-error = Этот предмет должен был преобразоваться, но похоже, что то пошло не по плану.
-cosmic-examine-text-injector-cult = [color=#4cabb3]Инжектор, наполненный самой Сомой. Дарует праведным последователям огромный приилив силы, а врагам - верную смерть.[/color]
+cosmic-examine-transmutable-error = Этот предмет должен был преобразоваться, но похоже, что-то пошло не по плану.
+cosmic-examine-text-injector-cult = [color=#4cabb3]Инжектор, наполненный настоящей Сомой. Дарует праведным последователям огромный прилив силы, а врагам - верную смерть.[/color]
 
 ## GLYPH EXAMINES
 cosmic-examine-glyph-cultcount = { $COUNT ->

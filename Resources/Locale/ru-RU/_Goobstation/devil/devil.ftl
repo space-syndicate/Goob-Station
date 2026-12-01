@@ -26,7 +26,7 @@ hand-shake-prompt-verb = Предложить руку { $target }
 hand-shake-accept-verb = Пожать руку { $target }
 
 handshake-success = Пожав руку { $user }, вы чувствуете лёгкость в душе.
-handshake-fail =  Вы пожимаете руку { POSS-ADJ($user) }, но ничего не происходит!
+handshake-fail = Вы пожимаете руку { POSS-ADJ($user) }, но ничего не происходит!
 
 handshake-offer-popup = { $user } протягивает вам руку, с хитрой улыбкой на лице.
 handshake-offer-popup-self = Вы протягиваете руку { $target }, хитро улыбаясь.

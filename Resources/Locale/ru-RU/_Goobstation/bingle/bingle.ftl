@@ -23,5 +23,5 @@ ghost-role-information-bingle-description = Яма — это любовь. Ям
 ghost-role-information-bingle-rules = Вы — [color=red][bold]командный антагонист[/bold][/color] с другими Бинглами.
 
 bingle-upgrade-success = Вы чувствуете себя сильнее
-bingle-pit-grow =  Яма становится больше
+bingle-pit-grow = Яма становится больше
 bingle-pit-end-of-round = Ямa бинглов возле { $location } выросла до уровня [color=teal]{ $level }[/color] и собрала [color=teal]{ $points }[/color] очков Бингла.

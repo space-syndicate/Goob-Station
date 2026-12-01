@@ -60,7 +60,7 @@ marking-ChitinidChestCharred = Хитиновая грудь (Обожжённа
 marking-ChitinidHeadCharred-charred_head = Голова
 marking-ChitinidHeadCharred = Хитиновая голова (Обожжённая)
 
-marking-ChitinidLLegCharred-charred_l_leg =  Левая нога
+marking-ChitinidLLegCharred-charred_l_leg = Левая нога
 marking-ChitinidLLegCharred = Хитиновая левая нога (Обожжённая)
 
 marking-ChitinidRLegCharred-charred_r_leg = Правая нога

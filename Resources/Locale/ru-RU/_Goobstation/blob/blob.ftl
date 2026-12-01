@@ -122,7 +122,7 @@ blob-zombie-greeting = Вы были заражены и воскрешены с
 blob-round-end-result =
     { $blobCount ->
         [one] Было одно заражение блобом.
-        *[other] Было { $blobCount } заражений блобами.
+       *[other] Было { $blobCount } заражений блобами.
     }
 
 blob-user-was-a-blob = [color=gray]{ $user }[/color] был(а) блобом.

@@ -401,7 +401,7 @@ accent-medieval-words-118 = научный руководитель
 accent-medieval-words-replace-118 = Главный Алхимик
 
 accent-medieval-words-119 = отдел
-accent-medieval-words-replace-119 =  палата
+accent-medieval-words-replace-119 = палата
 
 accent-medieval-words-120 = ученый
 accent-medieval-words-replace-120 = алхимик

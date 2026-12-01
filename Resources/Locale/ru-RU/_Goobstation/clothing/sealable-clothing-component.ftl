@@ -9,7 +9,7 @@ sealable-clothing-equipment-seal-failed = Запечатывание не уда
 sealable-clothing-seal-verb = Переключить запечатывание
 
 sealable-clothing-seal-up = { $partName } запечатывается
-sealable-clothing-seal-up-helmet =  { $partName } шипит, закрываясь
+sealable-clothing-seal-up-helmet = { $partName } шипит, закрываясь
 sealable-clothing-seal-up-gauntlets = { $partName } сжимается вокруг пальцев и запястий
 sealable-clothing-seal-up-chestplate = { $partName } плотно сжимается вокруг груди
 sealable-clothing-seal-up-boots = { $partName } запечатывается вокруг ног
