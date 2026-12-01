@@ -38,6 +38,10 @@ marking-ProstheticShoulderL-prostheticshoulderleft = Протез
 marking-ProstheticShoulderR = Протез (Правое плечо)
 marking-ProstheticShoulderR-prostheticshoulderright = Протез (Правое плечо)
 
+#CorvaxGoob start
+marking-TattooNanotrasenChest-nanotrasen = Татуировка на груди (NanoTrasen)
+#CorvaxGoob end
+
 marking-TattooAnchor = Татуировка (Якорь)
 marking-TattooAnchor-anchor = Татуировка
 
