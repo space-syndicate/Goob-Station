@@ -18,3 +18,12 @@
   components:
   - type: Sprite
     sprite: _CorvaxGoob/Clothing/Back/Satchels/ce.rsi
+
+- type: entity
+  parent: ClothingBackpackSatchel
+  id: ClothingBackpackSatchelWarden
+  name: warden blue satchel
+  description: It's a very robust blue satchel.
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Clothing/Back/Satchels/warden.rsi
