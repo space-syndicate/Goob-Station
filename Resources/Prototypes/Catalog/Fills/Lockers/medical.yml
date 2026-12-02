@@ -41,6 +41,7 @@
   id: LockerFillMedicalDoctor
   table: !type:AllSelector
     children:
+    - id: BoxShoeCovers # CorvaxGoob edit
     - id: HandheldHealthAnalyzer
       prob: 0.6
     - id: ClothingHeadMirror
@@ -146,7 +147,7 @@
   components:
   - type: StorageFill
     contents:
-      - id: UndeterminedVoidsuitParamedic # Goob edit
+      - id: ClothingOuterHardsuitVoidParamed
       - id: OxygenTankFilled
       - id: NitrogenTankFilled
       - id: ClothingOuterCoatParamedicWB

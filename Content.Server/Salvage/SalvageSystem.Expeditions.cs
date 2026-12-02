@@ -5,6 +5,7 @@ using System.Threading;
 using Content.Server.Salvage.Expeditions;
 using Content.Shared.CCVar;
 using Content.Shared.Examine;
+using Content.Shared.Procedural; // CorvaxGoob
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.CPUJob.JobQueues;
@@ -69,7 +70,7 @@ public sealed partial class SalvageSystem
         component.SelectedSong = _audio.ResolveSound(component.Sound);
     }
 
-    private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ComponentShutdown args)
+    private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ref ComponentShutdown args)
     {
         component.Stream = _audio.Stop(component.Stream);
 
@@ -144,13 +145,15 @@ public sealed partial class SalvageSystem
     {
         component.Missions.Clear();
 
-        for (var i = 0; i < MissionLimit; i++)
+        var difficulties = _prototypeManager.EnumeratePrototypes<SalvageDifficultyPrototype>().OrderBy(x => x.LootBudget); // CorvaxGoob
+
+        foreach (var difficulty in difficulties) // CorvaxGoob
         {
             var mission = new SalvageMissionParams
             {
                 Index = component.NextIndex,
                 Seed = _random.Next(),
-                Difficulty = "Moderate",
+                Difficulty = difficulty.ID, // CorvaxGoob
             };
 
             component.Missions[component.NextIndex++] = mission;

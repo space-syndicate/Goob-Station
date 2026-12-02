@@ -2,6 +2,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Goobstation.Common.Cuffs; // Goob
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Components;
 using Content.Shared.Administration.Logs;
@@ -9,6 +10,8 @@ using Content.Shared.Alert;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Cuffs.Components;
+using Content.Shared.Damage.Components; // CorvaxGoob
+using Content.Shared.Damage.Systems; // CorvaxGoob
 using Content.Shared.Database;
 using Content.Shared._EinsteinEngines.Flight;
 using Content.Shared._Goobstation.Wizard.Mutate; // Goobstation
@@ -63,6 +66,7 @@ namespace Content.Shared.Cuffs
         [Dependency] private readonly UseDelaySystem _delay = default!;
         [Dependency] private readonly SharedHulkSystem _hulk = default!;
         [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;
+        [Dependency] private readonly SharedStaminaSystem _stamina = default!; // CorvaxGoob
 
         public override void Initialize()
         {
@@ -551,6 +555,14 @@ namespace Content.Shared.Cuffs
             if (HasComp<StunnedComponent>(target))
                 cuffTime = MathF.Max(0.1f, cuffTime - handcuffComponent.StunBonus);
 
+            var cuffEv = new ModifyCuffDurationEvent(target, cuffTime); // Goob
+            RaiseLocalEvent(user, ref cuffEv); // Goob
+            cuffTime = cuffEv.Duration; // Goob
+
+            var beingCuffEv = new ModifyBeingCuffDurationEvent(user, cuffTime); // CorvaxGoob
+            RaiseLocalEvent(target, ref beingCuffEv); // CorvaxGoob
+            cuffTime = beingCuffEv.Duration; // CorvaxGoob
+
             if (HasComp<DisarmProneComponent>(target))
                 cuffTime = 0.0f; // cuff them instantly.
 
@@ -762,6 +774,11 @@ namespace Content.Shared.Cuffs
                 var eventArgs = new DisarmedEvent(target, user.Value, 1f);
                 RaiseLocalEvent(target, ref eventArgs);
                 shoved = true;
+
+                // CorvaxGoob-Start
+                if (TryComp<StaminaComponent>(target, out var stamina) && !stamina.Critical)
+                    _stamina.TakeStaminaDamage(target, stamina.CritThreshold, stamina, source: user);
+                // CorvaxGoob-End
             }
 
             if (cuffable.CuffedHandCount == 0)

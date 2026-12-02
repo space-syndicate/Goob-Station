@@ -41,6 +41,7 @@
     - NailgunStatic
     - NailsStatic
     - ReactorPartsBasic
+    - GlassStaticPack # CorvaxGoob
     dynamicPacks:
     - ConstructionBagOfHolding
     - AdvancedTools
@@ -48,6 +49,7 @@
     - EngineeringWeapons
     - PowerCells
     - Equipment
+    - ModsuitEngineering
     # - ServiceWeapons
     - SpecOpsGoogles
     - EngineeringBoards
@@ -143,6 +145,7 @@
     - MiningLavaland # Lavaland Change
     - PowerCells
     - Equipment
+    - ModsuitSupply
     # - ServiceWeapons
     - MiningWeapons
     - MiningBoards
@@ -247,6 +250,7 @@
     - Janitor
     - Equipment
     - MedicalBoards #Goob
+    - ModsuitService
     # - ServiceWeapons
     - Surgery
     - SpecOpsGoogles
@@ -341,6 +345,7 @@
     - Janitor
     - Instruments
     - FauxTiles
+    - ModsuitService
     # - ServiceWeapons
     - MedicalMisc
     - MechBoardsCivilian

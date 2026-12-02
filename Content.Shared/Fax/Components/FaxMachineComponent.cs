@@ -5,7 +5,6 @@ using Content.Shared.Paper;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Fax.Components;
 
@@ -74,6 +73,31 @@ public sealed partial class FaxMachineComponent : Component
     [DataField]
     public bool ReceiveAllStationGoals { get; set; }
     // CorvaxGoob-StationGoal-End
+
+    /// <summary>
+    /// Keep printouts in the output slots, then try the containing storage or the holder's backpack.
+    /// </summary>
+    [DataField]
+    public bool StorePrintouts;
+
+    /// <summary>
+    /// Received documents are kept separately from the document being sent or copied.
+    /// </summary>
+    [DataField]
+    public List<ItemSlot> OutputSlots = new();
+
+    [DataField]
+    public bool ReminderEnabled = true;
+
+    [DataField]
+    public float ReminderInterval = 30f;
+
+    [DataField]
+    public float ReminderTimeRemaining = 30f;
+
+    [DataField]
+    public SoundSpecifier ReminderSound = new SoundPathSpecifier("/Audio/Machines/high_tech_confirm.ogg",
+        AudioParams.Default.WithVolume(-8f));
 
     /// <summary>
     /// Sound to play when fax printing new message
@@ -165,8 +189,8 @@ public sealed partial class FaxPrintout
     [DataField(required: true)]
     public string Content { get; private set; } = default!;
 
-    [DataField(customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>), required: true)]
-    public string PrototypeId { get; private set; } = default!;
+    [DataField(required: true)]
+    public EntProtoId PrototypeId { get; private set; } = default!;
 
     [DataField("stampState")]
     public string? StampState { get; private set; }

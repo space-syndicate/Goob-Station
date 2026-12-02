@@ -3,7 +3,7 @@ using System.Numerics;
 using Content.Goobstation.Common.Footprints;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Standing;
 using Robust.Server.GameObjects;
@@ -16,6 +16,7 @@ using Content.Goobstation.Common.CCVar;
 using Content.Shared.Chemistry.Reagent;
 using Robust.Shared.Configuration;
 using Content.Server._CorvaxGoob.Footprints.Components;
+using Content.Goobstation.Shared._CorvaxGoob.ShoeCovers.Components;
 
 namespace Content.Server._CorvaxGoob.Footprints;
 
@@ -30,6 +31,7 @@ public sealed class CorvaxFootprintSystem : EntitySystem
     [Dependency] private readonly DecalSystem _decals = default!;
 
     private EntityQuery<CannotLeaveTracesComponent> _noFootprintsQuery = default!;
+    private EntityQuery<ShoeCoversWearerComponent> _shoeCoversQuery = default!;
 
     public const string FootPrintSolution = "print";
 
@@ -50,6 +52,7 @@ public sealed class CorvaxFootprintSystem : EntitySystem
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
         _noFootprintsQuery = GetEntityQuery<CannotLeaveTracesComponent>();
+        _shoeCoversQuery = GetEntityQuery<ShoeCoversWearerComponent>();
 
         Subs.CVar(_configuration, GoobCVars.MinimumPuddleSizeForFootprints, value => _minimumPuddleSize = value, true);
 
@@ -74,7 +77,9 @@ public sealed class CorvaxFootprintSystem : EntitySystem
     {
         if (_noFootprintsQuery.HasComp(entity))
             return;
-
+        // Если надеты бахилы, следы не оставляются
+        if (_shoeCoversQuery.HasComp(entity))
+            return;
         if (!e.OldPosition.IsValid(EntityManager) || !e.NewPosition.IsValid(EntityManager))
             return;
 
@@ -187,7 +192,7 @@ public sealed class CorvaxFootprintSystem : EntitySystem
         var deposit = feetSol.SplitSolution(GetFootprintVolume(entity, solution.Value));
         puddleSol.AddSolution(deposit, _prototype);
 
-        // Следы оставляют только в том случае, если в луже содержится 
+        // Следы оставляют только в том случае, если в луже содержится
         // достаточное количество вещества, прилипающего к ногам, чтобы их образовать.
         if (stickyVolume < _minimumPuddleSize)
         {
@@ -247,9 +252,13 @@ public sealed class CorvaxFootprintSystem : EntitySystem
                      d => d.Id == decalId && AnglesEqual(d.Angle, angle)))
         {
             var old = decal.Color ?? color;
-            var mixed = Color.InterpolateBetween(old, color, comp.DecalBlendFactor);
             var alpha = MathF.Min(1f, old.A + color.A * comp.DecalAlphaAccumulation);
-            _decals.SetDecalColor(gridUid, index, mixed.WithAlpha(alpha));
+            var mixed = Color.InterpolateBetween(old, color, comp.DecalBlendFactor).WithAlpha(alpha);
+
+            // Каждое изменение декали заново рассылает весь её чанк, поэтому насыщенный след с тем же цветом не трогаем
+            if (alpha > old.A || !ColorsClose(old, mixed, comp.MergeColorThreshold))
+                _decals.SetDecalColor(gridUid, index, mixed);
+
             return;
         }
 
@@ -278,6 +287,11 @@ public sealed class CorvaxFootprintSystem : EntitySystem
 
     private static bool AnglesEqual(Angle a, Angle b)
         => Math.Abs(Angle.ShortestDistance(a, b).Theta) < 0.01;
+
+    private static bool ColorsClose(Color a, Color b, float threshold)
+        => MathF.Abs(a.R - b.R) < threshold
+           && MathF.Abs(a.G - b.G) < threshold
+           && MathF.Abs(a.B - b.B) < threshold;
 
     private static FixedPoint2 GetFootprintVolume(Entity<CorvaxFootprintOwnerComponent> entity, Entity<SolutionComponent> solution)
     {

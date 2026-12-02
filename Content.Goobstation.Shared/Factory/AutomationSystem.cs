@@ -8,10 +8,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Goobstation.Shared.Factory;
 
-public sealed class AutomationSystem : EntitySystem
+public sealed partial class AutomationSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
 
     private EntityQuery<AutomationSlotsComponent> _slotsQuery;
     private EntityQuery<AutomatedComponent> _automatedQuery;
@@ -75,7 +75,7 @@ public sealed class AutomationSystem : EntitySystem
     {
         // force collision events so machines can react to objects getting unanchored
         // should get reset after a tick due to collision wake
-        if (!args.Anchored)
+        if (!args.Anchored && !args.Detaching) // CorvaxGoob-Fix
             _physics.WakeBody(ent);
     }
 
