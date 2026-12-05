@@ -17,7 +17,7 @@ public sealed partial class HailerComponent : Component
 
     // CorvaxGoob-HailerRework-Start
     [DataField]
-    public string? SelectedMode = null;
+    public int SelectedId = 1;
 
     [DataField]
     public Dictionary<string, ProtoId<LocalizedDatasetPrototype>> AvailableModes = new();

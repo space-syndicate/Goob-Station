@@ -60,3 +60,6 @@ hail-mode-emag-21 = Молись, пока есть время!
 hail-mode-emag-22 = Время драть задницы!
 hail-mode-emag-23 = Щас я надеру тебе задницу!
 hail-mode-emag-24 = Ты будешь завидовать мёртвым!
+
+hailer-mode-changed = Выбран режим { $mode }
+hailer-select-mode = Выбрать режим
