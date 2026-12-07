@@ -341,7 +341,7 @@ ent-ModsuitCaptureBag = удерживающий мешок из жёстког�
 ent-ModsuitModuleMagneticHarness = модуль магнитного подвеса MOD
     .desc = Созданный на основе старых комплектов TerraGov магнитный подвес, автоматически возвращающий выроненное оружие обратно владельцу.
 
-ent-ModsuitModuleProjectileDampener = модуль гасителя снарядов MOD
+ent-ModsuitModuleProjectileDampener = модуль глушителя снарядов MOD
     .desc = Использует технологии миротворческих киборгов для ослабления всех снарядов в небольшом радиусе вокруг владельца.
 
 ent-ModsuitModuleShootingAssistant = модуль ассистент-стрельбы MOD
