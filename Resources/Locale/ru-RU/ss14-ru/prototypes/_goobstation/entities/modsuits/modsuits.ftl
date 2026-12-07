@@ -135,7 +135,7 @@ ent-ModsuitPlatingLoader = погрузочное покрытие MOD
 ent-ModsuitPlatingMining = шахтёрское покрытие MOD
     .desc = { ent-PartModsuit.desc }
 
-ent-ModsuitPlatingPraetorian = преторианское покрытие MOD
+ent-ModsuitPlatingPraetorian = защитное покрытие MOD «Преторианец»
     .desc = { ent-PartModsuit.desc }
 
 ent-ModsuitPlatingBrigMed = защитное покрытие MOD «Травма»
