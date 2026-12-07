@@ -115,7 +115,7 @@ ent-ClothingModsuitBrigMed = блок управления MOD «Травма» 
     .desc = Прочный модуль управления скафандра MOD для оказания первой помощи в космосе.
 
 ent-ClothingModsuitBrigMedPowerCell = { ent-ClothingModsuitBrigMed }
-    .suffix = Батарея большой ёмкости
+    .suffix = Батарея высокой ёмкости
     .desc = { ent-ClothingModsuitBrigMed.desc }
 
 ent-ClothingModsuitHelmetBrigMed = шлем MOD «Травма»
