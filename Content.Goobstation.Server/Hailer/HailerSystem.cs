@@ -11,13 +11,10 @@ using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
-using Content.Shared.Popups;
 using Content.Shared.Verbs;
-using NetCord;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
-using System.Linq;
 
 namespace Content.Goobstation.Server.Hailer;
 
@@ -97,7 +94,7 @@ public sealed partial class HailerSystem : EntitySystem
         if (!inv.TryGetSlotEntity(uid, "mask", out var maskUid) || !TryComp<HailerComponent>(maskUid, out var hailer))
             return;
 
-        int i = 1;
+        var i = 1;
         string? protoId = null;
         foreach (var mode in hailer.AvailableModes)
         {

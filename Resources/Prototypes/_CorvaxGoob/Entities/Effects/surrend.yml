@@ -10,6 +10,7 @@
     layers:
     - state: icon
       map: ["enum.StopSurrendingStatus.StopSurrending", "enum.SurrendVisualType.IsHostaged"]
+      shader: unshaded
   - type: TriggerOnSpawn
   - type: ExecuteTargetEventsOnTrigger
     events:
@@ -43,6 +44,7 @@
     noRot: true
     layers:
     - state: hostage_taker
+      shader: unshaded
   - type: TriggerOnSpawn
   - type: CopySpriteAppearance
   - type: ExecuteTargetEventsOnTrigger

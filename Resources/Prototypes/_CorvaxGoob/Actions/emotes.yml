@@ -69,6 +69,9 @@
   name: chat-emote-name-surrend
   icon: _CorvaxGoob/Interface/Emotes/blank_flag.png
   chatMessages: ["chat-emote-msg-surrend-1", "chat-emote-msg-surrend-2"]
+  whitelist:
+    components:
+    - Hands
   chatTriggers:
   - поднимает руки.
   - поднимает руки!
