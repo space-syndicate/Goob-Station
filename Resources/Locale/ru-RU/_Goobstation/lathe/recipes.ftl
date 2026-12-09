@@ -18,3 +18,7 @@ lathe-recipe-NewKinPidginTranslatorImplanter-subname = Ка'ракк
 lathe-recipe-ChevalTranslatorImplanter-subname = Парнокопытный
 lathe-recipe-YowKriolTranslatorImplanter-subname = Йовикрол
 lathe-recipe-SignTranslatorImplanter-subname = Жесты
+#CorvaxGoob start
+lathe-recipe-GruntishTranslatorImplanter-subname = Грунтич
+lathe-recipe-XenoCompatibilityImplanter = Ксено совместимость
+#CorvaxGoob end
