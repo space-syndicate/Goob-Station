@@ -4,6 +4,7 @@ using Content.Shared.Alert;
 using Content.Shared.Damage.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Execution;
+using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Systems;
@@ -65,6 +66,9 @@ public sealed partial class SharedHostageSystem : EntitySystem
                 return false;
 
             if (!TryComp<MobStateComponent>(victim, out var mobState))
+                return false;
+
+            if (!HasComp<HumanoidAppearanceComponent>(victim))
                 return false;
 
             if (HasComp<HostageComponent>(victim))

@@ -41,17 +41,6 @@
         Aerial: -0.2
       chanceMultipliers:
         Aerial: 0.5
-  # CorvaxGoob-HailerRework-Start
-  - type: Hailer
-    availableModes:
-      calm: HailerMessagersCalm
-      agressive: HailerMessagersAgressive
-    emagedModes:
-      emag: HailerMessagersEmag
-  - type: HailerDeathSound
-    sound:
-      path: /Audio/_CorvaxGoob/Misc/hailer_user_death.ogg
-  # CorvaxGoob-HailerRework-End
 
 - type: entity
   parent: [ClothingMaskGas, BaseSecurityContraband]
@@ -590,7 +579,17 @@
         Heat: 0.9
   - type: IngestionBlocker # Goobstation
     blockSmokeIngestion: true
-  - type: Hailer # Goobstation - Hailer
+  # CorvaxGoob-HailerRework-Start
+  - type: Hailer
+    availableModes:
+      calm: HailerMessagersCalm
+      agressive: HailerMessagersAgressive
+    emagedModes:
+      emag: HailerMessagersEmag
+  - type: HailerDeathSound
+    sound:
+      path: /Audio/_CorvaxGoob/Misc/hailer_user_death.ogg
+  # CorvaxGoob-HailerRework-End
 
 - type: entity
   parent: [ ClothingMaskGas, BaseSecurityCargoContraband ]

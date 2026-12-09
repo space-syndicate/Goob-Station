@@ -1,4 +1,4 @@
-using Content.Server._CorvaxGoob.Surrender;
+using Content.Server.Administration.Logs;
 using Content.Server.Camera;
 using Content.Server.CombatMode;
 using Content.Server.Hands.Systems;
@@ -12,6 +12,7 @@ using Content.Shared.Alert;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
+using Content.Shared.Database;
 using Content.Shared.Execution;
 using Content.Shared.Hands.Components;
 using Content.Shared.IdentityManagement;
@@ -53,9 +54,10 @@ public sealed partial class HostageSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _modifier = default!;
     [Dependency] private MeleeWeaponSystem _melee = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
 
     private TimeSpan _nextUpdate = TimeSpan.Zero;
-    private TimeSpan _updateInterval = TimeSpan.FromSeconds(0.25);
+    private TimeSpan _updateInterval = TimeSpan.FromSeconds(0.1);
 
     public override void Initialize()
     {
@@ -170,6 +172,8 @@ public sealed partial class HostageSystem : EntitySystem
 
         _popup.PopupClient(Loc.GetString("hostage-popup-initial-hostage"), entity, hostageTaker.Hostage, Shared.Popups.PopupType.LargeCaution);
         _popup.PopupClient(Loc.GetString("hostage-popup-initial-hostage-taker"), hostageTaker.Hostage, entity, Shared.Popups.PopupType.LargeCaution);
+
+        _adminLogger.Add(LogType.Action, LogImpact.High, $"{ev.User} took {ev.Target.Value} hostage");
     }
 
     public override void Update(float frameTime)
@@ -209,8 +213,7 @@ public sealed partial class HostageSystem : EntitySystem
             if (diff != Vector2.Zero)
                 direction = -diff.Normalized();
 
-            if (!_hostage.CanHostage(entity, entity.Comp.Hostage, entity.Comp.Weapon)
-                || !TryComp<DamageableComponent>(entity.Comp.Hostage, out var damageableComponent))
+            if (!TryComp<DamageableComponent>(entity.Comp.Hostage, out var damageableComponent))
                 return false;
 
             if (TryComp<GunComponent>(entity.Comp.Weapon, out var gunComp))
@@ -283,6 +286,7 @@ public sealed partial class HostageSystem : EntitySystem
                 _suicide.ApplyLethalDamage((entity.Comp.Hostage, damageableComponent), mainDamageType);
 
                 _combat.SetInCombatMode(entity, prev);
+
             }
             else if (TryComp<MeleeWeaponComponent>(entity.Comp.Weapon, out var melee) && TryComp<ExecutionComponent>(entity.Comp.Weapon, out var execution))
             {
@@ -302,6 +306,7 @@ public sealed partial class HostageSystem : EntitySystem
             }
         }
 
+        _adminLogger.Add(LogType.Action, LogImpact.High, $"{entity} stop hostaging {entity.Comp.Hostage}");
         StopHostaging(entity, entity.Comp.Hostage);
 
         return true;
