@@ -134,6 +134,8 @@
   - SecurityDuffel
   - SecurityMessenger
   - WardenBackpackAlt
+  - WardenSatchelAlt
+  - WardenDuffelAlt
 
 # Science
 - type: loadoutGroup
