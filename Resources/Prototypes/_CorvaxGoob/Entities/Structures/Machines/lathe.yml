@@ -1,0 +1,29 @@
+- type: entity
+  parent: [BaseLatheLube]
+  id: LatheDecorativesFlatpacker
+  name: Упаковщик Декораций-2000
+  description: Машина для создания гипер-реалистичных упакованных декораций.
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    sprite: _CorvaxGoob/Structures/Machines/flatpacker_old.rsi
+    snapCardinals: true
+    layers:
+    - state: base
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: packing
+      map: ["enum.LatheVisualLayers.IsRunning"]
+  - type: Machine
+    board: CutterMachineCircuitboard
+
+  - type: Lathe
+    producingSound: /Audio/Items/rped.ogg
+    idleState: base
+    runningState: packing
+    staticPacks:
+    - Decoratives
+  - type: OreSiloClient

@@ -1,0 +1,158 @@
+- type: latheRecipe
+  id: BaseCraftableDecoration
+  abstract: true
+  completetime: 5
+  materials:
+    Steel: 200
+    Plastic: 300
+
+- type: latheRecipe
+  parent: BaseCraftableDecoration
+  id: BaseCraftableDecorationTree
+  category: Tree
+  abstract: true
+  scale: 0.5, 0.5
+  materials:
+    Steel: 300
+    Plastic: 500
+
+- type: latheRecipe
+  parent: BaseCraftableDecoration
+  id: BaseCraftableDecorationRock
+  category: Rock
+  abstract: true
+  materials:
+    Steel: 300
+    Plastic: 300
+
+- type: latheRecipe
+  parent: BaseCraftableDecoration
+  id: BaseCraftableDecorationStump
+  category: Stump
+  scale: 0.5, 0.5
+  abstract: true
+  materials:
+    Steel: 150
+    Plastic: 150
+
+# Деревья
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationSnowyTreeConiferFlatpack
+  result: CraftableDecorationSnowyTreeConiferFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
+    state: treeconifer01
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTreeLargeFlatpack
+  result: CraftableDecorationFloraTreeLargeFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_treeslarge.rsi
+    state: treelarge01
+  scale: 0.3, 0.3
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationNewYearTree0Flatpack
+  result: CraftableDecorationNewYearTree0Flatpack
+  icon:
+    sprite: _CorvaxGoob/Objects/Decoration/Flora/newyear_tree.yml
+    state: before
+  scale: 0.4, 0.4
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTreeFlatpack
+  result: CraftableDecorationFloraTreeFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_trees.rsi
+    state: tree01
+  scale: 0.4, 0.4
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTreeSnowFlatpack
+  result: CraftableDecorationFloraTreeSnowFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_treessnow.rsi
+    state: treesnow01
+  scale: 0.6, 0.6
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTreeChristmas01Flatpack
+  result: CraftableDecorationFloraTreeChristmas01Flatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
+    state: treechristmas01
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraAshtreeFlatpack
+  result: CraftableDecorationFloraAshtreeFlatpack
+  icon:
+    sprite: _Lavaland/Objects/Decoration/Flora/Trees/ashtree.rsi
+    state: ashtree01
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationLightTreeFlatpack
+  result: CraftableDecorationLightTreeFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_treeslight.rsi
+    state: tree01
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationShadowTreeFlatpack
+  result: CraftableDecorationShadowTreeFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    state: tree01
+
+# Пни
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationStump
+  id: CraftableDecorationFloraTreeStumpFlatpack
+  result: CraftableDecorationFloraTreeStumpFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_treessnow.rsi
+    state: treestump
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationStump
+  id: CraftableDecorationFloraTreeConiferFlatpack
+  result: CraftableDecorationFloraTreeConiferFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
+    state: treestumpconifer
+
+# Камни
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationRock
+  id: CraftableDecorationFloraRockSolidFlatpack
+  result: CraftableDecorationFloraRockSolidFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_rockssolid.rsi
+    state: rocksolid01
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationRock
+  id: CraftableDecorationFloraStalagmiteFlatpack
+  result: CraftableDecorationFloraStalagmiteFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_stalagmite.rsi
+    state: stalagmite1
+
+- type: latheRecipe
+  parent: BaseCraftableDecorationRock
+  id: CraftableDecorationFloraGreyStalagmiteFlatpack
+  result: CraftableDecorationFloraGreyStalagmiteFlatpack
+  icon:
+    sprite: Objects/Decoration/Flora/flora_stalagmite.rsi
+    state: grey_stalagmite1
