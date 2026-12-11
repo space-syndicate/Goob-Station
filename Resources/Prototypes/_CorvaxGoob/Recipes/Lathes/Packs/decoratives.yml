@@ -1,0 +1,17 @@
+- type: latheRecipePack
+  id: Decoratives
+  recipes:
+  - CraftableDecorationSnowyTreeConiferFlatpack
+  - CraftableDecorationFloraTreeLargeFlatpack
+  - CraftableDecorationNewYearTree0Flatpack
+  - CraftableDecorationFloraTreeFlatpack
+  - CraftableDecorationFloraTreeSnowFlatpack
+  - CraftableDecorationFloraTreeChristmas01Flatpack
+  - CraftableDecorationFloraAshtreeFlatpack
+  - CraftableDecorationLightTreeFlatpack
+  - CraftableDecorationShadowTreeFlatpack
+  - CraftableDecorationFloraTreeStumpFlatpack
+  - CraftableDecorationFloraTreeConiferFlatpack
+  - CraftableDecorationFloraRockSolidFlatpack
+  - CraftableDecorationFloraStalagmiteFlatpack
+  - CraftableDecorationFloraGreyStalagmiteFlatpack

@@ -37,3 +37,16 @@
 - type: latheCategory
   id: ErrorDocument
   name: lathe-category-error
+
+
+- type: latheCategory
+  id: Tree
+  name: Деревья
+
+- type: latheCategory
+  id: Rocks
+  name: Камни
+
+- type: latheCategory
+  id: Stumps
+  name: Пни
