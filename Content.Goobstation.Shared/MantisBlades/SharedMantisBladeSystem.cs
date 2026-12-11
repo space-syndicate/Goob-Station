@@ -1,3 +1,4 @@
+﻿using System.Linq;
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Goobstation.Shared.Weapons.Multihit;
@@ -117,8 +118,11 @@ public sealed partial class SharedMantisBladeSystem : EntitySystem
         }
 
         var user = EnsureComp<MantisBladeUserComponent>(body);
-        user.Blades = blades;
-        Dirty(body, user);
+        if (!user.Blades.SequenceEqual(blades))
+        {
+            user.Blades = blades;
+            Dirty(body, user);
+        }
     }
 
     #endregion
@@ -153,7 +157,7 @@ public sealed partial class SharedMantisBladeSystem : EntitySystem
 
         ent.Comp.IsExtended = !ent.Comp.IsExtended;
         if (ent.Comp.IsExtended)
-            ent.Comp.ExtendedAt = _timing.CurTime;
+            ent.Comp.ExtendedAt = ent.Comp.IsExtended ? _timing.CurTime : TimeSpan.Zero;
         Dirty(ent);
 
         _actions.SetToggled(ent.Comp.ActionEntity, ent.Comp.IsExtended);
@@ -199,3 +203,5 @@ public sealed partial class SharedMantisBladeSystem : EntitySystem
 
     #endregion
 }
+
+

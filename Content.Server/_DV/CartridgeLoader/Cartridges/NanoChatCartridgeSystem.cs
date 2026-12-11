@@ -76,6 +76,8 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
             if (cartridge.LoaderUid == null)
                 continue;
 
+            UpdateClosed((uid, nanoChat));
+
             // Check if we need to update our card reference
             if (!TryComp<PdaComponent>(cartridge.LoaderUid, out var pda))
                 continue;
@@ -94,7 +96,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
             UpdateUI((uid, nanoChat), cartridge.LoaderUid.Value);
         }
     }
-
     /// <summary>
     ///     Handles incoming UI messages from the NanoChat cartridge.
     /// </summary>
@@ -137,9 +138,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
     /// <summary>
     ///     Gets the ID card entity associated with a PDA.
     /// </summary>
-    /// <param name="loaderUid">The PDA entity ID</param>
-    /// <param name="card">Output parameter containing the found card entity and component</param>
-    /// <returns>True if a valid NanoChat card was found</returns>
     private bool GetCardEntity(
         EntityUid loaderUid,
         out Entity<NanoChatCardComponent> card)
@@ -259,7 +257,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         _nanoChat.SetListNumber((card, card.Comp), !_nanoChat.GetListNumber((card, card.Comp)));
         UpdateUIForAllCards();
     }
-
     /// <summary>
     ///     Handles sending a new message in a chat conversation.
     /// </summary>
@@ -318,23 +315,11 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    ///     Ensures a recipient exists in the sender's contacts.
-    /// </summary>
-    /// <param name="card">The card to check contacts for</param>
-    /// <param name="recipientNumber">The recipient's number to check</param>
-    /// <returns>True if the recipient exists or was created successfully</returns>
     private bool EnsureRecipientExists(Entity<NanoChatCardComponent> card, uint recipientNumber)
     {
         return _nanoChat.EnsureRecipientExists((card, card.Comp), recipientNumber, GetCardInfo(recipientNumber));
     }
 
-    /// <summary>
-    ///     Attempts to deliver a message to recipients.
-    /// </summary>
-    /// <param name="sender">The sending cartridge entity</param>
-    /// <param name="recipientNumber">The recipient's number</param>
-    /// <returns>Tuple containing delivery status and recipients if found.</returns>
     private (bool failed, List<Entity<NanoChatCardComponent>> recipient) AttemptMessageDelivery(
         Entity<NanoChatCartridgeComponent> sender,
         uint recipientNumber)
@@ -403,12 +388,8 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         return (deliverableRecipients.Count == 0, deliverableRecipients);
     }
 
-    /// <summary>
-    ///     Checks if there are any active telecomms servers on the given station
-    /// </summary>
     private bool HasActiveServer(EntityUid station)
     {
-        // I have no idea why this isn't public in the RadioSystem
         var query =
             EntityQueryEnumerator<TelecomServerComponent, EncryptionKeyHolderComponent, ApcPowerReceiverComponent>();
 
@@ -420,13 +401,9 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
 
         return false;
     }
-
     /// <summary>
     ///     Delivers a message to the recipient and handles associated notifications.
     /// </summary>
-    /// <param name="sender">The sender's card entity</param>
-    /// <param name="recipient">The recipient's card entity</param>
-    /// <param name="message">The <see cref="NanoChatMessage" /> to deliver</param>
     private void DeliverMessageToRecipient(Entity<NanoChatCardComponent> sender,
         Entity<NanoChatCardComponent> recipient,
         NanoChatMessage message)
@@ -461,7 +438,7 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         var senderName = recipients.TryGetValue(message.SenderId, out var senderRecipient)
             ? senderRecipient.Name
             : $"#{message.SenderId:D4}";
-        var hasSelectedCurrentChat = _nanoChat.GetCurrentChat((recipient, recipient.Comp)) == senderNumber;
+        var hasSelectedCurrentChat = _nanoChat.GetCurrentChat((recipient, recipient.Comp)) == senderNumber && !recipient.Comp.IsClosed;
 
         // Update unread status
         if (!hasSelectedCurrentChat)
@@ -484,9 +461,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
             loader);
     }
 
-    /// <summary>
-    ///     Updates the UI for any PDAs containing the specified card.
-    /// </summary>
     private void UpdateUIForCard(EntityUid cardUid)
     {
         // Find any PDA containing this card and update its UI
@@ -500,9 +474,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    ///     Updates the UI for all PDAs containing a NanoChat cartridge.
-    /// </summary>
     private void UpdateUIForAllCards()
     {
         // Find any PDA containing this card and update its UI
@@ -514,9 +485,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    ///     Gets the <see cref="NanoChatRecipient" /> for a given NanoChat number.
-    /// </summary>
     private NanoChatRecipient? GetCardInfo(uint number)
     {
         // Find card with this number to get its info
@@ -541,9 +509,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         return null;
     }
 
-    /// <summary>
-    ///     Truncates a message to the notification maximum length.
-    /// </summary>
     private static string TruncateMessage(string message)
     {
         return message.Length <= NotificationMaxLength

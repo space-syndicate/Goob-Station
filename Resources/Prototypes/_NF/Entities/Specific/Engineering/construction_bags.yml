@@ -37,7 +37,7 @@
           - state: inhand-right
             shader: unshaded
     - type: Storage
-      maxItemSize: Normal
+      maxItemSize: Large
       grid:
         - 0,0,9,3
       quickInsert: true
@@ -56,6 +56,11 @@
         components:
           - FloorTile
           - MachineBoard
+          - ComputerBoard
+          - Circuitboard
+          - Electronics
+          - DoorElectronics
+          - ApcElectronics
           - Flatpack
 # CorvaxGoob-changes end.
     - type: Dumpable

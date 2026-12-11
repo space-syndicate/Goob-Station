@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Goobstation.Common.Movement;
 using Content.Goobstation.Shared.Blob;
 using Content.Goobstation.Shared.Blob.Components;
 using Content.Server.Atmos.Components;
@@ -16,6 +17,8 @@ using Content.Shared.Atmos;
 using Content.Shared.Inventory;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
@@ -47,6 +50,7 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
 
     private const int ClimbingCollisionGroup = (int) (CollisionGroup.BlobImpassable);
 
@@ -71,22 +75,18 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
         SubscribeLocalEvent<ZombieBlobComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<ZombieBlobComponent, InhaleLocationEvent>(OnInhale);
         SubscribeLocalEvent<ZombieBlobComponent, ExhaleLocationEvent>(OnExhale);
-
     }
 
     private void OnInhale(Entity<ZombieBlobComponent> ent, ref InhaleLocationEvent args)
     {
         args.Gas = _normalAtmos;
     }
+
     private void OnExhale(Entity<ZombieBlobComponent> ent, ref ExhaleLocationEvent args)
     {
         args.Gas = GasMixture.SpaceGas;
     }
 
-    /// <summary>
-    /// Replaces the current fixtures with non-climbing collidable versions so that climb end can be detected
-    /// </summary>
-    /// <returns>Returns whether adding the new fixtures was successful</returns>
     private void ReplaceFixtures(EntityUid uid, ZombieBlobComponent climbingComp, FixturesComponent fixturesComp)
     {
         foreach (var (name, fixture) in fixturesComp.Fixtures)
@@ -123,9 +123,6 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
         _faction.AddFaction(uid, "Blob");
         component.OldFactions = oldFactions;
 
-        // var accent = EnsureComp<ReplacementAccentComponent>(uid); // Languages - No need for accents.
-        // accent.Accent = "genericAggressive";
-
         _tagSystem.AddTag(uid, "BlobMob");
 
         EnsureComp<PressureImmunityComponent>(uid);
@@ -144,15 +141,6 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
         var mindComp = EnsureComp<MindContainerComponent>(uid);
         if (mindComp.Mind != null)
         {
-            /*
-            if (!_roleSystem.MindHasRole<BlobRoleComponent>(mindComp.Mind.Value))
-            {
-                _roleSystem.MindAddRole(mindComp.Mind.Value, new BlobRoleComponent
-                {
-                    PrototypeId = "Blob"
-                });
-            }*/
-
             if (_player.TryGetSessionByEntity(mindComp.Mind.Value, out var session))
             {
                 _chatMan.DispatchServerMessage(session, Loc.GetString("blob-zombie-greeting"));
@@ -162,7 +150,7 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
         else
         {
             var htn = EnsureComp<HTNComponent>(uid);
-            htn.RootTask = new HTNCompoundTask() {Task = "SimpleHostileCompound"};
+            htn.RootTask = new HTNCompoundTask() { Task = "SimpleHostileCompound" };
             htn.Blackboard.SetValue(NPCBlackboard.Owner, uid);
             htn.Blackboard.SetValue(NPCBlackboard.NavBlob, true);
 
@@ -174,6 +162,7 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
 
         var ev = new EntityZombifiedEvent(uid);
         RaiseLocalEvent(uid, ref ev, true);
+        _movementSpeed.RefreshMovementSpeedModifiers(uid);
     }
 
     private void OnShutdown(EntityUid uid, ZombieBlobComponent component, ComponentShutdown args)
@@ -185,8 +174,8 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
         RemComp<BlobSpeakComponent>(uid);
         RemComp<BlobMobComponent>(uid);
         RemComp<HTNComponent>(uid);
-        // RemComp<ReplacementAccentComponent>(uid); // Languages - No need for accents.
         RemComp<PressureImmunityComponent>(uid);
+        RemComp<RelayInputMoverComponent>(uid);
 
         if (TryComp<TemperatureDamageComponent>(uid, out var temperatureDamageComponent) && component.OldColdDamageThreshold != null)
         {
@@ -195,15 +184,11 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
 
         _tagSystem.RemoveTag(uid, "BlobMob");
 
-        /*
-        var mindComp = EnsureComp<MindContainerComponent>(uid);
-        if (mindComp.Mind != null)
+        if (Exists(component.BlobPodUid) && !TerminatingOrDeleted(component.BlobPodUid))
         {
-            _roleSystem.MindTryRemoveRole<BlobRoleComponent>(mindComp.Mind.Value);
+            _trigger.Trigger(component.BlobPodUid);
+            QueueDel(component.BlobPodUid);
         }
-        */
-        _trigger.Trigger(component.BlobPodUid);
-        QueueDel(component.BlobPodUid);
 
         EnsureComp<NpcFactionMemberComponent>(uid);
         foreach (var factionId in component.OldFactions)
@@ -225,6 +210,8 @@ public sealed partial class ZombieBlobSystem : SharedZombieBlobSystem
             }
             component.DisabledFixtureMasks.Clear();
         }
+
+        _movementSpeed.RefreshMovementSpeedModifiers(uid);
     }
 
     private void OnMobStateChanged(EntityUid uid, ZombieBlobComponent component, MobStateChangedEvent args)

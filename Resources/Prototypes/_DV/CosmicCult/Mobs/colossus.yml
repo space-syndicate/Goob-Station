@@ -130,21 +130,7 @@
   - type: Damageable
     damageContainer: InorganicMetaphysical
     damageModifierSet: EntropicColossus
-  - type: Bloodstream
-    maxBleedAmount: 0.1
-    bleedReductionAmount: 0.1
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: Entropy
-        Quantity: 650
-    bloodlossDamage:
-      types:
-        Bloodloss:
-          0
-    bloodlossHealDamage:
-      types:
-        Bloodloss:
-          0
+  # CorvaxGoob: removed Bloodstream so colossus doesn't bleed
   - type: MobState
     allowedStates:
     - Alive

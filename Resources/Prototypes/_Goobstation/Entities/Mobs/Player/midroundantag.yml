@@ -55,8 +55,8 @@
   components:
   - type: AutoImplant
     implants:
-    - FreedomImplanter
-    - DeathAcidifierImplanter
+    - FreedomImplant
+    - DeathAcidifierImplant
   - type: MimePowers
     preventWriting: true
   - type: RandomHumanoidAppearance

@@ -1,8 +1,11 @@
 using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
+using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Organ;
+using Content.Shared.Body.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.Network;
 
 namespace Content.Goobstation.Shared.Body;
@@ -12,20 +15,27 @@ public sealed partial class OrganActionsSystem : EntitySystem
     [Dependency] private ActionContainerSystem _actionContainer = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedBodySystem _body = default!;
 
     private EntityQuery<OrganComponent> _organQuery;
+    private EntityQuery<OrganActionsComponent> _organActionsQuery;
+    private EntityQuery<ActionsContainerComponent> _actionsContainerQuery;
 
     public override void Initialize()
     {
         base.Initialize();
 
         _organQuery = GetEntityQuery<OrganComponent>();
+        _organActionsQuery = GetEntityQuery<OrganActionsComponent>();
+        _actionsContainerQuery = GetEntityQuery<ActionsContainerComponent>();
 
         SubscribeLocalEvent<OrganActionsComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<OrganActionsComponent, OrganAddedEvent>(OnAdded);
         SubscribeLocalEvent<OrganActionsComponent, OrganEnabledEvent>(OnEnabled);
         SubscribeLocalEvent<OrganActionsComponent, OrganDisabledEvent>(OnDisabled);
         SubscribeLocalEvent<OrganActionsComponent, OrganRemovedEvent>(OnRemoved);
+
+        SubscribeLocalEvent<BodyComponent, EntGotRemovedFromContainerMessage>(OnBodyRemovedFromContainer);
     }
 
     private void OnMapInit(Entity<OrganActionsComponent> ent, ref MapInitEvent args)
@@ -43,28 +53,52 @@ public sealed partial class OrganActionsSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (TryComp<ActionsContainerComponent>(ent, out var container))
+        if (_actionsContainerQuery.TryComp(ent, out var container))
             _actions.GrantContainedActions(args.Body, (ent, container));
     }
 
     private void OnEnabled(Entity<OrganActionsComponent> ent, ref OrganEnabledEvent args)
     {
+        if (_net.IsClient)
+            return;
+
         if (!_organQuery.TryComp(ent, out var organ) || organ.Body is not { } body)
             return;
 
-        if (TryComp<ActionsContainerComponent>(ent, out var container))
+        if (_actionsContainerQuery.TryComp(ent, out var container))
             _actions.GrantContainedActions(body, (ent, container));
     }
 
     private void OnDisabled(Entity<OrganActionsComponent> ent, ref OrganDisabledEvent args)
     {
-        if (args.Organ.Comp.Body is {} body)
+        if (_net.IsClient)
+            return;
+
+        if (args.Organ.Comp.Body is { } body)
             _actions.RemoveProvidedActions(body, ent.Owner);
     }
 
     private void OnRemoved(Entity<OrganActionsComponent> ent, ref OrganRemovedEvent args)
     {
-        if (args.OldBody is {} body)
+        if (_net.IsClient)
+            return;
+
+        if (args.OldBody is { } body)
             _actions.RemoveProvidedActions(body, ent.Owner);
+    }
+
+    private void OnBodyRemovedFromContainer(Entity<BodyComponent> ent, ref EntGotRemovedFromContainerMessage args)
+    {
+        if (_net.IsClient)
+            return;
+
+        foreach (var organ in _body.GetBodyOrgans(ent.Owner, ent.Comp))
+        {
+            if (!_organActionsQuery.HasComp(organ.Id))
+                continue;
+
+            if (_actionsContainerQuery.TryComp(organ.Id, out var container))
+                _actions.GrantContainedActions(ent.Owner, (organ.Id, container));
+        }
     }
 }

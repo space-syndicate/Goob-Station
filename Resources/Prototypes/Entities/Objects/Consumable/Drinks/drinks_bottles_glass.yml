@@ -29,6 +29,10 @@
   - type: Tag
     tags:
     - DrinkBottle
+    - MolotovConstruction
+  - type: Construction
+    graph: MolotovConstruction
+    node: start
   - type: Destructible # Same as parent, but spawns BrokenBottle instead of ShardGlass
     thresholds:
     - trigger: # Overkill threshold
@@ -112,7 +116,6 @@
         map: ["enum.SolutionContainerLayers.Fill"]
   - type: SolutionContainerVisuals
     maxFillLevels: 6
-
 - type: entity
   parent: [DrinkVisualsOpenable, DrinkBottleGlassBaseFull]
   id: DrinkBottleOfNothingFull
@@ -242,7 +245,6 @@
     currentLabel: reagent-name-coffeeliqueur
   - type: Sprite
     sprite: Objects/Consumable/Drinks/coffeeliqueurbottle.rsi
-
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkMelonLiquorBottleFull
@@ -302,6 +304,7 @@
     tags:
     - Wine
     - DrinkBottle
+    - MolotovConstruction
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
@@ -370,7 +373,6 @@
     currentLabel: reagent-name-vodka
   - type: Sprite
     sprite: Objects/Consumable/Drinks/vodkabottle.rsi
-
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkWhiskeyBottleFull
@@ -408,6 +410,7 @@
     tags:
     - Wine
     - DrinkBottle
+    - MolotovConstruction
 
 # Extra large bottles
 
@@ -436,6 +439,7 @@
     tags:
     - Beer
     - DrinkBottle
+    - MolotovConstruction
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
@@ -485,6 +489,8 @@
   - type: Tag
     tags:
     - Beer
+    - DrinkBottle
+    - MolotovConstruction
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassSmallBaseFull]
