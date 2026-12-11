@@ -30,7 +30,7 @@ public sealed class CCCVars
     /// The minutes under which a new player will have an indicator above their sprite, when <see cref="ShowNewPlayerIcons"/> is true.
     /// </summary>
     public static readonly CVarDef<float> NewPlayerTimeTotalMinutes =
-        CVarDef.Create("game.new_player_time_total_minutes", 180f, CVar.REPLICATED | CVar.SERVER); // 3 часа по дефолту
+        CVarDef.Create("game.new_player_time_total_minutes", 1200f, CVar.REPLICATED | CVar.SERVER); // 20 часа по дефолту
 
     /// <summary>
     /// Deny any VPN connections.
