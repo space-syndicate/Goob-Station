@@ -1,0 +1,10 @@
+- type: securityIcon
+  id: NewPlayerIcon
+  priority: 11
+  icon:
+    sprite: /Textures/_CorvaxGoob/Interface/Misc/new_player_icon.rsi
+    state: new_player_icon
+  locationPreference: Right
+  visibleToOwner: false
+  offsetHorizontal: 11
+  isShaded: true

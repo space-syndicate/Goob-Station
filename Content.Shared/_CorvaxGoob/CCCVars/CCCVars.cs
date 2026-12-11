@@ -27,6 +27,12 @@ public sealed class CCCVars
         CVarDef.Create("lobby.server_hub_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
+    /// The minutes under which a new player will have an indicator above their sprite, when <see cref="ShowNewPlayerIcons"/> is true.
+    /// </summary>
+    public static readonly CVarDef<float> NewPlayerTimeTotalMinutes =
+        CVarDef.Create("game.new_player_time_total_minutes", 180f, CVar.REPLICATED | CVar.SERVER); // 3 часа по дефолту
+
+    /// <summary>
     /// Deny any VPN connections.
     /// </summary>
     public static readonly CVarDef<bool> PanicBunkerDenyVPN =
