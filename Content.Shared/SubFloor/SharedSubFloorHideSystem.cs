@@ -8,7 +8,6 @@ using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Maps;
 using Content.Shared.Popups;
-using Content.Shared.Pulling.Events;
 using JetBrains.Annotations;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -44,16 +43,9 @@ namespace Content.Shared.SubFloor
             SubscribeLocalEvent<SubFloorHideComponent, AnchorStateChangedEvent>(HandleAnchorChanged);
             SubscribeLocalEvent<SubFloorHideComponent, GettingInteractedWithAttemptEvent>(OnInteractionAttempt);
             SubscribeLocalEvent<SubFloorHideComponent, GettingAttackedAttemptEvent>(OnAttackAttempt);
-            SubscribeLocalEvent<SubFloorHideComponent, StartPullAttemptEvent>(OnPullAttempt);
             SubscribeLocalEvent<SubFloorHideComponent, GetExplosionResistanceEvent>(OnGetExplosionResistance);
             SubscribeLocalEvent<SubFloorHideComponent, AnchorAttemptEvent>(OnAnchorAttempt);
             SubscribeLocalEvent<SubFloorHideComponent, UnanchorAttemptEvent>(OnUnanchorAttempt);
-        }
-
-        private void OnPullAttempt(EntityUid uid, SubFloorHideComponent component, StartPullAttemptEvent args)
-        {
-            if (component.IsUnderCover && args.Puller == uid)
-                args.Cancel();
         }
 
         private void OnAnchorAttempt(EntityUid uid, SubFloorHideComponent component, AnchorAttemptEvent args)
@@ -102,6 +94,7 @@ namespace Content.Shared.SubFloor
             if (component.BlockInteractions && component.IsUnderCover)
                 args.Cancelled = true;
         }
+
         private void OnSubFloorStarted(EntityUid uid, SubFloorHideComponent component, ComponentStartup _)
         {
             UpdateFloorCover(uid, component);
