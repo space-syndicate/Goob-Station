@@ -77,7 +77,7 @@ public sealed partial class GhostGoLobbySystem : EntitySystem
             _usedCharacters.Clear();
     }
 
-    private void OnGhostAttached(EntityUid uid, GhostComponent component, PlayerAttachedEvent args)
+    public void OnGhostAttached(EntityUid uid, GhostComponent component, PlayerAttachedEvent args)
     {
         if (HasComp<GhostGoLobbyComponent>(uid))
             return;
