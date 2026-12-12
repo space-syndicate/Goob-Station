@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+﻿// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
 using Content.Server.Administration.Logs;
@@ -76,7 +76,7 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
             if (cartridge.LoaderUid == null)
                 continue;
 
-            UpdateClosed((uid, nanoChat)); // Corvaxgoob
+            UpdateClosed((uid, nanoChat)); // CorvaxGoob
 
             // Check if we need to update our card reference
             if (!TryComp<PdaComponent>(cartridge.LoaderUid, out var pda))
@@ -461,7 +461,7 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         var senderName = recipients.TryGetValue(message.SenderId, out var senderRecipient)
             ? senderRecipient.Name
             : $"#{message.SenderId:D4}";
-        var hasSelectedCurrentChat = _nanoChat.GetCurrentChat((recipient, recipient.Comp)) == senderNumber && !recipient.Comp.IsClosed; // Corvaxgoob
+        var hasSelectedCurrentChat = _nanoChat.GetCurrentChat((recipient, recipient.Comp)) == senderNumber && !recipient.Comp.IsClosed; // CorvaxGoob
 
         // Update unread status
         if (!hasSelectedCurrentChat)
@@ -611,3 +611,4 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         _cartridge.UpdateCartridgeUiState(loader, state);
     }
 }
+

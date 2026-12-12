@@ -16,7 +16,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Movement.Components; // Corvaxgoob
+using Content.Shared.Movement.Components; // CorvaxGoob
 using Content.Shared.Movement.Systems;
 using Content.Shared.Rejuvenate;
 using Content.Shared._Starlight.CollectiveMind;
@@ -66,9 +66,10 @@ public sealed partial class BlobPodSystem : SharedBlobPodSystem
         if(args.Container.ID != "head")
             return;
 
-        // Corvaxgoob
+        // CorvaxGoob start
         RemComp<MovementRelayTargetComponent>(ent);
         RemComp<RelayInputMoverComponent>(args.Container.Owner);
+        // CorvaxGoob end
 
         if (!HasComp<HumanoidAppearanceComponent>(args.Container.Owner) || !HasComp<ZombieBlobComponent>(args.Container.Owner))
             return;
@@ -197,3 +198,5 @@ public sealed partial class BlobPodSystem : SharedBlobPodSystem
         _doAfter.TryStartDoAfter(args);
     }
 }
+
+

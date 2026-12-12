@@ -1,4 +1,4 @@
-
+﻿
 
 # Not parenting this to BaseItem cause i dont want this to be an item.
 - type: entity
@@ -46,7 +46,7 @@
     endSound:
       path: /Audio/_Shitmed/Medical/Surgery/organ2.ogg
   - type: Gibbable
-  - type: Boneless # Corvaxgoob
+  - type: Boneless # CorvaxGoob
   - type: ContainerContainer
     containers:
       bodypart: !type:Container
@@ -128,8 +128,10 @@
     toolName: "a chest"
     containerName: "chest_slot"
   - type: Woundable
-    allowWounds: false # Corvaxgoob
-    canBleed: false # Corvaxgoob
+    # CorvaxGoob start
+    allowWounds: false
+    canBleed: false
+    # CorvaxGoob end
     damageContainer: InorganicMetaphysical
     integrity: 450
     integrityCap: 450
@@ -157,3 +159,4 @@
   slots:
     chest:
       part: ChestColossus
+

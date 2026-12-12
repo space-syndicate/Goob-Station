@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   parent: [ BaseSimpleMob, FlyingMobBase ]
   abstract: true
   id: MobCosmicColossusBase
@@ -130,7 +130,7 @@
   - type: Damageable
     damageContainer: InorganicMetaphysical
     damageModifierSet: EntropicColossus
-  # Corvaxgoob
+  # CorvaxGoob
   - type: MobState
     allowedStates:
     - Alive
@@ -377,3 +377,4 @@
       damage:
         types:
           Cold: 15 # Goobstation - 7 hits to kill instead of 8
+

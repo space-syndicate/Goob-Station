@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+﻿# SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
   name: BaseSMG
@@ -354,7 +354,7 @@
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/silenced.ogg # CorvaxGoob
   - type: ChamberMagazineAmmoProvider
-    boltClosed: null # Corvaxgoob
+    boltClosed: null # CorvaxGoob
     autoEject: false
   - type: StaticPrice
     price: 5000

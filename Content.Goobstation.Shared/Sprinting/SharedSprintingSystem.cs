@@ -1,7 +1,7 @@
 ﻿// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Goobstation.Common.Movement;
-using Content.Goobstation.Shared.Blob.Components; // Corvaxgoob
+using Content.Goobstation.Shared.Blob.Components; // CorvaxGoob
 using Content.Shared.Damage.Events;
 using Content.Shared._EinsteinEngines.Flight.Events;
 using Content.Shared.Bed.Sleep;
@@ -106,12 +106,13 @@ public abstract partial class SharedSprintingSystem : EntitySystem
         if (!ent.Comp.IsSprinting)
             return;
 
-        // Corvaxgoob
+        // CorvaxGoob start
         var multiplier = HasComp<ZombieBlobComponent>(ent)
             ? ent.Comp.SprintSpeedMultiplier * 0.5f
             : ent.Comp.SprintSpeedMultiplier;
 
         args.ModifySpeed(multiplier);
+        // CorvaxGoob end
     }
 
     private void HandleSprintInput(ICommonSession? session, IFullInputCmdMessage message)
@@ -286,7 +287,7 @@ public abstract partial class SharedSprintingSystem : EntitySystem
 
     private void OnZombified(EntityUid uid, SprinterComponent component, ref EntityZombifiedEvent args)
     {
-        if (HasComp<ZombieBlobComponent>(uid)) // Corvaxgoob
+        if (HasComp<ZombieBlobComponent>(uid)) // CorvaxGoob
             return;
 
         component.SprintSpeedMultiplier *= 0.5f; // We dont want super fast zombies do we?
@@ -303,4 +304,6 @@ public abstract partial class SharedSprintingSystem : EntitySystem
 
     #endregion
 }
+
+
 

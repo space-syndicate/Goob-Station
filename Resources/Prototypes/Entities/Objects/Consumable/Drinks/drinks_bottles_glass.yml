@@ -1,4 +1,4 @@
-# When adding new drinks also add to random spawner located in Resources\Prototypes\Entities\Markers\Spawners\Random\Food_Drinks\drinks_bottles.yml
+﻿# When adding new drinks also add to random spawner located in Resources\Prototypes\Entities\Markers\Spawners\Random\Food_Drinks\drinks_bottles.yml
 
 - type: entity
   abstract: true
@@ -29,11 +29,12 @@
   - type: Tag
     tags:
     - DrinkBottle
-    - MolotovConstruction # Corvaxgoob
-  # Corvaxgoob
+    # CorvaxGoob start
+    - MolotovConstruction
   - type: Construction
     graph: MolotovConstruction
     node: start
+  # CorvaxGoob end
   - type: Destructible # Same as parent, but spawns BrokenBottle instead of ShardGlass
     thresholds:
     - trigger: # Overkill threshold
@@ -97,7 +98,7 @@
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkBlueCuracaoBottleFull
-  name: Miss Blue Curaçao
+  name: Miss Blue CuraГ§ao
   description: A fruity, exceptionally azure drink. Does not allow the imbiber to use the fifth magic.
   components:
   - type: SolutionContainerManager
@@ -274,7 +275,7 @@
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkPatronBottleFull
-  name: Wrapp Artiste Patrón bottle
+  name: Wrapp Artiste PatrГіn bottle
   description: Silver laced tequila, served in space night clubs across the galaxy.
   components:
   - type: SolutionContainerManager
@@ -306,7 +307,7 @@
     tags:
     - Wine
     - DrinkBottle
-    - MolotovConstruction # Corvaxgoob
+    - MolotovConstruction # CorvaxGoob
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkRumBottleFull
@@ -412,7 +413,7 @@
     tags:
     - Wine
     - DrinkBottle
-    - MolotovConstruction # Corvaxgoob
+    - MolotovConstruction # CorvaxGoob
 
 # Extra large bottles
 
@@ -441,7 +442,7 @@
     tags:
     - Beer
     - DrinkBottle
-    - MolotovConstruction # Corvaxgoob
+    - MolotovConstruction # CorvaxGoob
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
@@ -490,8 +491,10 @@
   - type: Tag
     tags:
     - Beer
-    - DrinkBottle # Corvaxgoob
-    - MolotovConstruction # Corvaxgoob
+    # CorvaxGoob start
+    - DrinkBottle
+    - MolotovConstruction
+    # CorvaxGoob end
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassSmallBaseFull]
@@ -530,3 +533,4 @@
     currentLabel: reagent-name-sake
   - type: Sprite
     sprite: Objects/Consumable/Drinks/sakebottle.rsi
+

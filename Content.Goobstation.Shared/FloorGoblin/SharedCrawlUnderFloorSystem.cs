@@ -8,11 +8,11 @@ using Content.Shared.Climbing.Components;
 using Content.Shared.Climbing.Events;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Maps;
-using Content.Shared.Movement.Pulling.Components; // Corvaxgoob
-using Content.Shared.Movement.Pulling.Systems; // Corvaxgoob
+using Content.Shared.Movement.Pulling.Components; // CorvaxGoob
+using Content.Shared.Movement.Pulling.Systems; // CorvaxGoob
 using Content.Shared.Physics;
 using Content.Shared.Popups;
-using Content.Shared.Pulling.Events; // Corvaxgoob
+using Content.Shared.Pulling.Events; // CorvaxGoob
 using Content.Shared.Stealth;
 using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Stealth.Components;
@@ -50,7 +50,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private TileSystem _tile = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
-    [Dependency] private PullingSystem _pulling = default!; // Corvaxgoob
+    [Dependency] private PullingSystem _pulling = default!; // CorvaxGoob
 
     public override void Initialize()
     {
@@ -62,20 +62,20 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         SubscribeLocalEvent<CrawlUnderFloorComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<CrawlUnderFloorComponent, PreventCollideEvent>(OnPreventCollision);
         SubscribeLocalEvent<CrawlUnderFloorComponent, AttackAttemptEvent>(OnAttemptAttack);
-        SubscribeLocalEvent<CrawlUnderFloorComponent, StartPullAttemptEvent>(OnAttemptPull); // Corvaxgoob
+        SubscribeLocalEvent<CrawlUnderFloorComponent, StartPullAttemptEvent>(OnAttemptPull); // CorvaxGoob
         SubscribeLocalEvent<AttackAttemptEvent>(OnAnyAttackAttempt);
         SubscribeLocalEvent<CrawlUnderFloorComponent, StepTriggerAttemptEvent>(OnStepTriggerAttempt);
         SubscribeLocalEvent<CrawlUnderFloorComponent, HeavyAttackTargetAttemptEvent>(OnHeavyAttackTargetAttempt);
     }
 
-    // Corvaxgoob
+    // CorvaxGoob
     private void OnAttemptPull(EntityUid uid, CrawlUnderFloorComponent comp, StartPullAttemptEvent args)
     {
         if (IsHidden(uid, comp) && !IsOnSubfloor(uid))
             args.Cancel();
     }
 
-    // Corvaxgoob
+    // CorvaxGoob
     private void StopPullingIfActive(EntityUid uid)
     {
         if (TryComp<PullerComponent>(uid, out var puller)
@@ -376,13 +376,13 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         // Evil hud overlay hiding shitcode that hijacks StealthComponent
         if (enabled)
         {
-            StopPullingIfActive(uid); // Corvaxgoob
+            StopPullingIfActive(uid); // CorvaxGoob
 
             var stealth = EnsureComp<StealthComponent>(uid);
             if (!stealth.Enabled)
             {
                 _stealth.SetEnabled(uid, true);
-                _stealth.SetVisibility(uid, -1f, stealth); // Corvaxgoob
+                _stealth.SetVisibility(uid, -1f, stealth); // CorvaxGoob
                 Dirty(uid, stealth);
             }
         }
@@ -390,7 +390,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         {
             if (TryComp<StealthComponent>(uid, out var stealth) && stealth.Enabled)
             {
-                _stealth.SetVisibility(uid, 1f, stealth); // Corvaxgoob
+                _stealth.SetVisibility(uid, 1f, stealth); // CorvaxGoob
                 _stealth.SetEnabled(uid, false);
                 Dirty(uid, stealth);
             }
@@ -433,3 +433,4 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         return true;
     }
 }
+

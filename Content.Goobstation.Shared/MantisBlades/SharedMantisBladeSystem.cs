@@ -1,6 +1,6 @@
 ﻿// SPDX-License-Identifier: AGPL-3.0-or-later
 
-using System.Linq; // Corvaxgoob
+using System.Linq; // CorvaxGoob
 using Content.Goobstation.Shared.Weapons.Multihit;
 using Content.Shared.Actions;
 using Content.Shared.Body.Part;
@@ -118,7 +118,7 @@ public sealed partial class SharedMantisBladeSystem : EntitySystem
         }
 
         var user = EnsureComp<MantisBladeUserComponent>(body);
-        if (!user.Blades.SequenceEqual(blades)) // Corvaxgoob
+        if (!user.Blades.SequenceEqual(blades)) // CorvaxGoob
         {
             user.Blades = blades;
             Dirty(body, user);
@@ -155,7 +155,7 @@ public sealed partial class SharedMantisBladeSystem : EntitySystem
         }
 
         ent.Comp.IsExtended = !ent.Comp.IsExtended;
-        ent.Comp.ExtendedAt = ent.Comp.IsExtended ? _timing.CurTime : TimeSpan.Zero; // Corvaxgoob
+        ent.Comp.ExtendedAt = ent.Comp.IsExtended ? _timing.CurTime : TimeSpan.Zero; // CorvaxGoob
         Dirty(ent);
 
         _actions.SetToggled(ent.Comp.ActionEntity, ent.Comp.IsExtended);
@@ -201,3 +201,4 @@ public sealed partial class SharedMantisBladeSystem : EntitySystem
 
     #endregion
 }
+

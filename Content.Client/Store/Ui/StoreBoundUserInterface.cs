@@ -1,4 +1,4 @@
-using Content.Shared.Store;
+﻿using Content.Shared.Store;
 using JetBrains.Annotations;
 using System.Linq;
 using Content.Shared.Store.Components;
@@ -10,7 +10,7 @@ namespace Content.Client.Store.Ui;
 [UsedImplicitly]
 public sealed class StoreBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!; // Corvaxgoob changes
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!; // CorvaxGoob changes
 
     [ViewVariables] private StoreMenu? _menu;
     [ViewVariables] private string _search = string.Empty;
@@ -21,7 +21,7 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
     protected override void Open()
     {
         base.Open();
-        IoCManager.InjectDependencies(this); // Corvaxgoob changes
+        IoCManager.InjectDependencies(this); // CorvaxGoob changes
 
         _menu = this.CreateWindow<StoreMenu>();
         if (EntMan.TryGetComponent<StoreComponent>(Owner, out var store))
@@ -62,3 +62,4 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
         _menu.UpdateListing(filteredListings.ToList());
     }
 }
+

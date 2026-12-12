@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+﻿# SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
   parent: [BaseMob, StripableInventoryBase]
@@ -565,7 +565,7 @@
     - Xenoborg
     - Binary
   - type: Repairable
-    doAfterDelay: 1 # Corvaxgoob
+    doAfterDelay: 1 # CorvaxGoob
   - type: BorgChassis
     maxModules: 0
     hasMindState: robot_e
@@ -656,3 +656,4 @@
   - type: Xenoborg
   - type: BypassLock
     bypassDelay: 15 # We don't want people to easily be able to remove xenoborg brains.
+

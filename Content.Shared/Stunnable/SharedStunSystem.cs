@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+﻿// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
 using Content.Shared.ActionBlocker;
@@ -376,9 +376,10 @@ public abstract partial class SharedStunSystem : EntitySystem
         if (!Resolve(entity, ref entity.Comp, logMissing: false))
             return true;
 
-        // Corvaxgoob
+        // CorvaxGoob start
         if (TerminatingOrDeleted(entity) || entity.Comp.LifeStage >= ComponentLifeStage.Removing)
             return true;
+        // CorvaxGoob end
 
         var ev = new StunEndAttemptEvent();
         RaiseLocalEvent(entity, ref ev);
@@ -461,3 +462,5 @@ public abstract partial class SharedStunSystem : EntitySystem
 
     #endregion
 }
+
+

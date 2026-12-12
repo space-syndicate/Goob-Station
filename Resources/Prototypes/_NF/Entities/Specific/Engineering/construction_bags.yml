@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+﻿# SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
   parent: BaseStorageItem
@@ -37,7 +37,7 @@
           - state: inhand-right
             shader: unshaded
     - type: Storage
-      maxItemSize: Large # Corvaxgoob
+      maxItemSize: Large # CorvaxGoob
       grid:
         - 0,0,9,3
       quickInsert: true
@@ -56,11 +56,11 @@
         components:
           - FloorTile
           - MachineBoard
-          - ComputerBoard # Corvaxgoob
-          - Circuitboard # Corvaxgoob
-          - Electronics # Corvaxgoob
-          - DoorElectronics # Corvaxgoob
-          - ApcElectronics # Corvaxgoob
+          - ComputerBoard
+          - Circuitboard
+          - Electronics
+          - DoorElectronics
+          - ApcElectronics
           - Flatpack
 # CorvaxGoob-changes end.
     - type: Dumpable
@@ -126,3 +126,4 @@
         Plasma: 100
         Uranium: 100
         BSCrystal: 20
+

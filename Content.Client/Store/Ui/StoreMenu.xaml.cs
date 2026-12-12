@@ -1,4 +1,4 @@
-// <Trauma>
+﻿// <Trauma>
 using Content.Client.Stylesheets;
 // </Trauma>
 using System.Linq;
@@ -126,7 +126,7 @@ public sealed partial class StoreMenu : DefaultWindow
 
     private void AddListingGui(ListingDataWithCostModifiers listing)
     {
-        // Corvaxgoob
+        // CorvaxGoob
         if (string.IsNullOrWhiteSpace(SearchBar.Text) && !listing.Categories.Contains(CurrentCategory))
             return;
 
@@ -258,3 +258,4 @@ public sealed partial class StoreMenu : DefaultWindow
         public string? Id;
     }
 }
+
