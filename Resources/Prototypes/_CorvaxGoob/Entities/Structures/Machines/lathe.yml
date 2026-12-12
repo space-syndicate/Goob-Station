@@ -19,7 +19,6 @@
       map: ["enum.LatheVisualLayers.IsRunning"]
   - type: Machine
     board: CutterMachineCircuitboard
-
   - type: Lathe
     producingSound: /Audio/Items/rped.ogg
     idleState: base
