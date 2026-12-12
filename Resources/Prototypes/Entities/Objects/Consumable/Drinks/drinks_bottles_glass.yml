@@ -29,6 +29,11 @@
   - type: Tag
     tags:
     - DrinkBottle
+    - MolotovConstruction # Corvaxgoob
+  # Corvaxgoob
+  - type: Construction
+    graph: MolotovConstruction
+    node: start
   - type: Destructible # Same as parent, but spawns BrokenBottle instead of ShardGlass
     thresholds:
     - trigger: # Overkill threshold
@@ -129,7 +134,6 @@
     currentLabel: reagent-name-nothing
   - type: Sprite
     sprite: Objects/Consumable/Drinks/bottleofnothing.rsi
-
 - type: entity
   parent: [DrinkVisualsOpenable, DrinkBottleGlassBaseFull]
   id: DrinkChampagneBottleFull
@@ -302,7 +306,7 @@
     tags:
     - Wine
     - DrinkBottle
-
+    - MolotovConstruction # Corvaxgoob
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkRumBottleFull
@@ -408,6 +412,7 @@
     tags:
     - Wine
     - DrinkBottle
+    - MolotovConstruction # Corvaxgoob
 
 # Extra large bottles
 
@@ -436,6 +441,7 @@
     tags:
     - Beer
     - DrinkBottle
+    - MolotovConstruction # Corvaxgoob
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
@@ -458,7 +464,6 @@
     closeable: false # sprite is just a beer bottle, but this should be removed when there's a more appropriate sprite
   - type: Sealable
     examineTextUnsealed: "sealable-component-on-examine-is-unsealed-crown-cap" # tell the player why it can't close
-
 
 # Small glass bottles
 
@@ -485,6 +490,8 @@
   - type: Tag
     tags:
     - Beer
+    - DrinkBottle # Corvaxgoob
+    - MolotovConstruction # Corvaxgoob
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassSmallBaseFull]

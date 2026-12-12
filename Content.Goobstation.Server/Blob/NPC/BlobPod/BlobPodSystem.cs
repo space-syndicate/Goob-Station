@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+﻿// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Goobstation.Shared.Blob.Components;
 using Content.Goobstation.Shared.Blob.NPC.BlobPod;
@@ -16,6 +16,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components; // Corvaxgoob
 using Content.Shared.Movement.Systems;
 using Content.Shared.Rejuvenate;
 using Content.Shared._Starlight.CollectiveMind;
@@ -65,6 +66,10 @@ public sealed partial class BlobPodSystem : SharedBlobPodSystem
         if(args.Container.ID != "head")
             return;
 
+        // Corvaxgoob
+        RemComp<MovementRelayTargetComponent>(ent);
+        RemComp<RelayInputMoverComponent>(args.Container.Owner);
+
         if (!HasComp<HumanoidAppearanceComponent>(args.Container.Owner) || !HasComp<ZombieBlobComponent>(args.Container.Owner))
             return;
 
@@ -76,7 +81,6 @@ public sealed partial class BlobPodSystem : SharedBlobPodSystem
 
         RemCompDeferred<ZombieBlobComponent>(args.Container.Owner);
     }
-
     private void OnDestruction(EntityUid uid, BlobPodComponent component, DestructionEventArgs args)
     {
         if (!TryComp<BlobCoreComponent>(component.Core, out var blobCoreComponent))

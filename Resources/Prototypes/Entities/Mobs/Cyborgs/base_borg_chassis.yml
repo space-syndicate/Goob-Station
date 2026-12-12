@@ -325,7 +325,6 @@
   - type: MiningPoints # goobstation borgs can claim mining points
   - type: SpeechSynthesis # Corvax-Frontier-Barks
     voice: Borg
-
 - type: entity
   abstract: true
   parent: BaseBorgChassisNotIonStormable
@@ -486,7 +485,6 @@
   - type: IonStormTarget
     chance: 1
   - type: ShowJobIcons
-
 - type: entity
   id: BaseBorgChassisSyndicateDerelict #For assault borg and maybe others in time
   parent: BaseBorgChassis # We don't want them to see Nukies or have syndi comms, their database is out of date
@@ -567,7 +565,7 @@
     - Xenoborg
     - Binary
   - type: Repairable
-    doAfterDelay: 10 # goob - reduced to fit new values
+    doAfterDelay: 1 # Corvaxgoob
   - type: BorgChassis
     maxModules: 0
     hasMindState: robot_e

@@ -126,7 +126,8 @@ public sealed partial class StoreMenu : DefaultWindow
 
     private void AddListingGui(ListingDataWithCostModifiers listing)
     {
-        if (!listing.Categories.Contains(CurrentCategory))
+        // Corvaxgoob
+        if (string.IsNullOrWhiteSpace(SearchBar.Text) && !listing.Categories.Contains(CurrentCategory))
             return;
 
         var hasBalance = listing.CanBuyWith(Balance);
@@ -164,11 +165,9 @@ public sealed partial class StoreMenu : DefaultWindow
 
         StoreListingsContainer.AddChild(newListing);
     }
-
     private string GetListingPriceString(ListingDataWithCostModifiers listing)
     {
         var text = string.Empty;
-
         if (listing.Cost.Count < 1)
             text = Loc.GetString("store-currency-free");
         else
@@ -176,26 +175,16 @@ public sealed partial class StoreMenu : DefaultWindow
             foreach (var (type, amount) in listing.Cost)
             {
                 var currency = _prototypeManager.Index(type);
-
-                text += Loc.GetString(
-                    "store-ui-price-display",
-                    ("amount", amount),
-                    ("currency", Loc.GetString(currency.DisplayName, ("amount", amount)))
-                );
+                text += Loc.GetString("store-ui-price-display", ("amount", amount), ("currency", Loc.GetString(currency.DisplayName, ("amount", amount))));
             }
         }
-
         return text.TrimEnd();
     }
 
     private string GetDiscountString(ListingDataWithCostModifiers listingDataWithCostModifiers)
     {
-        string discountMessage;
-
         if (!listingDataWithCostModifiers.IsCostModified)
-        {
             return string.Empty;
-        }
 
         var relativeModifiersSummary = listingDataWithCostModifiers.GetModifiersSummaryRelative();
         if (relativeModifiersSummary.Count > 1)
@@ -205,67 +194,35 @@ public sealed partial class StoreMenu : DefaultWindow
             foreach (var (currency, amount) in relativeModifiersSummary)
             {
                 var currencyPrototype = _prototypeManager.Index(currency);
-                if (sb.Length != 0)
-                {
-                    sb.Append(", ");
-                }
-                var currentDiscountMessage = Loc.GetString(
-                    "store-ui-discount-display-with-currency",
-                    ("amount", amount.ToString("P0")),
-                    ("currency", Loc.GetString(currencyPrototype.DisplayName))
-                );
-                sb.Append(currentDiscountMessage);
+                if (sb.Length != 0) sb.Append(", ");
+                sb.Append(Loc.GetString("store-ui-discount-display-with-currency", ("amount", amount.ToString("P0")), ("currency", Loc.GetString(currencyPrototype.DisplayName))));
             }
-
             sb.Append(')');
-            discountMessage = sb.ToString();
-        }
-        else
-        {
-            // if cost was modified - it should have diff relatively to original cost in 1 or more currency
-            // ReSharper disable once GenericEnumeratorNotDisposed Dictionary enumerator doesn't require dispose
-            var enumerator = relativeModifiersSummary.GetEnumerator();
-            enumerator.MoveNext();
-            var amount = enumerator.Current.Value;
-            discountMessage = Loc.GetString(
-                "store-ui-discount-display",
-                ("amount", (amount.ToString("P0")))
-            );
+            return sb.ToString();
         }
 
-        return discountMessage;
+        var enumerator = relativeModifiersSummary.GetEnumerator();
+        enumerator.MoveNext();
+        return Loc.GetString("store-ui-discount-display", ("amount", enumerator.Current.Value.ToString("P0")));
     }
 
-    private void ClearListings()
-    {
-        StoreListingsContainer.Children.Clear();
-    }
+    private void ClearListings() => StoreListingsContainer.Children.Clear();
 
     public void PopulateStoreCategoryButtons(HashSet<ListingDataWithCostModifiers> listings)
     {
-        var allCategories = new List<StoreCategoryPrototype>();
-        foreach (var listing in listings)
-        {
-            foreach (var cat in listing.Categories)
-            {
-                var proto = _prototypeManager.Index(cat);
-                if (!allCategories.Contains(proto))
-                    allCategories.Add(proto);
-            }
-        }
+        var allCategories = listings.SelectMany(l => l.Categories)
+            .Select(c => _prototypeManager.Index(c))
+            .Distinct()
+            .OrderBy(c => c.Priority)
+            .ToList();
 
-        allCategories = allCategories.OrderBy(c => c.Priority).ToList();
-
-        // This will reset the Current Category selection if nothing matches the search.
         if (allCategories.All(category => category.ID != CurrentCategory))
             CurrentCategory = string.Empty;
-
         if (CurrentCategory == string.Empty && allCategories.Count > 0)
             CurrentCategory = allCategories.First().ID;
 
         CategoryListContainer.Children.Clear();
-        if (allCategories.Count < 1)
-            return;
+        if (allCategories.Count < 1) return;
 
         var group = new ButtonGroup();
         foreach (var proto in allCategories)
@@ -294,10 +251,7 @@ public sealed partial class StoreMenu : DefaultWindow
         _withdrawWindow?.Close();
     }
 
-    public void UpdateRefund(bool allowRefund)
-    {
-        RefundButton.Visible = allowRefund;
-    }
+    public void UpdateRefund(bool allowRefund) => RefundButton.Visible = allowRefund;
 
     private sealed class StoreCategoryButton : Button
     {
