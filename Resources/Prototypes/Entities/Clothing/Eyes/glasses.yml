@@ -64,7 +64,7 @@
     sprite: Clothing/Eyes/Glasses/meson.rsi
   - type: Clothing
     sprite: Clothing/Eyes/Glasses/meson.rsi
-  # Goob - EyeProtection removed, mesons are T-ray scanners now
+# - type: EyeProtection #CorvaxGoob
   - type: IdentityBlocker
     coverage: EYES
   - type: Tag
@@ -73,14 +73,15 @@
     - MesonGoggles
     - WhitelistChameleon
     - PetWearable # Goobstation?
-  - type: TrayScanner # Goob
+  - type: TrayScanner
+    enabled: false #CorvaxGoob
   - type: TrayScannerToggle # Goob
     soundOn: # Goob
       path: /Audio/Items/flashlight_on.ogg # Goob
     soundOff: # Goob
       path: /Audio/Items/flashlight_off.ogg # Goob
-  - type: GoggleShader # Goob
-    color: '#5AB43CCC' # Goob
+  #- type: GoggleShader #CorvaxGoob
+  #  color: '#5AB43CCC' 
 
 - type: entity
   parent: ClothingEyesBase
