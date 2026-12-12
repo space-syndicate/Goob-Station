@@ -1,6 +1,6 @@
+﻿
 
-
-# Not parenting this shit to BaseItem cause i dont want this to be an item.
+# Not parenting this to BaseItem cause i dont want this to be an item.
 - type: entity
   id: PartColossus
   name: "Colossus body part"
@@ -40,19 +40,20 @@
       collection: MetalThud
   - type: BodyPart
     partComposition: Inorganic
-  - type: SurgeryTool # Shitmed Change
+  - type: SurgeryTool # Med Change
     startSound:
       path: /Audio/_Shitmed/Medical/Surgery/organ1.ogg
     endSound:
       path: /Audio/_Shitmed/Medical/Surgery/organ2.ogg
   - type: Gibbable
+  - type: Boneless # CorvaxGoob
   - type: ContainerContainer
     containers:
       bodypart: !type:Container
         ents: [ ]
-      Wounds: !type:Container # Shitmed Change
+      Wounds: !type:Container # Med Change
         ents: [ ]
-      Bone: !type:Container # Shitmed Change
+      Bone: !type:Container # Med Change
         ents: [ ]
   - type: Appearance
   - type: StaticPrice
@@ -123,10 +124,14 @@
     state: "chest"
   - type: BodyPart
     partType: Chest
-    # Shitmed Change Start
+    # Med Change Start
     toolName: "a chest"
     containerName: "chest_slot"
   - type: Woundable
+    # CorvaxGoob start
+    allowWounds: false
+    canBleed: false
+    # CorvaxGoob end
     damageContainer: InorganicMetaphysical
     integrity: 450
     integrityCap: 450
@@ -142,9 +147,9 @@
   - type: ContainerContainer
     containers:
       chest_slot: !type:ContainerSlot { }
-      Wounds: !type:Container # Shitmed Change
+      Wounds: !type:Container # Med Change
         ents: [ ]
-      Bone: !type:Container # Shitmed Change
+      Bone: !type:Container # Med Change
         ents: [ ]
 
 - type: body
@@ -154,3 +159,4 @@
   slots:
     chest:
       part: ChestColossus
+

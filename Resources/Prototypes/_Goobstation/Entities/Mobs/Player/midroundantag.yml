@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   parent: MobHuman
   id: MobHumanTunnelClown
   name: Tunnel clown
@@ -55,8 +55,10 @@
   components:
   - type: AutoImplant
     implants:
-    - FreedomImplanter
-    - DeathAcidifierImplanter
+    # CorvaxGoob start
+    - FreedomImplant
+    - DeathAcidifierImplant
+    # CorvaxGoob end
   - type: MimePowers
     preventWriting: true
   - type: RandomHumanoidAppearance
@@ -109,3 +111,4 @@
     - MindRoleGhostRoleNeutral
     raffle:
       settings: default
+

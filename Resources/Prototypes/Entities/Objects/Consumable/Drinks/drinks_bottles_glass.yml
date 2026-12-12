@@ -1,4 +1,4 @@
-# When adding new drinks also add to random spawner located in Resources\Prototypes\Entities\Markers\Spawners\Random\Food_Drinks\drinks_bottles.yml
+﻿# When adding new drinks also add to random spawner located in Resources\Prototypes\Entities\Markers\Spawners\Random\Food_Drinks\drinks_bottles.yml
 
 - type: entity
   abstract: true
@@ -29,6 +29,12 @@
   - type: Tag
     tags:
     - DrinkBottle
+    # CorvaxGoob start
+    - MolotovConstruction
+  - type: Construction
+    graph: MolotovConstruction
+    node: start
+  # CorvaxGoob end
   - type: Destructible # Same as parent, but spawns BrokenBottle instead of ShardGlass
     thresholds:
     - trigger: # Overkill threshold
@@ -92,7 +98,7 @@
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkBlueCuracaoBottleFull
-  name: Miss Blue Curaçao
+  name: Miss Blue CuraГ§ao
   description: A fruity, exceptionally azure drink. Does not allow the imbiber to use the fifth magic.
   components:
   - type: SolutionContainerManager
@@ -129,7 +135,6 @@
     currentLabel: reagent-name-nothing
   - type: Sprite
     sprite: Objects/Consumable/Drinks/bottleofnothing.rsi
-
 - type: entity
   parent: [DrinkVisualsOpenable, DrinkBottleGlassBaseFull]
   id: DrinkChampagneBottleFull
@@ -270,7 +275,7 @@
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkPatronBottleFull
-  name: Wrapp Artiste Patrón bottle
+  name: Wrapp Artiste PatrГіn bottle
   description: Silver laced tequila, served in space night clubs across the galaxy.
   components:
   - type: SolutionContainerManager
@@ -302,7 +307,7 @@
     tags:
     - Wine
     - DrinkBottle
-
+    - MolotovConstruction # CorvaxGoob
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
   id: DrinkRumBottleFull
@@ -408,6 +413,7 @@
     tags:
     - Wine
     - DrinkBottle
+    - MolotovConstruction # CorvaxGoob
 
 # Extra large bottles
 
@@ -436,6 +442,7 @@
     tags:
     - Beer
     - DrinkBottle
+    - MolotovConstruction # CorvaxGoob
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
@@ -458,7 +465,6 @@
     closeable: false # sprite is just a beer bottle, but this should be removed when there's a more appropriate sprite
   - type: Sealable
     examineTextUnsealed: "sealable-component-on-examine-is-unsealed-crown-cap" # tell the player why it can't close
-
 
 # Small glass bottles
 
@@ -485,6 +491,10 @@
   - type: Tag
     tags:
     - Beer
+    # CorvaxGoob start
+    - DrinkBottle
+    - MolotovConstruction
+    # CorvaxGoob end
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassSmallBaseFull]
@@ -523,3 +533,4 @@
     currentLabel: reagent-name-sake
   - type: Sprite
     sprite: Objects/Consumable/Drinks/sakebottle.rsi
+

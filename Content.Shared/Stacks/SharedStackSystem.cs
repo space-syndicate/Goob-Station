@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+﻿// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
 using Content.Goobstation.Common.Stack;
@@ -121,7 +121,6 @@ public abstract partial class SharedStackSystem : EntitySystem
         Appearance.SetData(ent.Owner, StackVisuals.MaxCount, GetMaxCount(ent.Comp), appearance);
         Appearance.SetData(ent.Owner, StackVisuals.Hide, false, appearance);
     }
-
     /// <summary>
     /// Goobstation - virtual method to allow calling from shared.
     /// Does nothing on the client.
@@ -239,7 +238,7 @@ public abstract partial class SharedStackSystem : EntitySystem
             Category = VerbCategory.Split,
             Act = () =>
             {
-                _ui.OpenUi(user, StackCustomSplitUiKey.Key, user);
+                _ui.OpenUi(ent.Owner, StackCustomSplitUiKey.Key, user); // CorvaxGoob
             },
             Priority = priority - 1
         };
@@ -280,3 +279,4 @@ public sealed class StackCountChangedEvent : EntityEventArgs
         NewCount = newCount;
     }
 }
+
