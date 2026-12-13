@@ -1,0 +1,10 @@
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: LatheDecorativesFlatpackerCircuitboard
+  components:
+  - type: MachineBoard
+    prototype: LatheDecorativesFlatpacker
+    stackRequirements:
+      Steel: 2
+      Manipulator: 2
+      Cable: 1

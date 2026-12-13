@@ -1,0 +1,353 @@
+- type: entity
+  id: BaseCraftableDecoration
+  suffix: Decoration
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: DetailExaminable
+    content: decoration-plastic-examine-detailed
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Pullable
+  - type: Sprite
+    snapCardinals: true
+  - type: Anchorable
+    delay: 5
+  - type: Physics
+    bodyType: Static
+  - type: Damageable
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.4,0.35,0.4"
+        density: 1000
+        layer:
+        - WallLayer
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 100
+        behaviors:
+          - !type:DoActsBehavior
+            acts: [ "Destruction" ]
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              SheetSteel1:
+                min: 0
+                max: 1
+              SheetPlastic1:
+                min: 0
+                max: 1
+  - type: Construction
+    graph: Decoration
+    node: decoration
+
+
+# Деревья
+
+- type: entity
+  parent: BaseCraftableDecoration
+  id: BaseCraftableDecorationTree
+  name: snowy conifer
+  description: Yep, it's a tree.
+  abstract: true
+  components:
+  - type: SpriteFade
+  - type: Sprite
+    noRot: true
+    drawdepth: Overdoors
+    offset: 0,0.9
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationSnowyTreeConifer
+  name: snowy conifer
+  description: Yep, it's a tree.
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
+    offset: 0,1.15
+    layers:
+    - state: treeconifer01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        treeconifer01: ""
+        treeconifer02: ""
+        treeconifer03: ""
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationNewYearTree0
+  name: snowy conifer
+  description: Yep, it's a tree.
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Decoration/Flora/newyear_tree.yml
+    offset: 0,1
+    layers:
+    - state: before
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTreeLarge
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_treeslarge.rsi
+    layers:
+    - state: treelarge01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        treelarge01: ""
+        treelarge02: ""
+        treelarge03: ""
+        treelarge04: ""
+        treelarge05: ""
+        treelarge06: ""
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.18,-0.35,0.18,0.35"
+        density: 2000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTree
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_trees.rsi
+    layers:
+    - state: tree01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        tree01: ""
+        tree02: ""
+        tree03: ""
+        tree04: ""
+        tree05: ""
+        tree06: ""
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTreeSnow
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_treessnow.rsi
+    offset: 0,0.7
+    layers:
+    - state: treesnow01
+      map: ["random"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.3,0.1,0.3"
+        density: 4000
+        layer:
+        - WallLayer
+  - type: RandomSprite
+    available:
+    - random:
+        treesnow01: ""
+        treesnow02: ""
+        treesnow03: ""
+        treesnow04: ""
+        treesnow05: ""
+        treesnow06: ""
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraTreeChristmas01
+  components:
+  - type: Sprite
+    state: treechristmas01
+    sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
+    offset: 0,1.15
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.35,0.1,0.35"
+        density: 3500
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationFloraAshtree
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Decoration/Flora/Trees/ashtree.rsi
+    offset: 0,0.5
+    layers:
+    - state: ashtree01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        ashtree01: ""
+        ashtree02: ""
+        ashtree03: ""
+        ashtree04: ""
+        ashtree05: ""
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.3,0.25,0.3"
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationLightTree
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_treeslight.rsi
+    layers:
+    - state: tree01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        tree01: ""
+        tree02: ""
+        tree03: ""
+        tree04: ""
+        tree05: ""
+        tree06: ""
+
+
+- type: entity
+  parent: BaseCraftableDecorationTree
+  id: CraftableDecorationShadowTree
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    layers:
+    - state: tree01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        tree01: ""
+        tree02: ""
+        tree03: ""
+        tree04: ""
+        tree05: ""
+        tree06: ""
+
+# Пни
+# Кого пнуть то?
+
+- type: entity
+  parent: BaseCraftableDecoration
+  id: CraftableDecorationFloraTreeStump
+  components:
+  - type: Sprite
+    state: treestump
+    sprite: Objects/Decoration/Flora/flora_treessnow.rsi
+    offset: 0,0.7
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.3,0.1,0.3"
+        density: 4000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: BaseCraftableDecoration
+  id: CraftableDecorationFloraTreeConifer
+  components:
+  - type: Sprite
+    state: treestumpconifer
+    sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
+    offset: 0,1.15
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.35,0.1,0.35"
+        density: 3500
+        layer:
+        - WallLayer
+
+# Камень
+
+- type: entity
+  parent: BaseCraftableDecoration
+  id: CraftableDecorationFloraRockSolid
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_rockssolid.rsi
+    layers:
+    - state: rocksolid01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        rocksolid01: ""
+        rocksolid02: ""
+        rocksolid03: ""
+  - type: Climbable
+
+- type: entity
+  parent: BaseCraftableDecoration
+  id: CraftableDecorationFloraStalagmite
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_stalagmite.rsi
+    layers:
+    - state: stalagmite1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        stalagmite1: ""
+        stalagmite2: ""
+        stalagmite3: ""
+        stalagmite4: ""
+        stalagmite5: ""
+        stalagmite6: ""
+
+- type: entity
+  parent: BaseCraftableDecoration
+  id: CraftableDecorationFloraGreyStalagmite
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_stalagmite.rsi
+    layers:
+    - state: grey_stalagmite1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        grey_stalagmite1: ""
+        grey_stalagmite2: ""
+        grey_stalagmite3: ""
+        grey_stalagmite4: ""
+        grey_stalagmite5: ""
+        grey_stalagmite6: ""

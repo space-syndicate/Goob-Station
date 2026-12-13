@@ -15,6 +15,7 @@ using Robust.Shared.Utility;
 
 // <Goob>
 using Content.Shared._DV.Salvage.Systems;
+using System.Numerics;
 // </Goob>
 
 namespace Content.Client.Lathe.UI;
@@ -343,12 +344,20 @@ public sealed partial class LatheMenu : DefaultWindow
         {
             var textRect = new TextureRect();
             textRect.Texture = _spriteSystem.Frame0(recipe.Icon);
+
+            if (recipe.Scale is { } scale) // CorvaxGoob
+                textRect.TextureScale = scale;
+
             return textRect;
         }
         else if (recipe.IconPath is { } iconPath) // CorvaxGoob
         {
             var textRect = new TextureRect();
             textRect.Texture = _spriteSystem.Frame0(new SpriteSpecifier.Texture(iconPath));
+
+            if (recipe.Scale is { } scale)
+                textRect.TextureScale = scale;
+
             return textRect;
         }
 
@@ -356,6 +365,9 @@ public sealed partial class LatheMenu : DefaultWindow
         {
             var entProtoView = new EntityPrototypeView();
             entProtoView.SetPrototype(result);
+
+            if (recipe.Scale is { } scale) // CorvaxGoob
+                entProtoView.Scale = scale;
             return entProtoView;
         }
 
