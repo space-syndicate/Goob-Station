@@ -59,7 +59,7 @@
   id: CraftableDecorationNewYearTree0Flatpack
   result: CraftableDecorationNewYearTree0Flatpack
   icon:
-    sprite: _CorvaxGoob/Objects/Decoration/Flora/newyear_tree.yml
+    sprite: _CorvaxGoob/Objects/Decoration/Flora/newyear_tree.rsi
     state: before
   scale: 0.4, 0.4
 

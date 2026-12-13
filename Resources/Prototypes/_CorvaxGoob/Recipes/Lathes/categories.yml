@@ -38,15 +38,14 @@
   id: ErrorDocument
   name: lathe-category-error
 
-
 - type: latheCategory
   id: Tree
-  name: Деревья
+  name: lathe-category-trees
 
 - type: latheCategory
   id: Rocks
-  name: Камни
+  name: lathe-category-rocks
 
 - type: latheCategory
   id: Stumps
-  name: Пни
+  name: lathe-category-stumps
