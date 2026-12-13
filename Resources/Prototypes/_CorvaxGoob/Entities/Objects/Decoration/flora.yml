@@ -8,7 +8,7 @@
   - type: Sprite
     state: before
     noRot: true
-    sprite: _CorvaxGoob/Objects/Decoration/Flora/newyear_tree.yml
+    sprite: _CorvaxGoob/Objects/Decoration/Flora/newyear_tree.rsi
     drawdepth: Overdoors
     offset: 0, 1
   - type: Physics
