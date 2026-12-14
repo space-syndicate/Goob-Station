@@ -121,6 +121,7 @@
   - type: TypingIndicator
     proto: robot
   - type: Hydrakin
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

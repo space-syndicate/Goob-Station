@@ -132,6 +132,7 @@
       - Shard
   - type: SpeedModifierImmunity
   - type: Rootable
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

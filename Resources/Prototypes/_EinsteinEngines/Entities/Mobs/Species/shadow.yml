@@ -59,6 +59,7 @@
     activateSound: null
     deactivateSound: null
   - type: ZombieImmune # Goobstation
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

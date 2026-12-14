@@ -222,6 +222,7 @@
     saturationLoss: 0.2
     maxSaturation: 30
     saturation: 30 #Goob Edit end
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   save: false

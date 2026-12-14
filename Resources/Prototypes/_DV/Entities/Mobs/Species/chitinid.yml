@@ -155,6 +155,7 @@
         probability: 0.3
   - type: CosmicMarkVisuals
     subtleState: moth
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

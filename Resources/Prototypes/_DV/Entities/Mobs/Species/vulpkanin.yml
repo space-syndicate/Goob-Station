@@ -126,6 +126,7 @@
     - DoorBumpOpener
     - AnomalyHost
     - VulpEmotes
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   save: false
