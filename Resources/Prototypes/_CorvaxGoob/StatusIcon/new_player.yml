@@ -6,5 +6,5 @@
     state: new_player_icon
   locationPreference: Right
   visibleToOwner: false
-  offsetHorizontal: 11
+#  offsetHorizontal: 11 # оно не нужно, всё делает locationPreference (при раскоменичвании удалить)
   isShaded: true
