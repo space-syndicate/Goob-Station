@@ -265,7 +265,7 @@
   - type: Sprinter # Goobstation
   - type: MindControllable # Goobstation
   - type: VisibleContraband # Goobstation
-#  - type: MomentumSteering # Goobstation - No steer # commented by corvaxgoob
+  - type: MomentumSteering # Goobstation - No steer # commented by corvaxgoob
 
 - type: entity
   save: false
