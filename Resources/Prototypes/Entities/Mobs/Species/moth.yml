@@ -230,7 +230,6 @@
         probability: 0.3
   - type: CosmicMarkVisuals # DeltaV - cosmic cult
     subtleState: moth
-  - !Remove type: MomentumSteering
 
 - type: entity
   parent: BaseSpeciesDummy
