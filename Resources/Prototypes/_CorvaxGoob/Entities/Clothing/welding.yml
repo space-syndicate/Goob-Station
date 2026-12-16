@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseAction
+  id: ActionToggleWelding
+  name: Toggle Welding Protection
+  description: Turn the welding protection on or off.
+  components:
+  - type: Action
+    icon:
+      sprite: Clothing/Head/Welding/welding.rsi
+      state: icon
+  - type: InstantAction
+    event: !type:ToggleTrayScannerEvent
