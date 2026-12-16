@@ -180,6 +180,7 @@
       - Shard
       - Landmine
       - Mousetrap
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   save: false

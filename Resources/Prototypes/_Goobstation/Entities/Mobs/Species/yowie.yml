@@ -72,6 +72,7 @@
         - MobMask
         layer:
         - MobLayer
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

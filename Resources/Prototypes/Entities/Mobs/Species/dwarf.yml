@@ -78,6 +78,7 @@
   - type: InnateMiningScannerViewer # Frontier
     pingSound: null
     viewRange: 3 # Goob value
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

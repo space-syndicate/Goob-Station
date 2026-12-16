@@ -138,6 +138,8 @@
   - type: IgnoreSpiderWeb # Goobstation
   - type: CosmicMarkVisuals # DeltaV - cosmic cult
     subtleState: arachnid
+  - type: MomentumSteering # corvaxgoob
+
 
 
 - type: entity

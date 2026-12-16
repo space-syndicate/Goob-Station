@@ -159,6 +159,7 @@
   - type: FacehuggerImmune # Goobstation - Xenomorphs
   - type: GrabIntent #goob
   - type: Grabbable #goob
+  - type: MomentumSteering # coorvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy
