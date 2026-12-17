@@ -118,12 +118,13 @@
         popup: mouth-taste-metal
         popupType: LargeCaution
         targetOnly: true
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Radiation
-        damage: 40
-      behaviors:
-      - !type:VomitBehavior
+    # CorvaxGoob: Goob radiation balance
+    # - trigger:
+    #     !type:DamageTypeTrigger
+    #     damageType: Radiation
+    #     damage: 40
+    #   behaviors:
+    #   - !type:VomitBehavior
   - type: RadiationReceiver
   - type: Stamina
   - type: StunVisuals
