@@ -89,6 +89,7 @@
           32:
             sprite: Mobs/Species/Human/displacement.rsi
             state: jumpsuit-female
+  - type: MomentumSteering # corvaxgoob
 
 
 - type: entity

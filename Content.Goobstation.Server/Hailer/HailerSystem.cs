@@ -2,6 +2,7 @@
 
 using Content.Goobstation.Shared.Hailer;
 using Content.Server.Chat.Systems;
+using Content.Server.Popups;
 using Content.Shared._CorvaxGoob.TTS;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
@@ -10,12 +11,10 @@ using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
-using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
-using System.Linq;
 
 namespace Content.Goobstation.Server.Hailer;
 
@@ -30,7 +29,7 @@ public sealed partial class HailerSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private PopupSystem _popup = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -50,10 +49,6 @@ public sealed partial class HailerSystem : EntitySystem
         if (args.SlotFlags == SlotFlags.MASK)
         {
             _actionsSystem.AddAction(args.Equipee, ref component.HailActionEntity, component.HailerAction, args.Equipee);
-            // CorvaxGoob-HailerRework-start
-            if (component.AvailableModes.Count > 0)
-                component.SelectedMode = component.AvailableModes.Keys.First();
-            // CorvaxGoob-HailerRework-end
         }
     }
     private void OnGotUnequipped(EntityUid uid, HailerComponent component, GotUnequippedEvent args)
@@ -99,10 +94,20 @@ public sealed partial class HailerSystem : EntitySystem
         if (!inv.TryGetSlotEntity(uid, "mask", out var maskUid) || !TryComp<HailerComponent>(maskUid, out var hailer))
             return;
 
-        if (hailer.SelectedMode is null)
-            return;
+        var i = 1;
+        string? protoId = null;
+        foreach (var mode in hailer.AvailableModes)
+        {
+            if (i == hailer.SelectedId)
+            {
+                protoId = mode.Key;
+                break;
+            }
+            i++;
+        }
 
-        if (!hailer.AvailableModes.TryGetValue(hailer.SelectedMode, out var selectedModeDataset))
+
+        if (protoId is null || !hailer.AvailableModes.TryGetValue(protoId, out var selectedModeDataset))
             return;
 
         if (!_proto.Resolve(selectedModeDataset, out var messages))
@@ -157,26 +162,31 @@ public sealed partial class HailerSystem : EntitySystem
             || !args.CanComplexInteract)
             return;
 
-        var priority = 0;
         var user = args.User;
-        foreach (var entry in entity.Comp.AvailableModes)
+        AlternativeVerb verb = new()
         {
-            AlternativeVerb selection = new()
+            Text = Loc.GetString("hailer-select-mode"),
+            Priority = 30,
+            Act = () =>
             {
-                Text = Loc.GetString($"hail-mode-{entry.Key}-name"),
-                Category = VerbCategory.SelectType,
-                Priority = priority,
-                Act = () =>
+                entity.Comp.SelectedId++;
+
+                if (entity.Comp.SelectedId > entity.Comp.AvailableModes.Count)
+                    entity.Comp.SelectedId = 1;
+
+                int i = 1;
+                foreach (var mode in entity.Comp.AvailableModes)
                 {
-                    entity.Comp.SelectedMode = entry.Key;
-
-                    _popup.PopupClient(Loc.GetString("hailer-mode-changed", ("mode", Loc.GetString($"hail-mode-{entry.Key}-name"))), user);
+                    if (i == entity.Comp.SelectedId)
+                    {
+                        _popup.PopupEntity(Loc.GetString("hailer-mode-changed", ("mode", Loc.GetString($"hail-mode-{mode.Key}-name"))), user, user);
+                        return;
+                    }
+                    i++;
                 }
-            };
-
-            priority--;
-            args.Verbs.Add(selection);
-        }
+            }
+        };
+        args.Verbs.Add(verb);
     }
     // CorvaxGoob-HailerRework-End
 }

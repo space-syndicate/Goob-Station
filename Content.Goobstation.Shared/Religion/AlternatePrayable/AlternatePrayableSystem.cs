@@ -21,10 +21,10 @@ public sealed partial class AlternatePrayableSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<AlternatePrayableComponent, GetVerbsEvent<InteractionVerb>>(OnGetVerbs);
+        SubscribeLocalEvent<AlternatePrayableComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
         SubscribeLocalEvent<AlternatePrayableComponent, AlternatePrayDoAfterEvent>(OnPrayDoAfter);
     }
-    private void OnGetVerbs(Entity<AlternatePrayableComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
+    private void OnGetVerbs(Entity<AlternatePrayableComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
         if (!args.CanAccess
             || !args.CanInteract
@@ -37,7 +37,7 @@ public sealed partial class AlternatePrayableSystem : EntitySystem
 
         var user = args.User;
 
-        InteractionVerb prayVerb = new()
+        AlternativeVerb prayVerb = new()
         {
             Act = () =>
             {

@@ -93,7 +93,7 @@ public sealed partial class ChatHighlightsSystem : EntitySystem
             foreach (var highlight in Highlights)
             {
                 writer.WriteLine("  - Key: " + highlight.Key);
-                writer.WriteLine("    Value: \"" + highlight.Value + "\"");
+                writer.WriteLine("    Value: \'" + highlight.Value.Replace("\'", "\"") + "\'"); // Заменяем ' на ". Так как сами скобки записи используются в виде ', что может привести к багам чтения
             }
         }
         catch (Exception e)

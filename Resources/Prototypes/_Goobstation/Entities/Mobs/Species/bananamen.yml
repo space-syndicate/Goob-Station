@@ -32,6 +32,7 @@
         Quantity: 200
   - type: Inventory
     templateId: human
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

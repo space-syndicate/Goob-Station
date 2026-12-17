@@ -137,6 +137,7 @@
     spitDamageThreshold: 3
   - type: CrawlUnderObjects
     actionProto: ActionToggleSneakMode
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   save: false

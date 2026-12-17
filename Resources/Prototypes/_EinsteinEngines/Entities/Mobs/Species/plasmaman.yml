@@ -189,6 +189,7 @@
     baseRadius: 3
     baseEnergy: 1.5
   # Goobstation end
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

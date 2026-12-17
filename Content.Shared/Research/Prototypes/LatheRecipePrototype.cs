@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Chemistry.Reagent;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared.Lathe.Prototypes;
 using Content.Shared.Materials;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 using Robust.Shared.Utility;
+using System.Numerics;
 
 namespace Content.Shared.Research.Prototypes
 {
@@ -59,12 +60,19 @@ namespace Content.Shared.Research.Prototypes
         [DataField]
         public SpriteSpecifier? Icon;
 
-        // CorvaxGoob
+        // CorvaxGoob-Start
         /// <summary>
         /// Альтернативный вариант поля <see cref="Icon"/> для ссылки на прямой путь до файла спрайта.
         /// </summary>
         [DataField]
         public ResPath? IconPath;
+
+        /// <summary>
+        /// Скейл для применяемых спрайтов иконок. Полезно когда спрайт больше 32x32
+        /// </summary>
+        [DataField]
+        public Vector2? Scale;
+        // CorvaxGoob
 
         [DataField("completetime")]
         public TimeSpan CompleteTime = TimeSpan.FromSeconds(5);

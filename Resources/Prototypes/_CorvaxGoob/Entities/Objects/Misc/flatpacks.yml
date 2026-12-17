@@ -6,3 +6,115 @@
   components:
   - type: Flatpack
     entity: PrinterDoc
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationSnowyTreeConiferFlatpack
+  name: flatpack (snowy conifer tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationSnowyTreeConifer
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraTreeLargeFlatpack
+  name: flatpack (large flora tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraTreeLarge
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationNewYearTree0Flatpack
+  name: flatpack (new year tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationNewYearTree0
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraTreeFlatpack
+  name: flatpack (flora tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraTree
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraTreeSnowFlatpack
+  name: flatpack (snowy flora tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraTreeSnow
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraTreeChristmas01Flatpack
+  name: flatpack (christmas flora tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraTreeChristmas01
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraAshtreeFlatpack
+  name: flatpack (ash tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraAshtree
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationLightTreeFlatpack
+  name: flatpack (light tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationLightTree
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationShadowTreeFlatpack
+  name: flatpack (shadow tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationShadowTree
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraTreeStumpFlatpack
+  name: flatpack (tree stump)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraTreeStump
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraTreeConiferFlatpack
+  name: flatpack (conifer tree)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraTreeConifer
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraRockSolidFlatpack
+  name: flatpack (solid rock)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraRockSolid
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraStalagmiteFlatpack
+  name: flatpack (stalagmite)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraStalagmite
+
+- type: entity
+  parent: BaseFlatpack
+  id: CraftableDecorationFloraGreyStalagmiteFlatpack
+  name: flatpack (grey stalagmite)
+  components:
+  - type: Flatpack
+    entity: CraftableDecorationFloraGreyStalagmite

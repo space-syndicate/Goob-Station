@@ -21,6 +21,7 @@
     - id: SlotMachineHighRollerFlatPack # Goob - gambling
     - id: ComputerFundingAllocationFlatpack #CorvaxGoob-QuarterMaster-finance
     - id: HoloprojectorCrate #CorvaxGoob-CargoHoloprojector
+    - id: SalvageExpeditionsComputerCircuitboard #CorvaxGoob - Salvage Expeditions Board
 
 - type: entity
   id: LockerQuarterMasterFilled
@@ -138,13 +139,12 @@
     - id: ClothingNeckGoldmedal
     - id: DoorRemoteService
     - id: HoPIDCard
-    #- id: ComputerFundingAllocationFlatpack # Goobstation #CorvaxGoob-QuarterMaster-finance
-    - id: ComputerCargoRequestServiceFlatpack # Goobstation
     - id: PrinterDocFlatpack #CorvaxGoob-Docprinter
     - id: WeaponDisabler
     - id: ClothingEyesHudCommand
     - id: ServiceTechFabCircuitboard # Goobstation - Service Techfab
     - id: CommandMegaphone # goob - loudspeakers
+    - id: ShredderFlatpack # Goob
 
 - type: entity
   id: LockerHeadOfPersonnelFilled

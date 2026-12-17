@@ -115,6 +115,7 @@
     - DoorBumpOpener
     - AnomalyHost
     - ReptilianEmotes
+  - type: MomentumSteering # corvaxgoob
 
 - type: entity
   parent: BaseSpeciesDummy

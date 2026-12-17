@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ClothingMaskBreathMedical, BaseSecurityContraband]
+  parent: [ClothingMaskGasSecurity, BaseSecurityContraband]
   id: ClothingMaskSecurityMedicalRespirator
   name: security medical respirator
   description: A respirator that provides protection against viruses, dust and more.

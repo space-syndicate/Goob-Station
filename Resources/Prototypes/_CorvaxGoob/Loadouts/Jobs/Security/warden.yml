@@ -29,7 +29,23 @@
   effects:
   - !type:GroupLoadoutEffect
     proto: SeniorWardenBackpack
-    
+
+- type: loadout
+  id: WardenDuffelAlt
+  equipment:
+    back: ClothingBackpackDuffelWarden
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SeniorWardenBackpack
+
+- type: loadout
+  id: WardenSatchelAlt
+  equipment:
+    back: ClothingBackpackSatchelWarden
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SeniorWardenBackpack
+
 - type: loadoutEffectGroup
   id: SeniorWardenBackpack
   effects:

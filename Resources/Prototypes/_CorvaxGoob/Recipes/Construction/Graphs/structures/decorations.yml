@@ -1,0 +1,22 @@
+- type: constructionGraph
+  id: Decoration
+  start: decoration
+  graph:
+  - node: start
+  - node: decoration
+    edges:
+      - to: start
+        conditions:
+          - !type:EntityAnchored
+            anchored: false
+        completed:
+          - !type:SpawnPrototype
+            prototype: SheetPlastic1
+            amount: 1
+          - !type:SpawnPrototype
+            prototype: SheetSteel1
+            amount: 1
+          - !type:DestroyEntity {}
+        steps:
+          - tool: Screwing
+            doAfter: 10
