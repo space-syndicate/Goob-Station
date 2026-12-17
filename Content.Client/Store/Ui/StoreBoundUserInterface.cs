@@ -3,7 +3,6 @@ using JetBrains.Annotations;
 using System.Linq;
 using Content.Shared.Store.Components;
 using Robust.Client.UserInterface;
-using Robust.Shared.Prototypes; // CorvaxGoob
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Store.Ui;
@@ -12,9 +11,6 @@ namespace Content.Client.Store.Ui;
 public sealed class StoreBoundUserInterface : BoundUserInterface
 {
     private IPrototypeManager _prototypeManager = default!;
-
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!; // CorvaxGoob
-
     [ViewVariables]
     private StoreMenu? _menu;
 
