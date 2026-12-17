@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
 using Content.Shared.ActionBlocker;
@@ -120,6 +120,7 @@ public abstract partial class SharedStunSystem : EntitySystem
         UpdateCanMove(ent, ent.Comp, args);
         Appearance.RemoveData(ent, StunVisuals.SeeingStars);
     }
+
     private void UpdateCanMove(EntityUid uid, StunnedComponent component, EntityEventArgs args)
     {
         Blocker.UpdateCanMove(uid);
@@ -181,7 +182,7 @@ public abstract partial class SharedStunSystem : EntitySystem
     ///     Useful if you don't want to paralyze an entity that can't crawl, but still want to knockdown
     ///     entities that can.
     /// </summary>
-    /// Entity we're trying to knockdown.</param>
+    /// <param name="entity">Entity we're trying to knockdown.</param>
     /// <param name="time">Time of the knockdown.</param>
     /// <param name="refresh">Do we refresh their timer, or add to it if one exists?</param>
     /// <param name="autoStand">Whether we should automatically stand when knockdown ends.</param>
@@ -228,7 +229,7 @@ public abstract partial class SharedStunSystem : EntitySystem
     /// <summary>
     ///     Checks if we can knock down an entity to the ground...
     /// </summary>
-    /// The entity we're trying to knock down</param>
+    /// <param name="entity">The entity we're trying to knock down</param>
     /// <param name="time">The time of the knockdown</param>
     /// <param name="autoStand">Whether we want to automatically stand when knockdown ends.</param>
     /// <param name="drop">Whether we should drop items.</param>
@@ -268,10 +269,11 @@ public abstract partial class SharedStunSystem : EntitySystem
 
             return force || !evAttempt.Cancelled;
         }
+
     /// <summary>
     ///     Knocks down the entity, making it fall to the ground.
     /// </summary>
-    /// The entity we're trying to knock down</param>
+    /// <param name="entity">The entity we're trying to knock down</param>
     /// <param name="time">The time of the knockdown</param>
     /// <param name="refresh">Whether we should refresh a running timer or add to it, if one exists.</param>
     /// <param name="autoStand">Whether we want to automatically stand when knockdown ends.</param>
@@ -462,5 +464,3 @@ public abstract partial class SharedStunSystem : EntitySystem
 
     #endregion
 }
-
-

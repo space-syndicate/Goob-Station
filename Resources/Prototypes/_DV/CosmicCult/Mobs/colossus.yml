@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: [ BaseSimpleMob, FlyingMobBase ]
   abstract: true
   id: MobCosmicColossusBase
@@ -130,7 +130,21 @@
   - type: Damageable
     damageContainer: InorganicMetaphysical
     damageModifierSet: EntropicColossus
-  # CorvaxGoob
+  - type: Bloodstream
+    maxBleedAmount: 0.1
+    bleedReductionAmount: 0.1
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Entropy
+        Quantity: 650
+    bloodlossDamage:
+      types:
+        Bloodloss:
+          0
+    bloodlossHealDamage:
+      types:
+        Bloodloss:
+          0
   - type: MobState
     allowedStates:
     - Alive
@@ -377,4 +391,3 @@
       damage:
         types:
           Cold: 15 # Goobstation - 7 hits to kill instead of 8
-

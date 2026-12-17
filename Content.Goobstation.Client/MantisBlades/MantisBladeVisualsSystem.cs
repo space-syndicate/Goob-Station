@@ -1,4 +1,4 @@
-﻿using Content.Goobstation.Shared.MantisBlades;
+using Content.Goobstation.Shared.MantisBlades;
 using Content.Shared.Body.Part;
 using Content.Shared.Emp; // CorvaxGoob
 using Robust.Client.GameObjects;
@@ -60,33 +60,21 @@ public sealed partial class MantisBladeVisualsSystem : EntitySystem
         var query = EntityQueryEnumerator<MantisBladeUserComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var user, out var sprite))
         {
-            if (!user.IsExtended)
-                continue;
-
-            // CorvaxGoob
-            var needsAnimUpdate = user.AnimationPlayed != IsAnimationPlayed(user);
-            var needsPvsRetry = user.Blades.Count > 0 && !HasAnyVisibleBladeLayer((uid, sprite));
-
-            if (needsAnimUpdate || needsPvsRetry)
+            if (user.IsExtended && user.AnimationPlayed != IsAnimationPlayed(user))
                 UpdateLayers((uid, user), sprite);
         }
-    }
+        }
 
-    // CorvaxGoob
+    // CorvaxGoob start
     private bool HasAnyVisibleBladeLayer(Entity<SpriteComponent?> ent)
     {
         foreach (var key in new[] { BladeLayerKey.Left, BladeLayerKey.Right })
         {
-            if (_sprite.LayerMapTryGet(ent, key, out var layer, false)
-                && _sprite.TryGetLayer(ent, layer, out var layerData, false)
-                && layerData.Visible)
-            {
-                return true;
-            }
+            if (_sprite.LayerMapTryGet(ent, key, out var layer, false) && _sprite.TryGetLayer(ent, layer, out var layerData, false) && layerData.Visible) return true;
         }
-
         return false;
     }
+    // CorvaxGoob end
 
     private bool IsAnimationPlayed(MantisBladeUserComponent user)
         => _timing.CurTime >= user.ExtendedAt + user.AnimationTime;
@@ -96,9 +84,17 @@ public sealed partial class MantisBladeVisualsSystem : EntitySystem
         var left = false;
         var right = false;
 
-        // CorvaxGoob
-        if (ent.Comp.IsExtended && TryComp<TransformComponent>(ent, out var rootXform))
-            FindMantisArmsRecursive(rootXform, ref left, ref right);
+        if (ent.Comp.IsExtended)
+            foreach (var blade in ent.Comp.Blades)
+            {
+                if (!TryComp<BodyPartComponent>(Transform(blade).ParentUid, out var part))
+                    continue;
+
+                if (part.Symmetry == BodyPartSymmetry.Left)
+                    left = true;
+                else
+                    right = true;
+            }
 
         ent.Comp.AnimationPlayed = IsAnimationPlayed(ent.Comp);
         var prefix = ent.Comp.AnimationPlayed ? "inhand" : "popout-inhand";
@@ -116,29 +112,4 @@ public sealed partial class MantisBladeVisualsSystem : EntitySystem
             _sprite.LayerSetVisible((ent, sprite), layer, visible);
         }
     }
-
-    // CorvaxGoob
-    private void FindMantisArmsRecursive(TransformComponent parentXform, ref bool left, ref bool right)
-    {
-        var enumerator = parentXform.ChildEnumerator;
-        while (enumerator.MoveNext(out var child))
-        {
-            if (!child.IsValid() || !TryComp<TransformComponent>(child, out var childXform))
-                continue;
-
-            if (TryComp<BodyPartComponent>(child, out var part)
-                && part.PartType == BodyPartType.Arm
-                && HasComp<MantisBladeArmComponent>(child)
-                && !HasComp<EmpDisabledComponent>(child))
-            {
-                if (part.Symmetry == BodyPartSymmetry.Left)
-                    left = true;
-                else
-                    right = true;
-            }
-
-            FindMantisArmsRecursive(childXform, ref left, ref right);
-        }
-    }
 }
-

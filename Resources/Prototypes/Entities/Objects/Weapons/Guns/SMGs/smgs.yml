@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
   name: BaseSMG
@@ -334,7 +334,7 @@
   components:
   - type: Item
     size: Ginormous
-    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi # CorvaxGoob
+    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi # CorvaxGoob-edit
     inhandVisuals:
       left:
         - sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
@@ -343,7 +343,7 @@
         - sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
           state: inhand-right
   - type: Sprite
-    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi # CorvaxGoob
+    sprite: Objects/Storage/Briefcases/briefcase_brown.rsi # CorvaxGoob-edit
     state: icon
   - type: Gun
     fireRate: 9
@@ -352,7 +352,7 @@
     availableModes:
     - FullAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/silenced.ogg # CorvaxGoob
+      path: /Audio/Weapons/Guns/Gunshots/silenced.ogg # CorvaxGoob-edit
   - type: ChamberMagazineAmmoProvider
     boltClosed: null # CorvaxGoob
     autoEject: false

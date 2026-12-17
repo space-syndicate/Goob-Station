@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
 using Content.Goobstation.Common.Stack;
@@ -238,7 +238,7 @@ public abstract partial class SharedStackSystem : EntitySystem
             Category = VerbCategory.Split,
             Act = () =>
             {
-                _ui.OpenUi(ent.Owner, StackCustomSplitUiKey.Key, user); // CorvaxGoob
+                _ui.OpenUi(ent.Owner, StackCustomSplitUiKey.Key, user); // CorvaxGoob-Edit
             },
             Priority = priority - 1
         };

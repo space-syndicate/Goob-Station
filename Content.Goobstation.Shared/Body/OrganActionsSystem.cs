@@ -1,4 +1,4 @@
-﻿using Content.Shared._Shitmed.Body.Organ;
+using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Body.Components; // CorvaxGoob
@@ -53,7 +53,7 @@ public sealed partial class OrganActionsSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (_actionsContainerQuery.TryComp(ent, out var container))
+        if (_actionsContainerQuery.TryComp(ent, out var container)) // CorvaxGoob-Edit
             _actions.GrantContainedActions(args.Body, (ent, container));
     }
 
@@ -65,7 +65,7 @@ public sealed partial class OrganActionsSystem : EntitySystem
         if (!_organQuery.TryComp(ent, out var organ) || organ.Body is not { } body)
             return;
 
-        if (_actionsContainerQuery.TryComp(ent, out var container))
+        if (_actionsContainerQuery.TryComp(ent, out var container)) // CorvaxGoob-Edit
             _actions.GrantContainedActions(body, (ent, container));
     }
 

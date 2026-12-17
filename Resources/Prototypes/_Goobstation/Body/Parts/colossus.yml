@@ -1,6 +1,6 @@
-﻿
 
-# Not parenting this to BaseItem cause i dont want this to be an item.
+
+# Not parenting this shit to BaseItem cause i dont want this to be an item.
 - type: entity
   id: PartColossus
   name: "Colossus body part"
@@ -40,7 +40,7 @@
       collection: MetalThud
   - type: BodyPart
     partComposition: Inorganic
-  - type: SurgeryTool # Med Change
+  - type: SurgeryTool # Shitmed Change
     startSound:
       path: /Audio/_Shitmed/Medical/Surgery/organ1.ogg
     endSound:
@@ -51,9 +51,9 @@
     containers:
       bodypart: !type:Container
         ents: [ ]
-      Wounds: !type:Container # Med Change
+      Wounds: !type:Container # Shitmed Change
         ents: [ ]
-      Bone: !type:Container # Med Change
+      Bone: !type:Container # Shitmed Change
         ents: [ ]
   - type: Appearance
   - type: StaticPrice
@@ -124,7 +124,7 @@
     state: "chest"
   - type: BodyPart
     partType: Chest
-    # Med Change Start
+    # Shitmed Change Start
     toolName: "a chest"
     containerName: "chest_slot"
   - type: Woundable
@@ -147,9 +147,9 @@
   - type: ContainerContainer
     containers:
       chest_slot: !type:ContainerSlot { }
-      Wounds: !type:Container # Med Change
+      Wounds: !type:Container # Shitmed Change
         ents: [ ]
-      Bone: !type:Container # Med Change
+      Bone: !type:Container # Shitmed Change
         ents: [ ]
 
 - type: body
@@ -159,4 +159,3 @@
   slots:
     chest:
       part: ChestColossus
-

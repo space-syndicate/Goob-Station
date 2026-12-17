@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
   parent: BaseStorageItem
@@ -37,7 +37,7 @@
           - state: inhand-right
             shader: unshaded
     - type: Storage
-      maxItemSize: Large # CorvaxGoob
+      maxItemSize: Large # CorvaxGoob-edit
       grid:
         - 0,0,9,3
       quickInsert: true

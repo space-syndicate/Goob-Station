@@ -126,7 +126,7 @@ public sealed partial class StoreMenu : DefaultWindow
 
     private void AddListingGui(ListingDataWithCostModifiers listing)
     {
-        if (string.IsNullOrWhiteSpace(SearchBar.Text) && !listing.Categories.Contains(CurrentCategory)) // CorvaxGoob
+        if (string.IsNullOrWhiteSpace(SearchBar.Text) && !listing.Categories.Contains(CurrentCategory)) // CorvaxGoob-edit
             return;
 
         var hasBalance = listing.CanBuyWith(Balance);
