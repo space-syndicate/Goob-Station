@@ -155,6 +155,21 @@
   components:
   - type: Pda
     id: NanotrasenRepresentativeIDCard
+  # CorvaxGoob start
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    diskSpace: 10
+    preinstalled:
+      - CrewManifestCartridge
+      - NotekeeperCartridge
+      - NanoTaskCartridge
+      - NewsReaderCartridge
+      - MedTekCartridge
+      - WantedListCartridge
+      - LogProbeCartridge
+      - AstroNavCartridge
+      - NanoChatCartridge
+  # CorvaxGoob end
 
 - type: entity
   parent: CentcomPDA

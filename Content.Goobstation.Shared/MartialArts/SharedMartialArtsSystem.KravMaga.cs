@@ -96,6 +96,15 @@ public abstract partial class SharedMartialArtsSystem
 
     private void OnMapInit(Entity<KravMagaComponent> ent, ref MapInitEvent args)
     {
+        // CorvaxGoob start
+        if (TryComp<MartialArtsKnowledgeComponent>(ent, out var knowledge)
+            && knowledge.MartialArtsForm == MartialArtsForms.CorporateJudo)
+        {
+            RemComp<MartialArtsKnowledgeComponent>(ent);
+            RemComp<CanPerformComboComponent>(ent);
+        }
+        // CorvaxGoob end
+
         if (HasComp<MartialArtsKnowledgeComponent>(ent) || HasComp<ChangelingComponent>(ent))
             return;
 
