@@ -29,12 +29,7 @@
   - type: Tag
     tags:
     - DrinkBottle
-  # CorvaxGoob start
-    - MolotovConstruction
-  - type: Construction
-    graph: MolotovConstruction
-    node: start
-  # CorvaxGoob end
+    - MolotovConstruction # CorvaxGoob
   - type: Destructible # Same as parent, but spawns BrokenBottle instead of ShardGlass
     thresholds:
     - trigger: # Overkill threshold
