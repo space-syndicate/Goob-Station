@@ -62,7 +62,7 @@ public sealed partial class MantisBladeVisualsSystem : EntitySystem
         var query = EntityQueryEnumerator<MantisBladeUserComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var user, out var sprite))
         {
-            if (!user.IsExtended)
+            if (!user.IsExtended) // CorvaxGoob-edit
                 continue;
 
             // CorvaxGoob start
