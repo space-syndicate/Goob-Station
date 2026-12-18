@@ -27,6 +27,7 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
     protected override void Open()
     {
         base.Open();
+        IoCManager.InjectDependencies(this); // CorvaxGoob
 
         _menu = this.CreateWindow<StoreMenu>();
         if (EntMan.TryGetComponent<StoreComponent>(Owner, out var store))
