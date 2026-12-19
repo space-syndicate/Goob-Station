@@ -57,6 +57,8 @@
       amount: 2 # CorvaxGoob: added amount, 1 > 2
     - id: SecurityMegaphone # goob - loudspeakers
     - id: SecApartmentTablet # CorvaxGoob-SecApartment
+    - id: EyeDroneRemote # Goobstation - EYE drone
+    - id: MobEyeDrone # Goobstation - EYE drone
 
 - type: entityTable
   id: FillLockerWardenHarduit
