@@ -42,6 +42,17 @@
   - type: InstantAction
     event: !type:ModModuleActionEvent
 
+# CorvaxGoob start
+- type: entity
+  parent: ActionModModule
+  id: ActionModModuleIncapacitated
+  components:
+  - type: Action
+    itemIconStyle: BigItem
+    checkCanInteract: false
+    checkConsciousness: false
+# CorvaxGoob end
+
 - type: entity
   parent: BaseAction
   id: ActionModPowerKick
