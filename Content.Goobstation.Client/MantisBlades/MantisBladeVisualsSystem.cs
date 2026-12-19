@@ -1,5 +1,7 @@
 using Content.Goobstation.Shared.MantisBlades;
 using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems; // CorvaxGoob
+using Content.Shared.Emp; // CorvaxGoob
 using Robust.Client.GameObjects;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -10,6 +12,7 @@ public sealed partial class MantisBladeVisualsSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedBodySystem _body = default!; // CorvaxGoob
 
     public override void Initialize()
     {
@@ -59,10 +62,29 @@ public sealed partial class MantisBladeVisualsSystem : EntitySystem
         var query = EntityQueryEnumerator<MantisBladeUserComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var user, out var sprite))
         {
-            if (user.IsExtended && user.AnimationPlayed != IsAnimationPlayed(user))
+            if (!user.IsExtended) // CorvaxGoob-edit
+                continue;
+
+            // CorvaxGoob start
+            var needsAnimUpdate = user.AnimationPlayed != IsAnimationPlayed(user);
+            var needsPvsRetry = user.Blades.Count > 0 && !HasAnyVisibleBladeLayer((uid, sprite));
+
+            if (needsAnimUpdate || needsPvsRetry)
+            // CorvaxGoob end
                 UpdateLayers((uid, user), sprite);
         }
+        }
+
+    // CorvaxGoob start
+    private bool HasAnyVisibleBladeLayer(Entity<SpriteComponent?> ent)
+    {
+        foreach (var key in new[] { BladeLayerKey.Left, BladeLayerKey.Right })
+        {
+            if (_sprite.LayerMapTryGet(ent, key, out var layer, false) && _sprite.TryGetLayer(ent, layer, out var layerData, false) && layerData.Visible) return true;
+        }
+        return false;
     }
+    // CorvaxGoob end
 
     private bool IsAnimationPlayed(MantisBladeUserComponent user)
         => _timing.CurTime >= user.ExtendedAt + user.AnimationTime;
@@ -73,16 +95,18 @@ public sealed partial class MantisBladeVisualsSystem : EntitySystem
         var right = false;
 
         if (ent.Comp.IsExtended)
-            foreach (var blade in ent.Comp.Blades)
+            // CorvaxGoob start
+            foreach (var arm in _body.GetBodyChildrenOfType(ent.Owner, BodyPartType.Arm))
             {
-                if (!TryComp<BodyPartComponent>(Transform(blade).ParentUid, out var part))
+                if (!HasComp<MantisBladeArmComponent>(arm.Id) || HasComp<EmpDisabledComponent>(arm.Id))
                     continue;
 
-                if (part.Symmetry == BodyPartSymmetry.Left)
+                if (arm.Component.Symmetry == BodyPartSymmetry.Left)
                     left = true;
                 else
                     right = true;
             }
+            // CorvaxGoob end
 
         ent.Comp.AnimationPlayed = IsAnimationPlayed(ent.Comp);
         var prefix = ent.Comp.AnimationPlayed ? "inhand" : "popout-inhand";

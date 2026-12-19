@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+﻿// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
 using Content.Server.Administration.Logs;
@@ -75,6 +75,8 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         {
             if (cartridge.LoaderUid == null)
                 continue;
+
+            UpdateClosed((uid, nanoChat)); // CorvaxGoob
 
             // Check if we need to update our card reference
             if (!TryComp<PdaComponent>(cartridge.LoaderUid, out var pda))
@@ -155,7 +157,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         card = (pda.ContainedId.Value, idCard);
         return true;
     }
-
     /// <summary>
     ///     Handles creation of a new chat conversation.
     /// </summary>
@@ -402,7 +403,6 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
 
         return (deliverableRecipients.Count == 0, deliverableRecipients);
     }
-
     /// <summary>
     ///     Checks if there are any active telecomms servers on the given station
     /// </summary>
@@ -461,7 +461,7 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         var senderName = recipients.TryGetValue(message.SenderId, out var senderRecipient)
             ? senderRecipient.Name
             : $"#{message.SenderId:D4}";
-        var hasSelectedCurrentChat = _nanoChat.GetCurrentChat((recipient, recipient.Comp)) == senderNumber;
+        var hasSelectedCurrentChat = _nanoChat.GetCurrentChat((recipient, recipient.Comp)) == senderNumber && !recipient.Comp.IsClosed; // CorvaxGoob
 
         // Update unread status
         if (!hasSelectedCurrentChat)
@@ -611,3 +611,4 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         _cartridge.UpdateCartridgeUiState(loader, state);
     }
 }
+

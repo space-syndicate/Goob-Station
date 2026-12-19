@@ -378,6 +378,11 @@ public abstract partial class SharedStunSystem : EntitySystem
         if (!Resolve(entity, ref entity.Comp, logMissing: false))
             return true;
 
+        // CorvaxGoob start
+        if (TerminatingOrDeleted(entity) || entity.Comp.LifeStage >= ComponentLifeStage.Removing)
+            return true;
+        // CorvaxGoob end
+
         var ev = new StunEndAttemptEvent();
         RaiseLocalEvent(entity, ref ev);
 

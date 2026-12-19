@@ -29,6 +29,7 @@
   - type: Tag
     tags:
     - DrinkBottle
+    - MolotovConstruction # CorvaxGoob
   - type: Destructible # Same as parent, but spawns BrokenBottle instead of ShardGlass
     thresholds:
     - trigger: # Overkill threshold
@@ -302,6 +303,7 @@
     tags:
     - Wine
     - DrinkBottle
+    - MolotovConstruction # CorvaxGoob
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
@@ -408,6 +410,7 @@
     tags:
     - Wine
     - DrinkBottle
+    - MolotovConstruction # CorvaxGoob
 
 # Extra large bottles
 
@@ -436,6 +439,7 @@
     tags:
     - Beer
     - DrinkBottle
+    - MolotovConstruction # CorvaxGoob
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
@@ -485,6 +489,10 @@
   - type: Tag
     tags:
     - Beer
+    # CorvaxGoob start
+    - DrinkBottle
+    - MolotovConstruction
+    # CorvaxGoob end
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassSmallBaseFull]
