@@ -937,15 +937,13 @@ public sealed class GhostRoleSystem : EntitySystem
     {
         if (!Resolve(uid, ref component))
             return;
-        
-        var ghostrolecomp = EnsureComp<GhostRoleComponent>(uid);  
+
+                var ghostrolecomp = EnsureComp<GhostRoleComponent>(uid);  
   
         component.Prototype = prototype.EntityPrototype;  
         ghostrolecomp.RoleName = verbText;  
         ghostrolecomp.RoleDescription = prototype.Description;  
         ghostrolecomp.RoleRules = prototype.Rules;  
-  
-        Dirty(uid, ghostrolecomp);  
   
         if (userUid != null)  
         {  
