@@ -425,9 +425,9 @@ namespace Content.Server.Cargo.Systems
                 ("unit", product.Cost),
                 ("amount", args.Amount),
                 ("cost", product.Cost * args.Amount + (args.SecuredDelivery ? component.SecureOrderCost : 0)), // CorvaxGoob-CargoFeatures-Start : доп.цена
-                ("orderer", requester),
-                ("destination", args.DeliveryDestination ?? Loc.GetString("cargo-console-paper-delivery-destination-default")),
-                ("note", args.Note ?? Loc.GetString("cargo-console-paper-note-default")))); // CorvaxGoob-CargoFeatures-End
+                ("orderer", FormattedMessage.EscapeText(requester)),
+                ("destination", FormattedMessage.EscapeText(args.DeliveryDestination ?? Loc.GetString("cargo-console-paper-delivery-destination-default"))),
+                ("note", FormattedMessage.EscapeText(args.Note ?? Loc.GetString("cargo-console-paper-note-default"))))); // CorvaxGoob-CargoFeatures-End
             _paperSystem.SetContent((label, paper), msg.ToMarkup());
 
             var slip = EnsureComp<CargoSlipComponent>(label);
@@ -848,12 +848,12 @@ namespace Content.Server.Cargo.Systems
                             ("orderNumber", order.OrderId),
                             ("itemName", itemName),
                             ("orderQuantity", order.OrderQuantity),
-                            ("requester", order.Requester),
-                            ("destination", string.IsNullOrWhiteSpace(order.DeliveryDestination) ? Loc.GetString("cargo-console-paper-delivery-destination-default") : order.DeliveryDestination), // CorvaxGoob-CargoFeatures
-                            ("note", string.IsNullOrWhiteSpace(order.Note) ? Loc.GetString("cargo-console-paper-note-default") : order.Note), // CorvaxGoob-CargoFeatures
+                            ("requester", FormattedMessage.EscapeText(order.Requester ?? string.Empty)),
+                            ("destination", string.IsNullOrWhiteSpace(order.DeliveryDestination) ? Loc.GetString("cargo-console-paper-delivery-destination-default") : FormattedMessage.EscapeText(order.DeliveryDestination)), // CorvaxGoob-CargoFeatures
+                            ("note", string.IsNullOrWhiteSpace(order.Note) ? Loc.GetString("cargo-console-paper-note-default") : FormattedMessage.EscapeText(order.Note)), // CorvaxGoob-CargoFeatures
                             ("account", Loc.GetString(accountProto.Name)),
                             ("accountcode", Loc.GetString(accountProto.Code)),
-                            ("approver", string.IsNullOrWhiteSpace(order.Approver) ? Loc.GetString("cargo-console-paper-approver-default") : order.Approver)));
+                            ("approver", string.IsNullOrWhiteSpace(order.Approver) ? Loc.GetString("cargo-console-paper-approver-default") : FormattedMessage.EscapeText(order.Approver))));
 
                     // attempt to attach the label to the item
                     if (TryComp<PaperLabelComponent>(item, out var label))
