@@ -18,6 +18,8 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private ModSuitSystem _modSuit = default!;
 
+    private bool _autoInjecting;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -44,7 +46,15 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
             {
                 if (TryComp<ModInjectModuleComponent>(module, out var injectComp) && injectComp.AutoInjectOnCrit)
                 {
-                    _modSuit.TryUseModule(module, args.Target);
+                    _autoInjecting = true;
+                    try
+                    {
+                        _modSuit.TryUseModule(module, args.Target);
+                    }
+                    finally
+                    {
+                        _autoInjecting = false;
+                    }
                     return;
                 }
             }
@@ -54,12 +64,16 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnUsed(Entity<ModInjectModuleComponent> ent, ref ModModuleUsedEvent args)
     {
-        if (_net.IsServer && ent.Comp.Solution.Volume > 0
+        if (ent.Comp.Solution.Volume > 0
             && !_bloodstream.TryAddToBloodstream(args.User, ent.Comp.Solution.Clone()))
             return;
 
         args.Handled = true;
-        _audio.PlayPredicted(ent.Comp.Sound, args.User, args.User);
+
+        if (_autoInjecting)
+            _audio.PlayPvs(ent.Comp.Sound, args.User);
+        else
+            _audio.PlayPredicted(ent.Comp.Sound, args.User, args.User);
 
         if (_net.IsClient)
             return;
