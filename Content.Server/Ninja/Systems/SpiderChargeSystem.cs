@@ -56,7 +56,7 @@ public sealed class SpiderChargeSystem : SharedSpiderChargeSystem
         // CorvaxGoob start
         if (!_mind.TryGetObjectiveComp<SpiderChargeConditionComponent>(user, out var obj) || obj.Target == null)
         {
-            _popup.PopupEntity(Loc.GetString("spider-charge-too-far"), user, user);
+            _popup.PopupEntity(Loc.GetString("spider-charge-no-target"), user, user);
             args.Cancelled = true;
             return;
         }

@@ -1,4 +1,8 @@
+using Content.Goobstation.Shared.ModSuits.Components;
+using Content.Goobstation.Shared.ModSuits.Systems;
 using Content.Shared.Body.Systems;
+using Content.Shared.Inventory;
+using Content.Shared.Mobs;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
@@ -11,6 +15,41 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private ModSuitSystem _modSuit = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+    }
+
+    private void OnMobStateChanged(MobStateChangedEvent args)
+    {
+        if (_net.IsClient || args.NewMobState != MobState.Critical)
+            return;
+
+        if (!_inventory.TryGetContainerSlotEnumerator(args.Target, out var enumerator))
+            return;
+
+        while (enumerator.MoveNext(out var slot))
+        {
+            if (slot.ContainedEntity is not { } item
+                || !TryComp<ModSuitComponent>(item, out var suit)
+                || suit.Wearer != args.Target)
+                continue;
+
+            foreach (var module in suit.ModulesContainer.ContainedEntities)
+            {
+                if (TryComp<ModInjectModuleComponent>(module, out var injectComp) && injectComp.AutoInjectOnCrit)
+                {
+                    _modSuit.TryUseModule(module, args.Target);
+                    return;
+                }
+            }
+        }
+    }
 
     [SubscribeLocalEvent]
     private void OnUsed(Entity<ModInjectModuleComponent> ent, ref ModModuleUsedEvent args)
