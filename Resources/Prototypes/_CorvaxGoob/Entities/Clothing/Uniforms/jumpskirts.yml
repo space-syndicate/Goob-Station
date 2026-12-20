@@ -65,7 +65,7 @@
     sprite: _CorvaxGoob/Clothing/Uniforms/Jumpskirt/schoolskirt.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: [ClothingOuterStorageFoldableBaseOpened, ClothingUniformBase]
   id: ClothingUniformJumpskirtCapTurtleneck
   name: captain's turtleneck
   description: True captain's turtleneck.
@@ -74,6 +74,11 @@
       sprite: _CorvaxGoob/Clothing/Uniforms/Jumpskirt/cap_turtleneck.rsi
     - type: Clothing
       sprite: _CorvaxGoob/Clothing/Uniforms/Jumpskirt/cap_turtleneck.rsi
+
+- type: entity
+  parent: [ClothingOuterStorageFoldableBaseOpened, ClothingUniformJumpskirtCapTurtleneck]
+  id: ClothingUniformJumpskirtCapTurtleneckOpened
+  name: captain's turtleneck 
 
 - type: entity
   parent: ClothingUniformBase
