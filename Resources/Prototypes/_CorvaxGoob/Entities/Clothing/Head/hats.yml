@@ -31,9 +31,9 @@
   description: A captain beret, an icon of style.
   components:
   - type: Sprite
-    sprite: _CorvaxGoob/Clothing/Head/Hats/white_beret.rsi
+    sprite: _CorvaxGoob/Clothing/Head/Hats/cap_beret.rsi
   - type: Clothing
-    sprite: _CorvaxGoob/Clothing/Head/Hats/white_beret.rsi
+    sprite: _CorvaxGoob/Clothing/Head/Hats/cap_beret.rsi
   - type: Armor
     coverage:
     - Head
