@@ -97,9 +97,22 @@ public abstract partial class SharedMartialArtsSystem
     private void OnMapInit(Entity<KravMagaComponent> ent, ref MapInitEvent args)
     {
         // CorvaxGoob start
-        if (TryComp<MartialArtsKnowledgeComponent>(ent, out var knowledge)
-            && knowledge.MartialArtsForm == MartialArtsForms.CorporateJudo)
+        if (TryComp<MartialArtsKnowledgeComponent>(ent, out var knowledge) && knowledge.MartialArtsForm == MartialArtsForms.CorporateJudo)
         {
+            RestoreCorporateJudoDamage(ent, knowledge);
+
+            if (_inventory.TryGetContainerSlotEnumerator(ent.Owner, out var enumerator))
+            {
+                while (enumerator.MoveNext(out var slot))
+                {
+                    if (slot.ContainedEntity is { } item && HasComp<GrantCorporateJudoComponent>(item))
+                    {
+                        ent.Comp.SuppressedCorporateJudoBelt = item;
+                        break;
+                    }
+                }
+            }
+
             RemComp<MartialArtsKnowledgeComponent>(ent);
             RemComp<CanPerformComboComponent>(ent);
         }
@@ -122,5 +135,33 @@ public abstract partial class SharedMartialArtsSystem
         {
             _actions.RemoveAction(action);
         }
+
+        // CorvaxGoob start
+        if (ent.Comp.SuppressedCorporateJudoBelt is not { } belt)
+            return;
+
+        ent.Comp.SuppressedCorporateJudoBelt = null;
+
+        if (!_netManager.IsServer || TerminatingOrDeleted(ent))
+            return;
+
+        if (HasComp<ChangelingComponent>(ent) || HasComp<CanPerformComboComponent>(ent) || HasComp<MartialArtsKnowledgeComponent>(ent))
+            return;
+
+        if (!TryComp<GrantCorporateJudoComponent>(belt, out var grantComp))
+            return;
+
+        if (_inventory.TryGetContainerSlotEnumerator(ent.Owner, out var slotEnumerator))
+        {
+            while (slotEnumerator.MoveNext(out var slot))
+            {
+                if (slot.ContainedEntity == belt)
+                {
+                    GrantMartialArt(grantComp, ent);
+                    break;
+                }
+            }
+        }
+        // CorvaxGoob end
     }
 }

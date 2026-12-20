@@ -50,6 +50,9 @@ public sealed partial class KravMagaComponent : GrabStagesOverrideComponent
 
     [DataField]
     public int DownedDamageModifier = 2;
+
+    [ViewVariables]
+    public EntityUid? SuppressedCorporateJudoBelt;
 }
 /// <summary>
 /// Tracks when an entity is silenced through Krav Maga techniques.

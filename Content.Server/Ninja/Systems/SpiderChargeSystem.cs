@@ -53,9 +53,14 @@ public sealed class SpiderChargeSystem : SharedSpiderChargeSystem
             return;
         }
 
-        // allow planting anywhere if there is no target, which should never happen
+        // CorvaxGoob start
         if (!_mind.TryGetObjectiveComp<SpiderChargeConditionComponent>(user, out var obj) || obj.Target == null)
+        {
+            _popup.PopupEntity(Loc.GetString("spider-charge-too-far"), user, user);
+            args.Cancelled = true;
             return;
+        }
+        // CorvaxGoob end
 
         // assumes warp point still exists
         var targetXform = Transform(obj.Target.Value);
