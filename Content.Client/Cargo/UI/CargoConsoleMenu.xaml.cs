@@ -13,6 +13,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 using System.Linq;
 using static Robust.Client.UserInterface.Controls.BaseButton;
 
@@ -232,7 +233,7 @@ namespace Content.Client.Cargo.UI
                 var product = _protoManager.Index<EntityPrototype>(order.ProductId); // Goobstation
                 var productName = product.Name; // Goobstation
                 var requester = !string.IsNullOrEmpty(order.Requester) ? // Goobstation
-                    order.Requester : Loc.GetString("cargo-console-menu-order-row-alerts-requester-unknown"); // Goobstation
+                    FormattedMessage.EscapeText(order.Requester) : Loc.GetString("cargo-console-menu-order-row-alerts-requester-unknown"); // Goobstation
                 var account = _protoManager.Index(order.Account);
 
                 var row = new CargoOrderRow

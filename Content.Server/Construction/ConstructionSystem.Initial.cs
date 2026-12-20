@@ -506,8 +506,13 @@ namespace Content.Server.Construction
 
             // Goobstation - can only realistically happen for sus clients, but ignore this for constructor
             HandsComponent? hands = null;
-            if (senderSession != null && !TryComp(user, out hands))
+            if ((senderSession != null && !TryComp(user, out hands))
+                || !location.IsValid(EntityManager)
+                || !double.IsFinite(angle.Theta))
+            {
+                Cleanup();
                 return false;
+            }
 
             foreach (var condition in constructionPrototype.Conditions)
             {
