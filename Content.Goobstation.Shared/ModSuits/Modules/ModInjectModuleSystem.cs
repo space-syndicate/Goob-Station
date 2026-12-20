@@ -27,7 +27,7 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
 
     private void OnMobStateChanged(MobStateChangedEvent args)
     {
-        if (_net.IsClient || args.NewMobState != MobState.Critical)
+        if (_net.IsClient || args.NewMobState != MobState.Critical || args.OldMobState == MobState.Critical)
             return;
 
         if (!_inventory.TryGetContainerSlotEnumerator(args.Target, out var enumerator))
@@ -54,6 +54,10 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnUsed(Entity<ModInjectModuleComponent> ent, ref ModModuleUsedEvent args)
     {
+        if (_net.IsServer && ent.Comp.Solution.Volume > 0
+            && !_bloodstream.TryAddToBloodstream(args.User, ent.Comp.Solution.Clone()))
+            return;
+
         args.Handled = true;
         _audio.PlayPredicted(ent.Comp.Sound, args.User, args.User);
 
@@ -65,7 +69,5 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
             _stun.TryUnstun(args.User);
             _stun.TryStanding(args.User);
         }
-
-        _bloodstream.TryAddToBloodstream(args.User, ent.Comp.Solution.Clone());
     }
 }
