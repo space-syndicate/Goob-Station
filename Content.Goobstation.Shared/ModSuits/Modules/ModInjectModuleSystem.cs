@@ -3,6 +3,7 @@ using Content.Goobstation.Shared.ModSuits.Systems;
 using Content.Shared.Body.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
@@ -17,6 +18,7 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private ModSuitSystem _modSuit = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     private bool _autoInjecting;
 
@@ -64,6 +66,9 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnUsed(Entity<ModInjectModuleComponent> ent, ref ModModuleUsedEvent args)
     {
+        if (_mobState.IsDead(args.User))
+            return;
+
         if (ent.Comp.Solution.Volume > 0
             && !_bloodstream.TryAddToBloodstream(args.User, ent.Comp.Solution.Clone()))
             return;
