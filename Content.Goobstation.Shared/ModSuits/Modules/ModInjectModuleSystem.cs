@@ -3,11 +3,11 @@ using Content.Goobstation.Shared.ModSuits.Systems;
 using Content.Shared.Body.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Goobstation.Shared.ModSuits.Modules;
 
@@ -20,19 +20,24 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private ModSuitSystem _modSuit = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
+    private readonly Dictionary<EntityUid, GameTick> _lastAutoInjectTick = new();
     private bool _autoInjecting;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
     }
 
-    private void OnMobStateChanged(Entity<MobStateComponent> ent, ref MobStateChangedEvent args)
+    private void OnMobStateChanged(MobStateChangedEvent args)
     {
-        if (_net.IsClient || ent.Owner != args.Target || args.NewMobState != MobState.Critical || args.OldMobState == MobState.Critical)
+        if (_net.IsClient || args.NewMobState != MobState.Critical || args.OldMobState == MobState.Critical)
+            return;
+
+        if (_lastAutoInjectTick.TryGetValue(args.Target, out var lastTick) && lastTick == _timing.CurTick)
             return;
 
         if (!_inventory.TryGetContainerSlotEnumerator(args.Target, out var enumerator))
@@ -49,6 +54,7 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
             {
                 if (TryComp<ModInjectModuleComponent>(module, out var injectComp) && injectComp.AutoInjectOnCrit)
                 {
+                    _lastAutoInjectTick[args.Target] = _timing.CurTick;
                     _autoInjecting = true;
                     try
                     {
