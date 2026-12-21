@@ -3,6 +3,7 @@ using Content.Goobstation.Shared.ModSuits.Systems;
 using Content.Shared.Body.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
@@ -26,12 +27,12 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(OnMobStateChanged);
     }
 
-    private void OnMobStateChanged(MobStateChangedEvent args)
+    private void OnMobStateChanged(Entity<MobStateComponent> ent, ref MobStateChangedEvent args)
     {
-        if (_net.IsClient || args.NewMobState != MobState.Critical || args.OldMobState == MobState.Critical)
+        if (_net.IsClient || ent.Owner != args.Target || args.NewMobState != MobState.Critical || args.OldMobState == MobState.Critical)
             return;
 
         if (!_inventory.TryGetContainerSlotEnumerator(args.Target, out var enumerator))
