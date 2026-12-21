@@ -85,7 +85,7 @@ namespace Content.Server.Cargo.Systems
 
             var stationUid = _station.GetOwningStation(ent);
 
-            if (!TryGetOrderDatabase(stationUid, out var orderDatabase))
+            if (!OnSameMap(ent.Owner, stationUid) || !TryGetOrderDatabase(stationUid, out var orderDatabase))
                 return;
 
             if (!_protoMan.TryIndex(slip.Product, out var product))
@@ -198,7 +198,8 @@ namespace Content.Server.Cargo.Systems
             var station = _station.GetOwningStation(uid);
 
             // No station to deduct from.
-            if (!TryComp(station, out StationBankAccountComponent? bank) ||
+            if (!OnSameMap(uid, station) ||
+                !TryComp(station, out StationBankAccountComponent? bank) ||
                 !TryComp(station, out StationDataComponent? stationData) ||
                 !TryGetOrderDatabase(station, out var orderDatabase))
             {
@@ -391,6 +392,14 @@ namespace Content.Server.Cargo.Systems
             }
         }
 
+        private bool OnSameMap(EntityUid uid, EntityUid? station)
+        {
+            if (station is null || _station.GetLargestGrid(station.Value) is not { } stationGrid)
+                return false;
+
+            return Transform(stationGrid).MapID == Transform(uid).MapID;
+        }
+
         private void OnRemoveOrderMessage(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleRemoveOrderMessage args)
         {
             var station = _station.GetOwningStation(uid);
@@ -398,7 +407,7 @@ namespace Content.Server.Cargo.Systems
             if (component.Mode != CargoOrderConsoleMode.DirectOrder)
                 return;
 
-            if (!TryGetOrderDatabase(station, out var orderDatabase))
+            if (!OnSameMap(uid, station) || !TryGetOrderDatabase(station, out var orderDatabase))
                 return;
 
             RemoveOrder(station.Value, component.Account, args.OrderId, orderDatabase);
@@ -454,7 +463,7 @@ namespace Content.Server.Cargo.Systems
 
             var stationUid = _station.GetOwningStation(uid);
 
-            if (!TryGetOrderDatabase(stationUid, out var orderDatabase))
+            if (!OnSameMap(uid, stationUid) || !TryGetOrderDatabase(stationUid, out var orderDatabase))
                 return;
 
             if (!TryComp<StationBankAccountComponent>(stationUid, out var bank))

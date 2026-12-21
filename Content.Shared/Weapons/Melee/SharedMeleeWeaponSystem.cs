@@ -443,7 +443,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         return AttemptAttack(user,
             weaponUid,
             weapon,
-            new HeavyAttackEvent(GetNetEntity(weaponUid), GetNetEntityList(targets), GetNetCoordinates(coordinates)),
+            new HeavyAttackEvent(GetNetEntity(weaponUid), GetNetEntitySet(targets.ToHashSet()), GetNetCoordinates(coordinates)),
             null);
     }
 
@@ -743,7 +743,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
 
         _meleeSound.PlayHitSound(target.Value, user, GetHighestDamageSound(modifiedDamage, _protoManager), hitEvent.HitSoundOverride, component);
 
-        if (damageResult.GetTotal() > FixedPoint2.Zero)
+        if (damageResult.GetTotal() > FixedPoint2.Zero && !TerminatingOrDeleted(target.Value))
         {
             DoDamageEffect(targets, user, targetXform);
             DoMeleeScreenshake(user, targets); // Goob
@@ -769,7 +769,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
 
         var damage = GetDamage(meleeUid, user, component);
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
-        var entities = GetEntityList(ev.Entities);
+        var entities = GetEntitySet(ev.Entities);
 
         if (entities.Count == 0)
         {
@@ -794,42 +794,21 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
             return true;
         }
 
-        // Naughty input
         if (entities.Count > MaxTargets)
-        {
-            entities.RemoveRange(MaxTargets, entities.Count - MaxTargets);
-        }
+            entities = entities.Take(MaxTargets).ToHashSet();
 
-        // Validate client
-        for (var i = entities.Count - 1; i >= 0; i--)
-        {
-            // Goob Fix Start
-            var entity = entities[i];
+        entities.RemoveWhere(entity => !entity.IsValid() || TerminatingOrDeleted(entity) ||
+            !ArcRaySuccessful(entity,
+                userPos,
+                direction.ToWorldAngle(),
+                component.Angle,
+                distance,
+                userXform.MapID,
+                user,
+                session));
 
-            if (!entity.IsValid() || TerminatingOrDeleted(entity))
-            {
-                entities.RemoveAt(i);
-                continue;
-            }
-            // Goob Fix End
-
-            if (ArcRaySuccessful(entity,
-                    userPos,
-                    direction.ToWorldAngle(),
-                    component.Angle,
-                    distance,
-                    userXform.MapID,
-                    user,
-                    session))
-            {
-                continue;
-            }
-
-            // Bad input
-            entities.RemoveAt(i);
-        }
-
-        var targets = new List<EntityUid>();
+        // Goob melee effects index the validated targets and apply damage in reverse order.
+        var targets = new List<EntityUid>(entities.Count);
         var damageQuery = GetEntityQuery<DamageableComponent>();
 
         foreach (var entity in entities)
@@ -884,7 +863,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
             // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            if (TerminatingOrDeleted(entity) || !Blocker.CanAttack(user, entity, (weapon, component)))
             {
                 targets.RemoveAt(i);
                 continue;
@@ -954,9 +933,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
             _meleeSound.PlayHitSound(target, user, GetHighestDamageSound(appliedDamage, _protoManager), hitEvent.HitSoundOverride, component);
         }
 
+        // A hit can also destroy another target in the same swing.
+        targets.RemoveAll(entity => TerminatingOrDeleted(entity));
         DoMeleeScreenshake(user, targets); // Goob
 
-        if (appliedDamage.GetTotal() > FixedPoint2.Zero)
+        if (appliedDamage.GetTotal() > FixedPoint2.Zero && targets.Count > 0)
         {
             DoDamageEffect(targets, user, Transform(targets[0]));
         }

@@ -305,10 +305,12 @@ public sealed partial class StationJobsSystem
 
             _random.Shuffle(givenStations);
 
+            var bannedJobs = _banManager.GetJobBans(player);
             foreach (var station in givenStations)
             {
-                // Pick a random overflow job from that station
-                var overflows = GetOverflowJobs(station).ToList();
+                var overflows = GetOverflowJobs(station)
+                    .Where(job => bannedJobs == null || !bannedJobs.Contains(job))
+                    .ToList();
                 _random.Shuffle(overflows);
 
                 // Stations with no overflow slots should simply get skipped over.
@@ -316,9 +318,11 @@ public sealed partial class StationJobsSystem
                     continue;
 
                 // If the overflow exists, put them in as it.
-                assignedJobs.Add(player, (overflows[0], givenStations[0]));
+                assignedJobs.Add(player, (overflows[0], station));
                 break;
             }
+
+            assignedJobs.TryAdd(player, (null, EntityUid.Invalid));
         }
     }
 
