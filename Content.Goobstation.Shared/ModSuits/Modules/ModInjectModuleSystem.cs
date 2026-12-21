@@ -22,7 +22,8 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    private readonly Dictionary<EntityUid, GameTick> _lastAutoInjectTick = new();
+    private readonly HashSet<EntityUid> _autoInjectedThisTick = new();
+    private GameTick _autoInjectTick;
     private bool _autoInjecting;
 
     public override void Initialize()
@@ -37,7 +38,13 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
         if (_net.IsClient || args.NewMobState != MobState.Critical || args.OldMobState == MobState.Critical)
             return;
 
-        if (_lastAutoInjectTick.TryGetValue(args.Target, out var lastTick) && lastTick == _timing.CurTick)
+        if (_autoInjectTick != _timing.CurTick)
+        {
+            _autoInjectTick = _timing.CurTick;
+            _autoInjectedThisTick.Clear();
+        }
+
+        if (_autoInjectedThisTick.Contains(args.Target))
             return;
 
         if (!_inventory.TryGetContainerSlotEnumerator(args.Target, out var enumerator))
@@ -54,7 +61,7 @@ public sealed partial class ModInjectModuleSystem : EntitySystem
             {
                 if (TryComp<ModInjectModuleComponent>(module, out var injectComp) && injectComp.AutoInjectOnCrit)
                 {
-                    _lastAutoInjectTick[args.Target] = _timing.CurTick;
+                    _autoInjectedThisTick.Add(args.Target);
                     _autoInjecting = true;
                     try
                     {
