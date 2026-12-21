@@ -11,14 +11,11 @@
       "name": "icon"
     },
     {
-      "name": "icon-open"
-    },
-    {
       "name": "equipped-INNERCLOTHING",
       "directions": 4
     },
     {
-      "name": "open-equipped-INNERCLOTHING",
+      "name": "folded-equipped-INNERCLOTHING",
       "directions": 4
     },
 	  {
@@ -31,14 +28,6 @@
     },
     {
       "name": "inhand-right",
-      "directions": 4
-    },
-    {
-      "name": "open-inhand-left",
-      "directions": 4
-    },
-    {
-      "name": "open-inhand-right",
       "directions": 4
     }
   ]
