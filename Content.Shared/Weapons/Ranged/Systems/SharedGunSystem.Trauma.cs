@@ -82,6 +82,9 @@ public abstract partial class SharedGunSystem
         }
 
         var fromMap = TransformSystem.ToMapCoordinates(fromCoordinates);
+        if (!MapSystem.TryGetMap(fromMap.MapId, out _)) // CorvaxGoob-Fix
+            return;
+
         var toMap = TransformSystem.ToMapCoordinates(toCoordinates).Position;
         var mapDirection = toMap - fromMap.Position;
         // prevent shooting with 0,0 direction
