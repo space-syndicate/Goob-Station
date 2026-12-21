@@ -944,9 +944,7 @@ public sealed class GhostRoleSystem : EntitySystem
         ghostrolecomp.RoleName = verbText;
         ghostrolecomp.RoleDescription = prototype.Description;
         ghostrolecomp.RoleRules = prototype.Rules;
-
-        // Dirty(ghostrolecomp);
-
+  
         if (userUid != null)
         {
             var msg = Loc.GetString("ghostrole-spawner-select", ("mode", verbText));
@@ -960,12 +958,9 @@ public sealed class GhostRoleSystem : EntitySystem
             return;
 
         // if the prototype chosen isn't actually part of the selectable options, ignore it
-        foreach (var selectableProto in entity.Comp.SelectablePrototypes)
-        {
-            if (selectableProto == ghostRoleProto.EntityPrototype.Id)
-                return;
-        }
-
+        if (!entity.Comp.SelectablePrototypes.Contains(args.ProtoId))
+            return;
+  
         SetMode(entity.Owner, ghostRoleProto, ghostRoleProto.Name, entity.Comp);
     }
 
