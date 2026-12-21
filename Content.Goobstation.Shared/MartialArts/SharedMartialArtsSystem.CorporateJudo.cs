@@ -49,6 +49,17 @@ public partial class SharedMartialArtsSystem
         TryGrantMartialArt(user, ent.Comp);
     }
 
+    private void RestoreCorporateJudoDamage(EntityUid user, MartialArtsKnowledgeComponent martialArtsKnowledge)
+    {
+        if (!TryComp<MeleeWeaponComponent>(user, out var meleeWeaponComponent))
+            return;
+
+        var originalDamage = new DamageSpecifier();
+        originalDamage.DamageDict[martialArtsKnowledge.OriginalFistDamageType] = FixedPoint2.New(martialArtsKnowledge.OriginalFistDamage);
+        meleeWeaponComponent.Damage = originalDamage;
+        Dirty(user, meleeWeaponComponent);
+    }
+
     private void OnRemoveCorporateJudo(Entity<GrantCorporateJudoComponent> ent, ref ClothingGotUnequippedEvent args)
     {
         var user = args.Wearer;
@@ -58,13 +69,7 @@ public partial class SharedMartialArtsSystem
         if (martialArtsKnowledge.MartialArtsForm != MartialArtsForms.CorporateJudo)
             return;
 
-        if (!TryComp<MeleeWeaponComponent>(args.Wearer, out var meleeWeaponComponent))
-            return;
-
-        var originalDamage = new DamageSpecifier();
-        originalDamage.DamageDict[martialArtsKnowledge.OriginalFistDamageType]
-            = FixedPoint2.New(martialArtsKnowledge.OriginalFistDamage);
-        meleeWeaponComponent.Damage = originalDamage;
+        RestoreCorporateJudoDamage(user, martialArtsKnowledge);
 
         RemComp<MartialArtsKnowledgeComponent>(user);
         RemComp<CanPerformComboComponent>(user);

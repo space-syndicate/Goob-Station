@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Objectives.Components;
+using Content.Server.Station.Systems; // CorvaxGoob
 using Content.Shared.Objectives.Components;
 using Content.Shared.Roles;
 using Content.Shared.Warps;
 using Content.Shared.Roles.Components;
+using Content.Server.Shuttles.Components; // CorvaxGoob
 using Content.Shared.Warps;
 using Content.Shared.Whitelist;
 using Robust.Shared.Random;
@@ -22,6 +24,7 @@ public sealed class NinjaConditionsSystem : EntitySystem
     [Dependency] private readonly NumberObjectiveSystem _number = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRoleSystem _roles = default!;
+    [Dependency] private readonly StationSystem _station = default!; // CorvaxGoob
 
     public override void Initialize()
     {
@@ -55,6 +58,16 @@ public sealed class NinjaConditionsSystem : EntitySystem
         if (args.Cancelled || !_roles.MindHasRole<NinjaRoleComponent>(args.MindId))
             return;
 
+        // CorvaxGoob start
+        var centcommEntities = new HashSet<EntityUid>();
+        var centcommQuery = EntityQueryEnumerator<StationCentcommComponent>();
+        while (centcommQuery.MoveNext(out var centcomm))
+        {
+            if (centcomm.MapEntity != null) centcommEntities.Add(centcomm.MapEntity.Value);
+            if (centcomm.Entity != null) centcommEntities.Add(centcomm.Entity.Value);
+        }
+        // CorvaxGoob end
+
         // choose spider charge detonation point
         var warps = new List<EntityUid>();
         var allEnts = EntityQueryEnumerator<WarpPointComponent>();
@@ -62,6 +75,12 @@ public sealed class NinjaConditionsSystem : EntitySystem
 
         while (allEnts.MoveNext(out var warpUid, out var warp))
         {
+            // CorvaxGoob start
+            var xform = Transform(warpUid);
+            if (_station.GetOwningStation(warpUid) == null || (xform.MapUid != null && centcommEntities.Contains(xform.MapUid.Value)) || (xform.GridUid != null && centcommEntities.Contains(xform.GridUid.Value)))
+                continue;
+            // CorvaxGoob end
+
             if (_whitelist.IsWhitelistFail(bombingBlacklist, warpUid)
                 && !string.IsNullOrWhiteSpace(warp.Location))
             {

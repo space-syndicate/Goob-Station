@@ -370,6 +370,9 @@ public sealed partial class ModInjectModuleComponent : Component
     public bool ClearStuns;
 
     [DataField]
+    public bool AutoInjectOnCrit;
+
+    [DataField]
     public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Items/hypospray.ogg");
 }
 
