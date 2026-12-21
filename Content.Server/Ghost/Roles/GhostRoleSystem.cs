@@ -938,8 +938,8 @@ public sealed class GhostRoleSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return;
 
-                var ghostrolecomp = EnsureComp<GhostRoleComponent>(uid);
-  
+        var ghostrolecomp = EnsureComp<GhostRoleComponent>(uid);
+
         component.Prototype = prototype.EntityPrototype;
         ghostrolecomp.RoleName = verbText;
         ghostrolecomp.RoleDescription = prototype.Description;
@@ -951,30 +951,30 @@ public sealed class GhostRoleSystem : EntitySystem
             _popupSystem.PopupEntity(msg, uid, userUid.Value);
         }
     }
-  
+
     public void OnGhostRoleRadioMessage(Entity<GhostRoleMobSpawnerComponent> entity, ref GhostRoleRadioMessage args)
     {
         if (!_prototype.Resolve(args.ProtoId, out var ghostRoleProto))
             return;
-  
+
         // if the prototype chosen isn't actually part of the selectable options, ignore it
         if (!entity.Comp.SelectablePrototypes.Contains(args.ProtoId))
             return;
   
         SetMode(entity.Owner, ghostRoleProto, ghostRoleProto.Name, entity.Comp);
     }
-  
+
     public void SetTaken(GhostRoleComponent role, bool taken) // Goobstation
     {
         role.Taken = taken;
     }
 }
-  
+
 [AnyCommand]
 public sealed class GhostRoles : IConsoleCommand
 {
     [Dependency] private readonly IEntityManager _e = default!;
-    
+
     public string Command => "ghostroles";
     public string Description => "Opens the ghost role request window.";
     public string Help => $"{Command}";
