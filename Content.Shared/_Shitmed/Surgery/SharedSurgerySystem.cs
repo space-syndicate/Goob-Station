@@ -438,6 +438,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
 
         if (!HasComp<SurgeryTargetComponent>(body) ||
             !IsLyingDown(body, user) ||
+            !AllSurgeries.Contains(surgery) ||
             GetSingleton(surgery) is not { } surgeryEntId ||
             !TryComp(surgeryEntId, out SurgeryComponent? surgeryComp) ||
             !surgeryComp.Steps.Contains(stepId) ||
@@ -466,7 +467,9 @@ public abstract partial class SharedSurgerySystem : EntitySystem
 
     public EntityUid? GetSingleton(EntProtoId surgeryOrStep)
     {
-        if (!_prototypes.HasIndex(surgeryOrStep))
+        if (!_prototypes.TryIndex(surgeryOrStep, out var proto) ||
+            (!proto.HasComponent<SurgeryComponent>(EntityManager.ComponentFactory) &&
+             !proto.HasComponent<SurgeryStepComponent>(EntityManager.ComponentFactory)))
             return null;
 
         // This (for now) assumes that surgery entity data remains unchanged between client
