@@ -1909,6 +1909,14 @@ public abstract class SharedStorageSystem : EntitySystem
         if (!UI.IsUiOpen(storageUid.Value, StorageComponent.StorageUiKey.Key, playerUid))
             return false;
 
+        var rangeTarget = storageUid.Value;
+        while (ContainerSystem.TryGetContainingContainer(rangeTarget, out var container))
+            rangeTarget = container.Owner;
+
+        if (!HasComp<BypassInteractionChecksComponent>(playerUid) &&
+            !_interactionSystem.InRangeUnobstructed(playerUid, rangeTarget))
+            return false;
+
         if (!ActionBlocker.CanInteract(playerUid, storageUid))
             return false;
 

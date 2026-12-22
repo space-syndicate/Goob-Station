@@ -191,6 +191,9 @@ public abstract partial class SharedStackSystem
         if (!Resolve(ent.Owner, ref ent.Comp))
             return false;
 
+        if (amount <= 0)
+            return false;
+
         // We're unlimited and always greater than amount
         if (ent.Comp.Unlimited)
             return true;

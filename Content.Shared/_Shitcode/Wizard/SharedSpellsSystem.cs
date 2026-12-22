@@ -183,18 +183,36 @@ public abstract class SharedSpellsSystem : EntitySystem
         SubscribeAllEvent<SetSwapSecondaryTarget>(OnSwapSecondaryTarget);
     }
 
-    private void OnSwapSecondaryTarget(SetSwapSecondaryTarget ev)
+    private void OnSwapSecondaryTarget(SetSwapSecondaryTarget ev, EntitySessionEventArgs args)
     {
-        var action = GetEntity(ev.Action);
-        var target = GetEntity(ev.Target);
+        if (args.SenderSession.AttachedEntity is not { } user)
+            return;
 
-        if (!TryComp(action, out SwapSpellComponent? swap))
+        var action = GetEntity(ev.Action);
+
+        if (!TryComp(action, out ActionComponent? actionComp)
+            || actionComp.AttachedEntity != user
+            || !TryComp(action, out SwapSpellComponent? swap))
             return;
 
         if (!swap.AllowSecondaryTarget)
             return;
 
-        swap.SecondaryTarget = target;
+        if (ev.Target is not { } netTarget)
+        {
+            swap.SecondaryTarget = null;
+            Dirty(action, swap);
+            return;
+        }
+
+        if (!TryGetEntity(netTarget, out var target) || target is not { } targetUid)
+            return;
+
+        if (!TryComp(action, out EntityTargetActionComponent? entityTarget)
+            || !Actions.ValidateEntityTarget(user, targetUid, (action, entityTarget)))
+            return;
+
+        swap.SecondaryTarget = targetUid;
         Dirty(action, swap);
     }
 
@@ -1022,7 +1040,10 @@ public abstract class SharedSpellsSystem : EntitySystem
         Swap(ev.Performer, userXform, ev.Target, targetXform, ev.Sound, ev.Effect);
 
         if (swap.SecondaryTarget != null && Exists(swap.SecondaryTarget) &&
-            swap.SecondaryTarget.Value != ev.Target && swap.SecondaryTarget.Value != ev.Performer)
+            swap.SecondaryTarget.Value != ev.Target && swap.SecondaryTarget.Value != ev.Performer &&
+            !IsTouchSpellDenied(swap.SecondaryTarget.Value) &&
+            TryComp(ev.Action, out EntityTargetActionComponent? entityTarget) &&
+            Actions.ValidateEntityTarget(ev.Performer, swap.SecondaryTarget.Value, (ev.Action, entityTarget)))
         {
             var secondaryTarget = swap.SecondaryTarget.Value;
             var secondaryTargetXform = Transform(secondaryTarget);

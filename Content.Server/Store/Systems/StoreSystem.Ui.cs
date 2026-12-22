@@ -478,7 +478,7 @@ public sealed partial class StoreSystem
 
     private bool RefundListing(EntityUid uid, StoreComponent component, EntityUid boughtEntity, EntityUid buyer, bool log)
     {
-        if (!IsOnStartingMap(uid, component) || !Exists(boughtEntity) ||
+        if (!component.RefundAllowed || !IsOnStartingMap(uid, component) || !Exists(boughtEntity) ||
             !TryComp(boughtEntity, out StoreRefundComponent? refundComp) || refundComp.Data == null ||
             refundComp.StoreEntity != uid || refundComp.Data.DisableRefund)
             return false;
@@ -522,6 +522,9 @@ public sealed partial class StoreSystem
 
     private void OnRefundListing(Entity<StoreComponent> ent, ref StoreRefundListingMessage args)
     {
+        if (args.UiKey is not RefundUiKey)
+            return;
+
         if (args.Actor is not { Valid: true } buyer)
             return;
 
@@ -537,6 +540,9 @@ public sealed partial class StoreSystem
 
     private void OnRefundAll(Entity<StoreComponent> ent, ref StoreRefundAllListingsMessage args)
     {
+        if (args.UiKey is not RefundUiKey)
+            return;
+
         if (args.Actor is not { Valid: true } buyer)
             return;
 

@@ -860,6 +860,12 @@ public abstract partial class SharedSurgerySystem
             return false;
         }
 
+        if (!_transform.InRange(user, body, 2f))
+        {
+            error = StepInvalidReason.SurgeryInvalid;
+            return false;
+        }
+
         if (!PreviousStepsComplete(body, part, surgery, stepId, user))
         {
             error = StepInvalidReason.MissingPreviousSteps;
