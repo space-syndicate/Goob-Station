@@ -183,6 +183,7 @@ public abstract class SharedSpellsSystem : EntitySystem
         SubscribeAllEvent<SetSwapSecondaryTarget>(OnSwapSecondaryTarget);
     }
 
+    // CorvaxGoob-fix-sec-start
     private void OnSwapSecondaryTarget(SetSwapSecondaryTarget ev, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } user)
@@ -215,6 +216,7 @@ public abstract class SharedSpellsSystem : EntitySystem
         swap.SecondaryTarget = targetUid;
         Dirty(action, swap);
     }
+    // CorvaxGoob-fix-sec-end
 
     #region Spells
 
@@ -1039,6 +1041,7 @@ public abstract class SharedSpellsSystem : EntitySystem
 
         Swap(ev.Performer, userXform, ev.Target, targetXform, ev.Sound, ev.Effect);
 
+        // CorvaxGoob-fix-sec-start
         if (swap.SecondaryTarget != null && Exists(swap.SecondaryTarget) &&
             swap.SecondaryTarget.Value != ev.Target && swap.SecondaryTarget.Value != ev.Performer &&
             !IsTouchSpellDenied(swap.SecondaryTarget.Value) &&
@@ -1052,6 +1055,7 @@ public abstract class SharedSpellsSystem : EntitySystem
                 TransformSystem.InRange((ev.Performer, userXform), (secondaryTarget, secondaryTargetXform), ev.Range))
                 Swap(secondaryTarget, secondaryTargetXform, ev.Target, targetXform, ev.Sound, ev.Effect, false);
         }
+        // CorvaxGoob-fix-sec-end
 
         swap.SecondaryTarget = null;
         Dirty(ev.Action, swap);

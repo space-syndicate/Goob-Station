@@ -144,6 +144,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
     private void OnBeforeTargetDoAfter(Entity<SurgeryTargetComponent> ent,
         ref DoAfterAttemptEvent<SurgeryDoAfterEvent> args)
     {
+        // CorvaxGoob-fix-sec-start
         if (_net.IsClient)
             return;
 
@@ -155,6 +156,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
 
         if (!args.Event.Repeat) // Only repeatable steps need per-tick revalidation.
             return;
+        // CorvaxGoob-fix-sec-end
 
         if (args.Event.Target is not { } target
             || !IsSurgeryValid(ent, target, args.Event.Surgery, args.Event.Step, args.Event.User, out var surgery, out var part, out var _)
@@ -444,6 +446,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         part = default;
         step = default;
 
+        // CorvaxGoob-fix-sec-start
         if (!TryComp<SurgeryTargetComponent>(body, out var targetComp) ||
             !targetComp.CanOperate ||
             !IsLyingDown(body, user) ||
@@ -463,6 +466,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         {
             return false;
         }
+        // CorvaxGoob-fix-sec-end
 
         var ev = new SurgeryValidEvent(body, targetPart);
         if (_timing.IsFirstTimePredicted)
@@ -483,10 +487,12 @@ public abstract partial class SharedSurgerySystem : EntitySystem
 
     public EntityUid? GetSingleton(EntProtoId surgeryOrStep)
     {
+        // CorvaxGoob-fix-sec-start
         // The id is client-supplied; only allow surgery/step prototypes.
         if (!_prototypes.TryIndex(surgeryOrStep, out EntityPrototype? prototype)
             || !prototype.HasComponent<SurgeryComponent>() && !prototype.HasComponent<SurgeryStepComponent>())
             return null;
+        // CorvaxGoob-fix-sec-end
 
         // This (for now) assumes that surgery entity data remains unchanged between client
         // and server

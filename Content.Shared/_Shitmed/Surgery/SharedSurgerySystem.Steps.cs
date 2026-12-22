@@ -860,11 +860,13 @@ public abstract partial class SharedSurgerySystem
             return false;
         }
 
+        // CorvaxGoob-fix-sec-start
         if (!_transform.InRange(user, body, 2f))
         {
             error = StepInvalidReason.SurgeryInvalid;
             return false;
         }
+        // CorvaxGoob-fix-sec-end
 
         if (!PreviousStepsComplete(body, part, surgery, stepId, user))
         {

@@ -954,6 +954,7 @@ public sealed class GhostRoleSystem : EntitySystem
 
     public void OnGhostRoleRadioMessage(Entity<GhostRoleMobSpawnerComponent> entity, ref GhostRoleRadioMessage args)
     {
+        // CorvaxGoob-fix-sec-start
         if (args.UiKey is not GhostRoleRadioUiKey)
             return;
 
@@ -963,6 +964,7 @@ public sealed class GhostRoleSystem : EntitySystem
 
         if (!_prototype.TryIndex<GhostRolePrototype>(args.ProtoId, out var ghostRoleProto))
             return;
+        // CorvaxGoob-fix-sec-end
 
         SetMode(entity.Owner, ghostRoleProto, ghostRoleProto.Name, entity.Comp);
     }

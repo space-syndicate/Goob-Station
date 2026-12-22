@@ -44,6 +44,7 @@ public sealed partial class AugmentToolPanelSystem : SharedAugmentToolPanelSyste
 
     private void OnSwitchTool(Entity<AugmentToolPanelComponent> augment, ref AugmentToolPanelSwitchMessage args)
     {
+        // CorvaxGoob-fix-sec-start
         if (_augment.GetBody(augment) is not {} body)
             return;
 
@@ -64,6 +65,7 @@ public sealed partial class AugmentToolPanelSystem : SharedAugmentToolPanelSyste
             return;
 
         SwitchTool(augment, desiredTool, body);
+        // CorvaxGoob-fix-sec-end
     }
 
     /// <summary>

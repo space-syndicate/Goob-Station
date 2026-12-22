@@ -478,10 +478,12 @@ public sealed partial class StoreSystem
 
     private bool RefundListing(EntityUid uid, StoreComponent component, EntityUid boughtEntity, EntityUid buyer, bool log)
     {
+        // CorvaxGoob-fix-sec-start
         if (!component.RefundAllowed || !IsOnStartingMap(uid, component) || !Exists(boughtEntity) ||
             !TryComp(boughtEntity, out StoreRefundComponent? refundComp) || refundComp.Data == null ||
             refundComp.StoreEntity != uid || refundComp.Data.DisableRefund)
             return false;
+        // CorvaxGoob-fix-sec-end
 
         if (log)
             _admin.Add(LogType.StoreRefund, LogImpact.Low, $"{ToPrettyString(buyer):player} has refunded {ToPrettyString(boughtEntity):purchase} from {ToPrettyString(uid):store}");
@@ -522,8 +524,10 @@ public sealed partial class StoreSystem
 
     private void OnRefundListing(Entity<StoreComponent> ent, ref StoreRefundListingMessage args)
     {
+        // CorvaxGoob-fix-sec-start
         if (args.UiKey is not RefundUiKey)
             return;
+        // CorvaxGoob-fix-sec-end
 
         if (args.Actor is not { Valid: true } buyer)
             return;
@@ -540,8 +544,10 @@ public sealed partial class StoreSystem
 
     private void OnRefundAll(Entity<StoreComponent> ent, ref StoreRefundAllListingsMessage args)
     {
+        // CorvaxGoob-fix-sec-start
         if (args.UiKey is not RefundUiKey)
             return;
+        // CorvaxGoob-fix-sec-end
 
         if (args.Actor is not { Valid: true } buyer)
             return;

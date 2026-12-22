@@ -64,8 +64,10 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
 
     private void OnLocationSelected(Entity<UserInterfaceComponent> ent, ref WizardTeleportLocationSelectedMessage args)
     {
+        // CorvaxGoob-fix-sec-start
         if (args.UiKey is not WizardTeleportUiKey)
             return;
+        // CorvaxGoob-fix-sec-end
 
         if (HasComp<TeleportScrollComponent>(ent))
             return;
@@ -73,6 +75,7 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
         if (args.Action == null)
             return;
 
+        // CorvaxGoob-fix-sec-start
         var user = args.Actor;
         if (ent.Owner != user)
             return;
@@ -85,6 +88,7 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
             || instant.Event is not WizardTeleportEvent
             || !_actions.ValidAction((action, actionComp)))
             return;
+        // CorvaxGoob-fix-sec-end
 
         var location = GetEntity(args.Location);
 
@@ -105,6 +109,7 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
     private void OnScrollLocationSelected(Entity<TeleportScrollComponent> ent,
         ref WizardTeleportLocationSelectedMessage args)
     {
+        // CorvaxGoob-fix-sec-start
         if (args.UiKey is not WizardTeleportUiKey)
             return;
 
@@ -114,6 +119,7 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
         var user = args.Actor;
         if (!_hands.IsHolding(user, ent.Owner))
             return;
+        // CorvaxGoob-fix-sec-end
 
         var location = GetEntity(args.Location);
 
