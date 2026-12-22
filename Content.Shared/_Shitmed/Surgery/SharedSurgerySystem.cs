@@ -447,6 +447,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         if (!TryComp<SurgeryTargetComponent>(body, out var targetComp) ||
             !targetComp.CanOperate ||
             !IsLyingDown(body, user) ||
+            !AllSurgeries.Contains(surgery) ||
             GetSingleton(surgery) is not { } surgeryEntId ||
             !TryComp(surgeryEntId, out SurgeryComponent? surgeryComp) ||
             !surgeryComp.Steps.Contains(stepId) ||
