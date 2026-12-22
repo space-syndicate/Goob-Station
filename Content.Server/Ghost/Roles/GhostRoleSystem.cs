@@ -954,13 +954,18 @@ public sealed class GhostRoleSystem : EntitySystem
 
     public void OnGhostRoleRadioMessage(Entity<GhostRoleMobSpawnerComponent> entity, ref GhostRoleRadioMessage args)
     {
-        if (!_prototype.Resolve(args.ProtoId, out var ghostRoleProto))
+        // CorvaxGoob-fix-sec-start
+        if (args.UiKey is not GhostRoleRadioUiKey)
             return;
 
         // if the prototype chosen isn't actually part of the selectable options, ignore it
         if (!entity.Comp.SelectablePrototypes.Contains(args.ProtoId))
             return;
-  
+
+        if (!_prototype.TryIndex<GhostRolePrototype>(args.ProtoId, out var ghostRoleProto))
+            return;
+        // CorvaxGoob-fix-sec-end
+
         SetMode(entity.Owner, ghostRoleProto, ghostRoleProto.Name, entity.Comp);
     }
 

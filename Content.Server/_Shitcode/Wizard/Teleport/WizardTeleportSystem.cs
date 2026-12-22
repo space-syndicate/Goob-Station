@@ -8,10 +8,12 @@ using Content.Server.Chat.Systems;
 using Content.Server.Pinpointer;
 using Content.Server.Popups;
 using Content.Shared.Warps;
+using Content.Shared._Goobstation.Wizard;
 using Content.Shared._Goobstation.Wizard.FadingTimedDespawn;
 using Content.Shared._Goobstation.Wizard.Teleport;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Magic.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Physics;
@@ -37,6 +39,7 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
     [Dependency] private readonly TransformSystem _transform = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly SpellsSystem _spells = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
 
     private static readonly EntProtoId SmokeProto = "AdminInstantEffectSmoke10";
 
@@ -61,18 +64,32 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
 
     private void OnLocationSelected(Entity<UserInterfaceComponent> ent, ref WizardTeleportLocationSelectedMessage args)
     {
+        // CorvaxGoob-fix-sec-start
+        if (args.UiKey is not WizardTeleportUiKey)
+            return;
+        // CorvaxGoob-fix-sec-end
+
         if (HasComp<TeleportScrollComponent>(ent))
             return;
 
         if (args.Action == null)
             return;
 
-        var action = GetEntity(args.Action.Value);
-
-        if (!TryComp(action, out ActionComponent? actionComp) || !_actions.ValidAction((action, actionComp)))
+        // CorvaxGoob-fix-sec-start
+        var user = args.Actor;
+        if (ent.Owner != user)
             return;
 
-        var user = args.Actor;
+        var action = GetEntity(args.Action.Value);
+
+        if (!TryComp(action, out ActionComponent? actionComp)
+            || actionComp.AttachedEntity != user
+            || !TryComp(action, out InstantActionComponent? instant)
+            || instant.Event is not WizardTeleportEvent
+            || !_actions.ValidAction((action, actionComp)))
+            return;
+        // CorvaxGoob-fix-sec-end
+
         var location = GetEntity(args.Location);
 
         if (!HasComp<WizardTeleportLocationComponent>(location))
@@ -92,10 +109,18 @@ public sealed class WizardTeleportSystem : SharedWizardTeleportSystem
     private void OnScrollLocationSelected(Entity<TeleportScrollComponent> ent,
         ref WizardTeleportLocationSelectedMessage args)
     {
+        // CorvaxGoob-fix-sec-start
+        if (args.UiKey is not WizardTeleportUiKey)
+            return;
+
         if (ent.Comp.UsesLeft <= 0)
             return;
 
         var user = args.Actor;
+        if (!_hands.IsHolding(user, ent.Owner))
+            return;
+        // CorvaxGoob-fix-sec-end
+
         var location = GetEntity(args.Location);
 
         if (!HasComp<WizardTeleportLocationComponent>(location))

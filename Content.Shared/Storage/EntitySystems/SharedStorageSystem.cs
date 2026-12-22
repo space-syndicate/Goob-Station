@@ -1909,6 +1909,16 @@ public abstract class SharedStorageSystem : EntitySystem
         if (!UI.IsUiOpen(storageUid.Value, StorageComponent.StorageUiKey.Key, playerUid))
             return false;
 
+        // CorvaxGoob-fix-sec-start
+        var rangeTarget = storageUid.Value;
+        while (ContainerSystem.TryGetContainingContainer(rangeTarget, out var container))
+            rangeTarget = container.Owner;
+
+        if (!HasComp<BypassInteractionChecksComponent>(playerUid) &&
+            !_interactionSystem.InRangeUnobstructed(playerUid, rangeTarget))
+            return false;
+        // CorvaxGoob-fix-sec-end
+
         if (!ActionBlocker.CanInteract(playerUid, storageUid))
             return false;
 
