@@ -15,6 +15,10 @@ namespace Content.Shared.Decals
     public sealed class DecalChunkUpdateEvent : EntityEventArgs
     {
         /// <summary>
+        ///     Start a fresh set of visible chunks for this session.
+        /// </summary>
+        public bool Reset;
+        /// <summary>
         ///     Full chunk states. Used for chunks that just entered the client's view and as a
         ///     fallback when no delta is available.
         /// </summary>
@@ -53,5 +57,10 @@ namespace Content.Shared.Decals
         /// </summary>
         public bool IsEmpty => Changed.Count == 0 && Removed.Count == 0;
     }
+    /// <summary>
+    ///     Asks the server to resend the requesting session's currently visible decal chunks.
+    /// </summary>
+    [Serializable, NetSerializable]
+    public sealed class RequestDecalChunkRefreshEvent : EntityEventArgs;
     // CorvaxGoob-DecalDelta-End
 }

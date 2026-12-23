@@ -8,6 +8,8 @@ using Robust.Client.Graphics;
 using Robust.Shared; // CorvaxGoob-DecalDelta
 using Robust.Shared.Configuration; // CorvaxGoob-DecalDelta
 using Robust.Shared.GameStates;
+using Robust.Shared.Network; // CorvaxGoob-DecalDelta
+using Robust.Shared.Timing; // CorvaxGoob-DecalDelta
 using Robust.Shared.Utility;
 using static Content.Shared.Decals.DecalGridComponent;
 
@@ -18,6 +20,8 @@ namespace Content.Client.Decals
         // CorvaxGoob-DecalDelta-Start
         [Dependency] private readonly IConfigurationManager _configuration = default!;
         [Dependency] private readonly IClientGameStateManager _gameState = default!;
+        [Dependency] private readonly IGameTiming _timing = default!;
+        [Dependency] private readonly IClientNetManager _net = default!;
         // CorvaxGoob-DecalDelta-End
         [Dependency] private readonly IOverlayManager _overlayManager = default!;
         [Dependency] private readonly SpriteSystem _sprites = default!;
@@ -28,7 +32,17 @@ namespace Content.Client.Decals
         private readonly List<Vector2i> _removedChunks = new();
         // CorvaxGoob-DecalDelta-Start
         // Decal events can arrive before the grid component is ready to receive them.
-        private readonly Dictionary<NetEntity, Dictionary<Vector2i, DecalChunk>> _pendingChunks = new();
+        private readonly Dictionary<NetEntity, PendingGrid> _pendingChunks = new();
+        private static readonly TimeSpan PendingChunkLifetime = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(2);
+        private bool _refreshNeeded;
+        private TimeSpan _nextRefresh;
+
+        private sealed class PendingGrid(TimeSpan expiresAt)
+        {
+            public readonly TimeSpan ExpiresAt = expiresAt;
+            public readonly Dictionary<Vector2i, DecalChunk> Chunks = new();
+        }
         // CorvaxGoob-DecalDelta-End
 
         public override void Initialize()
@@ -132,10 +146,17 @@ namespace Content.Client.Decals
 
             PvsEnabled = enabled;
             _pendingChunks.Clear();
-            if (!enabled)
-                return;
+            _refreshNeeded = enabled;
+            if (enabled && _net.IsConnected)
+            {
+                // The server normally supplies a reset on its own when PVS is enabled.
+                _nextRefresh = _timing.RealTime + RefreshInterval;
+                ClearVisibleChunks();
+            }
+        }
 
-            // The component-state path may have populated chunks outside decal visibility.
+        private void ClearVisibleChunks()
+        {
             var grids = AllEntityQuery<DecalGridComponent>();
             while (grids.MoveNext(out var grid, out var component))
                 RemoveChunks(grid, component, component.ChunkCollection.ChunkCollection.Keys);
@@ -144,16 +165,17 @@ namespace Content.Client.Decals
         private void OnGridShutdown(EntityUid grid, DecalGridComponent component, ref ComponentShutdown args)
         {
             var chunks = component.ChunkCollection.ChunkCollection;
-            if (!PvsEnabled || chunks.Count == 0 || IsClientSide(grid))
+            if (!PvsEnabled || !_net.IsConnected || chunks.Count == 0 || IsClientSide(grid) ||
+                args.LifeStage >= EntityLifeStage.Terminating)
                 return;
 
-            // A stopped component can remain attached until deferred removal. Keep its chunks
-            // and the pending chunks independent while newer network events update the latter.
-            var pending = new Dictionary<Vector2i, DecalChunk>(chunks.Count);
+            // Deferred removal can leave the stopped component attached while events keep arriving.
+            var pending = GetPendingGrid(GetNetEntity(grid));
             foreach (var (indices, chunk) in chunks)
-                pending.Add(indices, new DecalChunk(chunk));
-
-            _pendingChunks[GetNetEntity(grid)] = pending;
+            {
+                if (chunk.Decals.Count != 0)
+                    pending.Chunks.TryAdd(indices, new DecalChunk(chunk));
+            }
         }
 
         private bool TryGetRunningGrid(NetEntity netGrid, out Entity<DecalGridComponent> grid)
@@ -170,44 +192,100 @@ namespace Content.Client.Decals
             return false;
         }
 
+        private PendingGrid GetPendingGrid(NetEntity netGrid)
+        {
+            if (!_pendingChunks.TryGetValue(netGrid, out var pending))
+                _pendingChunks[netGrid] = pending = new PendingGrid(_timing.RealTime + PendingChunkLifetime);
+
+            return pending;
+        }
+
+        private void RestorePendingGrid(NetEntity netGrid, Entity<DecalGridComponent> grid)
+        {
+            if (_pendingChunks.Remove(netGrid, out var pending))
+                UpdateChunks(grid, grid.Comp, pending.Chunks, copyChunks: false);
+        }
+
         private void OnGameStateApplied(GameStateAppliedArgs args)
         {
-            foreach (var (netGrid, chunks) in _pendingChunks)
+            if (!PvsEnabled || !_net.IsConnected)
+                return;
+
+            foreach (var netGrid in args.AppliedState.EntityDeletions.Span)
+                _pendingChunks.Remove(netGrid);
+
+            // A full game state can recreate entities without replaying the decal events.
+            _refreshNeeded |= args.AppliedState.FromSequence == GameTick.Zero;
+            foreach (var netGrid in _pendingChunks.Keys)
             {
-                if (!TryGetRunningGrid(netGrid, out var grid))
+                if (TryGetRunningGrid(netGrid, out var grid))
+                    RestorePendingGrid(netGrid, grid);
+            }
+        }
+
+        public override void FrameUpdate(float frameTime)
+        {
+            base.FrameUpdate(frameTime);
+            if (!PvsEnabled || !_net.IsConnected)
+                return;
+
+            // Advance the deadline even while the client is waiting for game states.
+            var now = _timing.RealTime;
+            foreach (var (netGrid, pending) in _pendingChunks)
+            {
+                if (pending.ExpiresAt > now)
                     continue;
 
-                UpdateChunks(grid, grid.Comp, chunks);
                 _pendingChunks.Remove(netGrid);
+                _refreshNeeded = true;
+            }
+
+            if (_refreshNeeded && now >= _nextRefresh)
+            {
+                _refreshNeeded = false;
+                _nextRefresh = now + RefreshInterval;
+                RaiseNetworkEvent(new RequestDecalChunkRefreshEvent());
             }
         }
 
         private void OnChunkUpdate(DecalChunkUpdateEvent ev)
         {
+            if (!PvsEnabled || !_net.IsConnected)
+                return;
+
+            if (ev.Reset)
+            {
+                _pendingChunks.Clear();
+                _refreshNeeded = false;
+                ClearVisibleChunks();
+            }
+
             foreach (var (netGrid, updatedGridChunks) in ev.Data)
             {
                 if (TryGetRunningGrid(netGrid, out var grid))
                 {
+                    RestorePendingGrid(netGrid, grid);
                     UpdateChunks(grid, grid.Comp, updatedGridChunks);
                     continue;
                 }
 
-                if (!_pendingChunks.TryGetValue(netGrid, out var pending))
-                    _pendingChunks[netGrid] = pending = new();
-
                 foreach (var (indices, chunk) in updatedGridChunks)
-                    pending[indices] = chunk;
+                {
+                    if (chunk.Decals.Count != 0)
+                        GetPendingGrid(netGrid).Chunks[indices] = new DecalChunk(chunk);
+                }
             }
 
             foreach (var (netGrid, deltas) in ev.Deltas)
             {
                 if (TryGetRunningGrid(netGrid, out var grid))
                 {
+                    RestorePendingGrid(netGrid, grid);
                     ApplyChunkDeltas(grid.Comp.ChunkCollection.ChunkCollection, deltas, grid);
                 }
                 else if (_pendingChunks.TryGetValue(netGrid, out var pending))
                 {
-                    ApplyChunkDeltas(pending, deltas);
+                    ApplyChunkDeltas(pending.Chunks, deltas);
                 }
             }
 
@@ -216,9 +294,9 @@ namespace Content.Client.Decals
                 if (_pendingChunks.TryGetValue(netGrid, out var pending))
                 {
                     foreach (var indices in chunks)
-                        pending.Remove(indices);
+                        pending.Chunks.Remove(indices);
 
-                    if (pending.Count == 0)
+                    if (pending.Chunks.Count == 0)
                         _pendingChunks.Remove(netGrid);
                 }
 
@@ -228,7 +306,9 @@ namespace Content.Client.Decals
         }
         // CorvaxGoob-DecalDelta-End
 
-        private void UpdateChunks(EntityUid gridId, DecalGridComponent gridComp, Dictionary<Vector2i, DecalChunk> updatedGridChunks)
+        // CorvaxGoob-DecalDelta-Start
+        private void UpdateChunks(EntityUid gridId, DecalGridComponent gridComp,
+            Dictionary<Vector2i, DecalChunk> updatedGridChunks, bool copyChunks = true) // CorvaxGoob-DecalDelta
         {
             var chunkCollection = gridComp.ChunkCollection.ChunkCollection;
 
@@ -247,7 +327,8 @@ namespace Content.Client.Decals
                     }
                 }
 
-                chunkCollection[indices] = newChunkData;
+                // Net events and component states can also be held by the replay/state processors.
+                chunkCollection[indices] = copyChunks ? new DecalChunk(newChunkData) : newChunkData; // CorvaxGoob-DecalDelta
 
                 foreach (var (uid, decal) in newChunkData.Decals)
                 {
@@ -256,7 +337,6 @@ namespace Content.Client.Decals
             }
         }
 
-        // CorvaxGoob-DecalDelta-Start
         private void ApplyChunkDeltas(
             Dictionary<Vector2i, DecalChunk> chunks,
             Dictionary<Vector2i, DecalChunkDelta> deltas,
@@ -265,7 +345,10 @@ namespace Content.Client.Decals
             foreach (var (indices, delta) in deltas)
             {
                 if (!chunks.TryGetValue(indices, out var chunk))
+                {
+                    _refreshNeeded = true;
                     continue;
+                }
 
                 foreach (var uid in delta.Removed)
                 {
