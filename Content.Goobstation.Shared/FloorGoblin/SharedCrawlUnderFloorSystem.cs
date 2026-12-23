@@ -61,6 +61,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         SubscribeLocalEvent<CrawlUnderFloorComponent, ToggleCrawlingStateEvent>(OnAbilityToggle);
         SubscribeLocalEvent<CrawlUnderFloorComponent, AttemptClimbEvent>(OnAttemptClimb);
         SubscribeLocalEvent<MapGridComponent, TileChangedEvent>(OnTileChanged);
+        SubscribeLocalEvent<CollisionChangeEvent>(OnObstacleCollisionChanged);
         SubscribeLocalEvent<CrawlUnderFloorComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<CrawlUnderFloorComponent, PreventCollideEvent>(OnPreventCollision);
         SubscribeLocalEvent<CrawlUnderFloorComponent, AttackAttemptEvent>(OnAttemptAttack);
@@ -156,6 +157,26 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
                 continue;
 
             ProcessCrawlStateChange(uid, comp, true);
+        }
+    }
+
+    private void OnObstacleCollisionChanged(ref CollisionChangeEvent args)
+    {
+        if (!TryComp<TransformComponent>(args.BodyUid, out var obstacleXform) || _transform.GetGrid(obstacleXform.Coordinates) is not { } gridUid)
+            return;
+
+        if (!TryComp<MapGridComponent>(gridUid, out var grid))
+            return;
+
+        var obstacleTile = _map.TileIndicesFor((gridUid, grid), obstacleXform.Coordinates);
+        var query = EntityQueryEnumerator<CrawlUnderFloorComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var xform))
+        {
+            if (!comp.Enabled || _transform.GetGrid(xform.Coordinates) != gridUid)
+                continue;
+
+            if (_map.TileIndicesFor((gridUid, grid), xform.Coordinates) == obstacleTile)
+                ProcessCrawlStateChange(uid, comp, false);
         }
     }
 
@@ -261,15 +282,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
     }
     public bool IsOnCollidingTile(EntityUid uid)
     {
-        // If we're under the floor, don't consider any tiles as colliding
-        if (TryComp<CrawlUnderFloorComponent>(uid, out var crawlComp) &&
-            crawlComp.Enabled &&
-            !IsOnSubfloor(uid))
-        {
-            return false;
-        }
-
-        // Standard collision check for tiles
+        // Always block exiting sneak mode if the current tile has an impassable obstacle (e.g. welded airlock or window)
         if (!TryGetCurrentTile(uid, out var tileRef, out _) || tileRef.Tile.IsEmpty)
             return false;
 

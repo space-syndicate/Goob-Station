@@ -5,6 +5,7 @@ using Content.Shared.Ninja.Components;
 using Content.Shared.Objectives.Components;
 using Content.Shared.Roles;
 using Content.Shared.Warps;
+using Content.Server.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Random;
@@ -45,7 +46,7 @@ public sealed class CosmicCultObjectiveSystem : EntitySystem
         while (query.MoveNext(out var warpUid, out var warp))
         {
             var warpGrid = Transform(warpUid).GridUid;
-            if (warpGrid == null || !HasComp<StationMemberComponent>(warpGrid.Value))
+            if (warpGrid == null || !HasComp<StationMemberComponent>(warpGrid.Value) || HasComp<ShuttleComponent>(warpGrid.Value))
                 continue;
 
             if (_whitelist.IsWhitelistFail(effigyBlacklist, warpUid)

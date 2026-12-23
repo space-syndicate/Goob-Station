@@ -294,6 +294,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem //go
         }
 
         humanoid.Species = species;
+        _scaleVisuals.SetSpriteScale(uid, new Vector2(prototype.DefaultWidth, prototype.DefaultHeight));
         humanoid.MarkingSet.EnsureSpecies(species, humanoid.SkinColor, _markingManager);
         var oldMarkings = humanoid.MarkingSet.GetForwardEnumerator().ToList();
         humanoid.MarkingSet = new(oldMarkings, prototype.MarkingPoints, _markingManager, _proto);
