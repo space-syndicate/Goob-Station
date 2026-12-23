@@ -5,10 +5,13 @@ using Content.Shared.Decals;
 using Robust.Client.GameObjects;
 using Robust.Client.GameStates; // CorvaxGoob-DecalDelta
 using Robust.Client.Graphics;
+using Robust.Client.Replays.Playback; // CorvaxGoob-DecalDelta
 using Robust.Shared; // CorvaxGoob-DecalDelta
 using Robust.Shared.Configuration; // CorvaxGoob-DecalDelta
 using Robust.Shared.GameStates;
 using Robust.Shared.Network; // CorvaxGoob-DecalDelta
+using Robust.Shared.Replays; // CorvaxGoob-DecalDelta
+using Robust.Shared.Serialization.Markdown.Mapping; // CorvaxGoob-DecalDelta
 using Robust.Shared.Timing; // CorvaxGoob-DecalDelta
 using Robust.Shared.Utility;
 using static Content.Shared.Decals.DecalGridComponent;
@@ -22,6 +25,8 @@ namespace Content.Client.Decals
         [Dependency] private readonly IClientGameStateManager _gameState = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly IClientNetManager _net = default!;
+        [Dependency] private readonly IReplayRecordingManager _recording = default!;
+        [Dependency] private readonly IReplayPlaybackManager _playback = default!;
         // CorvaxGoob-DecalDelta-End
         [Dependency] private readonly IOverlayManager _overlayManager = default!;
         [Dependency] private readonly SpriteSystem _sprites = default!;
@@ -37,6 +42,9 @@ namespace Content.Client.Decals
         private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(2);
         private bool _refreshNeeded;
         private TimeSpan _nextRefresh;
+
+        private bool ClientReplay => _playback.Replay?.ClientSideRecording == true;
+        private bool ReceivesDecalEvents => PvsEnabled && (_net.IsConnected || ClientReplay);
 
         private sealed class PendingGrid(TimeSpan expiresAt)
         {
@@ -58,6 +66,10 @@ namespace Content.Client.Decals
             // CorvaxGoob-DecalDelta-Start
             Subs.CVar(_configuration, CVars.NetPVS, OnPvsChanged, true);
             _gameState.GameStateApplied += OnGameStateApplied;
+            _recording.RecordingStarted += OnRecordingStarted;
+            _playback.ReplayPlaybackStarted += OnReplayStarted;
+            _playback.ReplayCheckpointReset += OnReplayCheckpointReset;
+            _playback.ReplayPlaybackStopped += OnReplayStopped;
             // CorvaxGoob-DecalDelta-End
         }
 
@@ -81,6 +93,10 @@ namespace Content.Client.Decals
             base.Shutdown();
             // CorvaxGoob-DecalDelta-Start
             _gameState.GameStateApplied -= OnGameStateApplied;
+            _recording.RecordingStarted -= OnRecordingStarted;
+            _playback.ReplayPlaybackStarted -= OnReplayStarted;
+            _playback.ReplayCheckpointReset -= OnReplayCheckpointReset;
+            _playback.ReplayPlaybackStopped -= OnReplayStopped;
             _pendingChunks.Clear();
             // CorvaxGoob-DecalDelta-End
 
@@ -151,8 +167,10 @@ namespace Content.Client.Decals
             {
                 // The server normally supplies a reset on its own when PVS is enabled.
                 _nextRefresh = _timing.RealTime + RefreshInterval;
-                ClearVisibleChunks();
             }
+
+            if (ReceivesDecalEvents)
+                ClearVisibleChunks();
         }
 
         private void ClearVisibleChunks()
@@ -165,7 +183,7 @@ namespace Content.Client.Decals
         private void OnGridShutdown(EntityUid grid, DecalGridComponent component, ref ComponentShutdown args)
         {
             var chunks = component.ChunkCollection.ChunkCollection;
-            if (!PvsEnabled || !_net.IsConnected || chunks.Count == 0 || IsClientSide(grid) ||
+            if (!ReceivesDecalEvents || chunks.Count == 0 || IsClientSide(grid) ||
                 args.LifeStage >= EntityLifeStage.Terminating)
                 return;
 
@@ -208,14 +226,14 @@ namespace Content.Client.Decals
 
         private void OnGameStateApplied(GameStateAppliedArgs args)
         {
-            if (!PvsEnabled || !_net.IsConnected)
+            if (!ReceivesDecalEvents)
                 return;
 
             foreach (var netGrid in args.AppliedState.EntityDeletions.Span)
                 _pendingChunks.Remove(netGrid);
 
             // A full game state can recreate entities without replaying the decal events.
-            _refreshNeeded |= args.AppliedState.FromSequence == GameTick.Zero;
+            _refreshNeeded |= _net.IsConnected && args.AppliedState.FromSequence == GameTick.Zero;
             foreach (var netGrid in _pendingChunks.Keys)
             {
                 if (TryGetRunningGrid(netGrid, out var grid))
@@ -240,7 +258,7 @@ namespace Content.Client.Decals
                 _refreshNeeded = true;
             }
 
-            if (_refreshNeeded && now >= _nextRefresh)
+            if (_net.IsConnected && _refreshNeeded && now >= _nextRefresh)
             {
                 _refreshNeeded = false;
                 _nextRefresh = now + RefreshInterval;
@@ -250,7 +268,7 @@ namespace Content.Client.Decals
 
         private void OnChunkUpdate(DecalChunkUpdateEvent ev)
         {
-            if (!PvsEnabled || !_net.IsConnected)
+            if (!ReceivesDecalEvents)
                 return;
 
             if (ev.Reset)
@@ -276,16 +294,24 @@ namespace Content.Client.Decals
                 }
             }
 
+            // A client replay checkpoint can start after the original baseline. Keep the
+            // same full-chunk recovery on the next change that the original protocol provided.
+            var replayUpdate = _recording.IsRecording && ev.Deltas.Count != 0 ? new DecalChunkUpdateEvent() : null;
             foreach (var (netGrid, deltas) in ev.Deltas)
             {
                 if (TryGetRunningGrid(netGrid, out var grid))
                 {
                     RestorePendingGrid(netGrid, grid);
-                    ApplyChunkDeltas(grid.Comp.ChunkCollection.ChunkCollection, deltas, grid);
+                    var chunks = grid.Comp.ChunkCollection.ChunkCollection;
+                    ApplyChunkDeltas(chunks, deltas, grid);
+                    if (replayUpdate != null)
+                        SaveReplayChunks(replayUpdate, netGrid, chunks, deltas.Keys);
                 }
                 else if (_pendingChunks.TryGetValue(netGrid, out var pending))
                 {
                     ApplyChunkDeltas(pending.Chunks, deltas);
+                    if (replayUpdate != null)
+                        SaveReplayChunks(replayUpdate, netGrid, pending.Chunks, deltas.Keys);
                 }
             }
 
@@ -302,6 +328,77 @@ namespace Content.Client.Decals
 
                 if (TryGetRunningGrid(netGrid, out var grid))
                     RemoveChunks(grid, grid.Comp, chunks);
+            }
+
+            if (replayUpdate is { Data.Count: > 0 })
+                _recording.RecordClientMessage(replayUpdate);
+        }
+
+        private static void SaveReplayChunks(DecalChunkUpdateEvent update, NetEntity grid,
+            Dictionary<Vector2i, DecalChunk> chunks, IEnumerable<Vector2i> indices)
+        {
+            foreach (var index in indices)
+            {
+                if (chunks.TryGetValue(index, out var chunk) && chunk.Decals.Count != 0)
+                    update.Data.GetOrNew(grid)[index] = new DecalChunk(chunk);
+            }
+        }
+
+        private void OnRecordingStarted(MappingDataNode _, List<object> messages)
+        {
+            if (!_net.IsConnected || !PvsEnabled)
+                return;
+
+            var update = new DecalChunkUpdateEvent { Reset = true };
+            var grids = AllEntityQuery<DecalGridComponent>();
+            while (grids.MoveNext(out var grid, out var component))
+            {
+                if (component.LifeStage != ComponentLifeStage.Running || IsClientSide(grid))
+                    continue;
+
+                var chunks = component.ChunkCollection.ChunkCollection;
+                SaveReplayChunks(update, GetNetEntity(grid), chunks, chunks.Keys);
+            }
+
+            foreach (var (grid, pending) in _pendingChunks)
+                SaveReplayChunks(update, grid, pending.Chunks, pending.Chunks.Keys);
+
+            messages.Add(update);
+        }
+
+        private void OnReplayStarted(MappingDataNode _, List<object> messages)
+        {
+            if (!ClientReplay)
+                return;
+
+            ApplyReplayBaseline(messages);
+        }
+
+        private void OnReplayCheckpointReset()
+        {
+            if (_playback.Replay is not { ClientSideRecording: true } replay)
+                return;
+
+            _pendingChunks.Clear();
+            if (!PvsEnabled)
+                return;
+
+            ClearVisibleChunks();
+            if (replay.CurrentIndex == 0 && replay.InitialMessages is { } initial)
+                ApplyReplayBaseline(initial.Messages);
+        }
+
+        private void OnReplayStopped()
+        {
+            _pendingChunks.Clear();
+        }
+
+        private void ApplyReplayBaseline(List<object> messages)
+        {
+            foreach (var message in messages)
+            {
+                if (message is DecalChunkUpdateEvent update)
+                    OnChunkUpdate(update);
             }
         }
         // CorvaxGoob-DecalDelta-End

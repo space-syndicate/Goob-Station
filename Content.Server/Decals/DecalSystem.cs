@@ -114,6 +114,7 @@ namespace Content.Server.Decals
                 return;
 
             // CorvaxGoob-DecalDelta-Start
+            _sessions.Clear();
             foreach (var player in _players.Values)
             {
                 ClearVisibleChunks(player);
