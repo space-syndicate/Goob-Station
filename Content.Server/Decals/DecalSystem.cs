@@ -49,6 +49,7 @@ namespace Content.Server.Decals
         private readonly Dictionary<NetEntity, Dictionary<Vector2i, DecalChunkDelta>> _flushDeltas = new();
         private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(2);
         private const int RefreshesPerTick = 2;
+        private const int MaxQueuedGridRefreshes = 16;
         private int _refreshBudget;
 
         private sealed class PlayerDecalState
@@ -57,7 +58,7 @@ namespace Content.Server.Decals
             public bool RefreshRequested;
             public TimeSpan NextRefresh;
             public bool FullRefreshRequested;
-            public NetEntity? RefreshGrid;
+            public readonly List<NetEntity> GridRefreshes = new();
         }
         // CorvaxGoob-DecalDelta-End
         private static readonly Vector2 _boundsMinExpansion = new(0.01f, 0.01f);
@@ -261,14 +262,24 @@ namespace Content.Server.Decals
 
         private void OnChunkRefreshRequest(RequestDecalChunkRefreshEvent ev, EntitySessionEventArgs args)
         {
-            if (PvsEnabled && args.SenderSession is { Status: SessionStatus.InGame } session &&
-                _players.TryGetValue(session, out var player))
+            if (!PvsEnabled || args.SenderSession is not { Status: SessionStatus.InGame } session ||
+                !_players.TryGetValue(session, out var player) || player.RefreshRequested || player.FullRefreshRequested)
+                return;
+
+            if (ev.Grid is { } grid)
             {
-                if (ev.Grid is { } grid)
-                    player.RefreshGrid ??= grid;
-                else
-                    player.FullRefreshRequested = true;
+                if (player.GridRefreshes.Contains(grid))
+                    return;
+
+                if (player.GridRefreshes.Count < MaxQueuedGridRefreshes)
+                {
+                    player.GridRefreshes.Add(grid);
+                    return;
+                }
             }
+
+            player.GridRefreshes.Clear();
+            player.FullRefreshRequested = true;
         }
 
         private void ClearVisibleChunks(PlayerDecalState player)
@@ -608,28 +619,32 @@ namespace Content.Server.Decals
             var player = _players[session];
             var now = _timing.RealTime;
             var chunksInRange = _chunking.GetChunksForSession(session, ChunkSize, _chunkIndexPool, _chunkViewerPool);
-            if (player.RefreshGrid is { } requestedGrid && !chunksInRange.ContainsKey(requestedGrid))
-                player.RefreshGrid = null;
+            for (var i = player.GridRefreshes.Count - 1; i >= 0; i--)
+            {
+                if (!chunksInRange.ContainsKey(player.GridRefreshes[i]))
+                    player.GridRefreshes.RemoveAt(i);
+            }
 
             DecalChunkUpdateEvent? update = null;
             NetEntity? refreshGrid = null;
             if (player.RefreshRequested ||
-                (player.FullRefreshRequested || player.RefreshGrid != null) && now >= player.NextRefresh &&
+                (player.FullRefreshRequested || player.GridRefreshes.Count != 0) && now >= player.NextRefresh &&
                 Interlocked.Decrement(ref _refreshBudget) >= 0)
             {
                 if (player.RefreshRequested || player.FullRefreshRequested)
                 {
                     ClearVisibleChunks(player);
                     update = new DecalChunkUpdateEvent { Reset = true };
+                    player.GridRefreshes.Clear();
                 }
                 else
                 {
-                    refreshGrid = player.RefreshGrid;
+                    refreshGrid = player.GridRefreshes[0];
+                    player.GridRefreshes.RemoveAt(0);
                 }
 
                 player.RefreshRequested = false;
                 player.FullRefreshRequested = false;
-                player.RefreshGrid = null;
                 player.NextRefresh = now + RefreshInterval;
             }
 

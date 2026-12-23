@@ -46,6 +46,8 @@ namespace Content.Client.Decals
         private readonly HashSet<NetEntity> _gridRefreshes = new();
         private bool _refreshNeeded;
         private TimeSpan _nextRefresh;
+        private DecalChunkUpdateEvent? _replayBaseline;
+        private int _replayBaselineIndex;
 
         private bool ClientReplay => _playback.Replay?.ClientSideRecording == true;
         private bool ReceivesDecalEvents => PvsEnabled && (_net.IsConnected || ClientReplay);
@@ -314,7 +316,13 @@ namespace Content.Client.Decals
 
         private void QueueGridRefresh(NetEntity netGrid)
         {
-            if (_net.IsConnected && _gridRefreshes.Count < MaxDeferredRefreshes)
+            if (!_net.IsConnected || _refreshNeeded || _gridRefreshes.Contains(netGrid))
+                return;
+
+            // A full refresh covers requests that no longer fit in the bounded set.
+            if (_gridRefreshes.Count >= MaxDeferredRefreshes)
+                _refreshNeeded = true;
+            else
                 _gridRefreshes.Add(netGrid);
         }
 
@@ -342,7 +350,7 @@ namespace Content.Client.Decals
 
                 foreach (var (indices, chunk) in updatedGridChunks)
                 {
-                    if (chunk.Decals.Count != 0 && GetPendingGrid(netGrid) is { } pending)
+                    if ((chunk.Decals.Count != 0 || ClientReplay) && GetPendingGrid(netGrid) is { } pending)
                         StorePendingChunk(netGrid, pending, indices, chunk);
                 }
             }
@@ -358,7 +366,7 @@ namespace Content.Client.Decals
                     var chunks = grid.Comp.ChunkCollection.ChunkCollection;
                     ApplyChunkDeltas(chunks, deltas, grid);
                     if (replayUpdate != null)
-                        SaveReplayChunks(replayUpdate, netGrid, chunks, deltas.Keys);
+                        SaveReplayChunks(replayUpdate, netGrid, chunks, deltas.Keys, keepEmpty: true);
                 }
                 else if (_pendingChunks.TryGetValue(netGrid, out var pending))
                 {
@@ -367,7 +375,7 @@ namespace Content.Client.Decals
 
                     ApplyChunkDeltas(pending.Chunks, deltas);
                     if (replayUpdate != null)
-                        SaveReplayChunks(replayUpdate, netGrid, pending.Chunks, deltas.Keys);
+                        SaveReplayChunks(replayUpdate, netGrid, pending.Chunks, deltas.Keys, keepEmpty: true);
                 }
                 else
                 {
@@ -395,11 +403,11 @@ namespace Content.Client.Decals
         }
 
         private static void SaveReplayChunks(DecalChunkUpdateEvent update, NetEntity grid,
-            Dictionary<Vector2i, DecalChunk> chunks, IEnumerable<Vector2i> indices)
+            Dictionary<Vector2i, DecalChunk> chunks, IEnumerable<Vector2i> indices, bool keepEmpty = false)
         {
             foreach (var index in indices)
             {
-                if (chunks.TryGetValue(index, out var chunk) && chunk.Decals.Count != 0)
+                if (chunks.TryGetValue(index, out var chunk) && (keepEmpty || chunk.Decals.Count != 0))
                     update.Data.GetOrNew(grid)[index] = new DecalChunk(chunk);
             }
         }
@@ -428,6 +436,7 @@ namespace Content.Client.Decals
 
         private void OnReplayStarted(MappingDataNode _, List<object> messages)
         {
+            _replayBaseline = null;
             if (_playback.Replay is { ClientSideRecording: true } replay && PvsEnabled)
                 RestoreReplayCheckpoint(replay);
         }
@@ -447,17 +456,24 @@ namespace Content.Client.Decals
 
         private void RestoreReplayCheckpoint(ReplayData replay)
         {
-            var baseline = new DecalChunkUpdateEvent { Reset = true };
-            if (replay.InitialMessages is { } initial)
-                AccumulateReplayChunks(baseline, initial.Messages);
+            // Keep one snapshot to avoid rereading earlier replay blocks on forward seeks.
+            if (_replayBaseline == null || _replayBaselineIndex > replay.CurrentIndex)
+            {
+                _replayBaseline = new DecalChunkUpdateEvent { Reset = true };
+                _replayBaselineIndex = -1;
+                if (replay.InitialMessages is { } initial)
+                    AccumulateReplayChunks(_replayBaseline, initial.Messages);
+            }
 
+            var baseline = _replayBaseline;
             // A checkpoint applies entity states but skips the network messages at its index.
-            for (var index = 0; index <= replay.CurrentIndex; index++)
+            for (var index = _replayBaselineIndex + 1; index <= replay.CurrentIndex; index++)
             {
                 foreach (var deleted in replay.GetState(index).EntityDeletions.Value ?? Array.Empty<NetEntity>())
                     baseline.Data.Remove(deleted);
 
                 AccumulateReplayChunks(baseline, replay.GetMessages(index).Messages);
+                _replayBaselineIndex = index;
             }
 
             OnChunkUpdate(baseline);
@@ -497,6 +513,7 @@ namespace Content.Client.Decals
 
         private void OnReplayStopped()
         {
+            _replayBaseline = null;
             _pendingChunks.Clear();
             _gridRefreshes.Clear();
         }
