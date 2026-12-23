@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Throwing;
 using Content.Goobstation.Common.Weapons;
@@ -17,6 +17,7 @@ using Content.Shared.Stealth;
 using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Stealth.Components;
 using Robust.Shared.Audio;
+using Robust.Shared.Timing;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -38,6 +39,7 @@ namespace Content.Goobstation.Shared.FloorGoblin;
 
 public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -281,6 +283,9 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         if (tileRef.Tile.IsEmpty)
             return false;
         var tileDef = (ContentTileDefinition) _tileManager[tileRef.Tile.TypeId];
+        // Do not treat tiles blocked by windows or walls as open subfloor exits
+        if (_turf.IsTileBlocked(tileRef, CollisionGroup.Impassable))
+            return false;
         return tileDef.IsSubFloor;
     }
 
@@ -311,8 +316,11 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         else if (movedOutOfCover)
             SetStealth(uid, false);
 
-        if (movedOutOfCover)
+        if (movedOutOfCover && _timing.CurTime >= comp.NextDuendeSound)
+        {
+            comp.NextDuendeSound = _timing.CurTime + TimeSpan.FromSeconds(2.0);
             PlayDuendeSound(uid, causedByTileChange ? 1f : 0.3f);
+        }
     }
 
     private static int GetOrCacheBase<TKey>(List<(TKey, int)> list, TKey key, int current)
