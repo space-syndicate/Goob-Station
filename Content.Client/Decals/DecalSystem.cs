@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq; // CorvaxGoob-DecalDelta
 using Content.Client.Decals.Overlays;
 using Content.Shared.Decals;
 using Robust.Client.GameObjects;
@@ -40,6 +41,9 @@ namespace Content.Client.Decals
         private readonly Dictionary<NetEntity, PendingGrid> _pendingChunks = new();
         private static readonly TimeSpan PendingChunkLifetime = TimeSpan.FromSeconds(10);
         private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(2);
+        private const int MaxDeferredRefreshes = 128;
+        private const int MaxPendingChunksPerGrid = 128;
+        private readonly HashSet<NetEntity> _gridRefreshes = new();
         private bool _refreshNeeded;
         private TimeSpan _nextRefresh;
 
@@ -98,6 +102,7 @@ namespace Content.Client.Decals
             _playback.ReplayCheckpointReset -= OnReplayCheckpointReset;
             _playback.ReplayPlaybackStopped -= OnReplayStopped;
             _pendingChunks.Clear();
+            _gridRefreshes.Clear();
             // CorvaxGoob-DecalDelta-End
 
             if (_overlay == null)
@@ -162,6 +167,7 @@ namespace Content.Client.Decals
 
             PvsEnabled = enabled;
             _pendingChunks.Clear();
+            _gridRefreshes.Clear();
             _refreshNeeded = enabled;
             if (enabled && _net.IsConnected)
             {
@@ -188,11 +194,15 @@ namespace Content.Client.Decals
                 return;
 
             // Deferred removal can leave the stopped component attached while events keep arriving.
-            var pending = GetPendingGrid(GetNetEntity(grid));
+            var netGrid = GetNetEntity(grid);
+            var pending = GetPendingGrid(netGrid);
+            if (pending == null)
+                return;
+
             foreach (var (indices, chunk) in chunks)
             {
-                if (chunk.Decals.Count != 0)
-                    pending.Chunks.TryAdd(indices, new DecalChunk(chunk));
+                if (chunk.Decals.Count != 0 && !pending.Chunks.ContainsKey(indices))
+                    StorePendingChunk(netGrid, pending, indices, chunk);
             }
         }
 
@@ -210,12 +220,30 @@ namespace Content.Client.Decals
             return false;
         }
 
-        private PendingGrid GetPendingGrid(NetEntity netGrid)
+        private PendingGrid? GetPendingGrid(NetEntity netGrid)
         {
-            if (!_pendingChunks.TryGetValue(netGrid, out var pending))
-                _pendingChunks[netGrid] = pending = new PendingGrid(_timing.RealTime + PendingChunkLifetime);
+            if (_pendingChunks.TryGetValue(netGrid, out var pending))
+                return pending;
 
+            if (_net.IsConnected && _pendingChunks.Count >= MaxDeferredRefreshes)
+            {
+                QueueGridRefresh(netGrid);
+                return null;
+            }
+
+            _pendingChunks[netGrid] = pending = new PendingGrid(_timing.RealTime + PendingChunkLifetime);
             return pending;
+        }
+
+        private void StorePendingChunk(NetEntity netGrid, PendingGrid pending, Vector2i index, DecalChunk chunk)
+        {
+            if (_net.IsConnected && pending.Chunks.Count >= MaxPendingChunksPerGrid && !pending.Chunks.ContainsKey(index))
+            {
+                QueueGridRefresh(netGrid);
+                return;
+            }
+
+            pending.Chunks[index] = new DecalChunk(chunk);
         }
 
         private void RestorePendingGrid(NetEntity netGrid, Entity<DecalGridComponent> grid)
@@ -230,7 +258,10 @@ namespace Content.Client.Decals
                 return;
 
             foreach (var netGrid in args.AppliedState.EntityDeletions.Span)
+            {
                 _pendingChunks.Remove(netGrid);
+                _gridRefreshes.Remove(netGrid);
+            }
 
             // A full game state can recreate entities without replaying the decal events.
             _refreshNeeded |= _net.IsConnected && args.AppliedState.FromSequence == GameTick.Zero;
@@ -255,15 +286,36 @@ namespace Content.Client.Decals
                     continue;
 
                 _pendingChunks.Remove(netGrid);
-                _refreshNeeded = true;
+                QueueGridRefresh(netGrid);
             }
 
-            if (_net.IsConnected && _refreshNeeded && now >= _nextRefresh)
+            if (now < _nextRefresh)
+                return;
+
+            if (_refreshNeeded)
             {
                 _refreshNeeded = false;
                 _nextRefresh = now + RefreshInterval;
                 RaiseNetworkEvent(new RequestDecalChunkRefreshEvent());
+                return;
             }
+
+            foreach (var netGrid in _gridRefreshes)
+            {
+                if (!TryGetRunningGrid(netGrid, out _))
+                    continue;
+
+                _gridRefreshes.Remove(netGrid);
+                _nextRefresh = now + RefreshInterval;
+                RaiseNetworkEvent(new RequestDecalChunkRefreshEvent { Grid = netGrid });
+                break;
+            }
+        }
+
+        private void QueueGridRefresh(NetEntity netGrid)
+        {
+            if (_net.IsConnected && _gridRefreshes.Count < MaxDeferredRefreshes)
+                _gridRefreshes.Add(netGrid);
         }
 
         private void OnChunkUpdate(DecalChunkUpdateEvent ev)
@@ -274,6 +326,7 @@ namespace Content.Client.Decals
             if (ev.Reset)
             {
                 _pendingChunks.Clear();
+                _gridRefreshes.Clear();
                 _refreshNeeded = false;
                 ClearVisibleChunks();
             }
@@ -289,8 +342,8 @@ namespace Content.Client.Decals
 
                 foreach (var (indices, chunk) in updatedGridChunks)
                 {
-                    if (chunk.Decals.Count != 0)
-                        GetPendingGrid(netGrid).Chunks[indices] = new DecalChunk(chunk);
+                    if (chunk.Decals.Count != 0 && GetPendingGrid(netGrid) is { } pending)
+                        StorePendingChunk(netGrid, pending, indices, chunk);
                 }
             }
 
@@ -309,9 +362,16 @@ namespace Content.Client.Decals
                 }
                 else if (_pendingChunks.TryGetValue(netGrid, out var pending))
                 {
+                    if (deltas.Keys.Any(index => !pending.Chunks.ContainsKey(index)))
+                        QueueGridRefresh(netGrid);
+
                     ApplyChunkDeltas(pending.Chunks, deltas);
                     if (replayUpdate != null)
                         SaveReplayChunks(replayUpdate, netGrid, pending.Chunks, deltas.Keys);
+                }
+                else
+                {
+                    QueueGridRefresh(netGrid);
                 }
             }
 
@@ -368,10 +428,8 @@ namespace Content.Client.Decals
 
         private void OnReplayStarted(MappingDataNode _, List<object> messages)
         {
-            if (!ClientReplay)
-                return;
-
-            ApplyReplayBaseline(messages);
+            if (_playback.Replay is { ClientSideRecording: true } replay && PvsEnabled)
+                RestoreReplayCheckpoint(replay);
         }
 
         private void OnReplayCheckpointReset()
@@ -380,27 +438,69 @@ namespace Content.Client.Decals
                 return;
 
             _pendingChunks.Clear();
+            _gridRefreshes.Clear();
             if (!PvsEnabled)
                 return;
 
-            ClearVisibleChunks();
-            if (replay.CurrentIndex == 0 && replay.InitialMessages is { } initial)
-                ApplyReplayBaseline(initial.Messages);
+            RestoreReplayCheckpoint(replay);
+        }
+
+        private void RestoreReplayCheckpoint(ReplayData replay)
+        {
+            var baseline = new DecalChunkUpdateEvent { Reset = true };
+            if (replay.InitialMessages is { } initial)
+                AccumulateReplayChunks(baseline, initial.Messages);
+
+            // A checkpoint applies entity states but skips the network messages at its index.
+            for (var index = 0; index <= replay.CurrentIndex; index++)
+            {
+                foreach (var deleted in replay.GetState(index).EntityDeletions.Span)
+                    baseline.Data.Remove(deleted);
+
+                AccumulateReplayChunks(baseline, replay.GetMessages(index).Messages);
+            }
+
+            OnChunkUpdate(baseline);
+        }
+
+        private void AccumulateReplayChunks(DecalChunkUpdateEvent baseline, List<object> messages)
+        {
+            foreach (var message in messages)
+            {
+                if (message is not DecalChunkUpdateEvent update)
+                    continue;
+
+                if (update.Reset)
+                    baseline.Data.Clear();
+
+                foreach (var (grid, chunks) in update.Data)
+                    foreach (var (index, chunk) in chunks)
+                        baseline.Data.GetOrNew(grid)[index] = new DecalChunk(chunk);
+
+                foreach (var (grid, deltas) in update.Deltas)
+                    if (baseline.Data.TryGetValue(grid, out var chunks))
+                        ApplyChunkDeltas(chunks, deltas);
+
+                foreach (var (grid, indices) in update.RemovedChunks)
+                {
+                    if (!baseline.Data.TryGetValue(grid, out var chunks))
+                        continue;
+
+                    foreach (var index in indices)
+                        chunks.Remove(index);
+
+                    if (chunks.Count == 0)
+                        baseline.Data.Remove(grid);
+                }
+            }
         }
 
         private void OnReplayStopped()
         {
             _pendingChunks.Clear();
+            _gridRefreshes.Clear();
         }
 
-        private void ApplyReplayBaseline(List<object> messages)
-        {
-            foreach (var message in messages)
-            {
-                if (message is DecalChunkUpdateEvent update)
-                    OnChunkUpdate(update);
-            }
-        }
         // CorvaxGoob-DecalDelta-End
 
         // CorvaxGoob-DecalDelta-Start
@@ -443,7 +543,9 @@ namespace Content.Client.Decals
             {
                 if (!chunks.TryGetValue(indices, out var chunk))
                 {
-                    _refreshNeeded = true;
+                    if (grid is { } runningGrid)
+                        QueueGridRefresh(GetNetEntity(runningGrid.Owner));
+
                     continue;
                 }
 

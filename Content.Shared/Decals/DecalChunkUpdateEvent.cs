@@ -61,6 +61,9 @@ namespace Content.Shared.Decals
     ///     Asks the server to resend the requesting session's currently visible decal chunks.
     /// </summary>
     [Serializable, NetSerializable]
-    public sealed class RequestDecalChunkRefreshEvent : EntityEventArgs;
+    public sealed class RequestDecalChunkRefreshEvent : EntityEventArgs
+    {
+        public NetEntity? Grid;
+    }
     // CorvaxGoob-DecalDelta-End
 }
