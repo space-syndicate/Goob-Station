@@ -257,7 +257,7 @@ namespace Content.Client.Decals
             if (!ReceivesDecalEvents)
                 return;
 
-            foreach (var netGrid in args.AppliedState.EntityDeletions.Span)
+            foreach (var netGrid in args.AppliedState.EntityDeletions.Value ?? Array.Empty<NetEntity>())
             {
                 _pendingChunks.Remove(netGrid);
                 _gridRefreshes.Remove(netGrid);
@@ -454,7 +454,7 @@ namespace Content.Client.Decals
             // A checkpoint applies entity states but skips the network messages at its index.
             for (var index = 0; index <= replay.CurrentIndex; index++)
             {
-                foreach (var deleted in replay.GetState(index).EntityDeletions.Span)
+                foreach (var deleted in replay.GetState(index).EntityDeletions.Value ?? Array.Empty<NetEntity>())
                     baseline.Data.Remove(deleted);
 
                 AccumulateReplayChunks(baseline, replay.GetMessages(index).Messages);
