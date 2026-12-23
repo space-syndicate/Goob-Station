@@ -4,6 +4,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Popups;
+using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 
 namespace Content.Goobstation.Server.Augments;
@@ -43,11 +44,28 @@ public sealed partial class AugmentToolPanelSystem : SharedAugmentToolPanelSyste
 
     private void OnSwitchTool(Entity<AugmentToolPanelComponent> augment, ref AugmentToolPanelSwitchMessage args)
     {
-        if (_augment.GetBody(augment) is not {} body ||
-            !_augmentPowerCell.TryUseChargeBody(body, augment.Comp.SwitchCharge))
+        // CorvaxGoob-fix-sec-start
+        if (_augment.GetBody(augment) is not {} body)
             return;
 
-        SwitchTool(augment, GetEntity(args.DesiredTool), body);
+        EntityUid? desiredTool = null;
+        if (args.DesiredTool is { } desiredNet)
+        {
+            if (!TryGetEntity(desiredNet, out var desiredEnt) || desiredEnt is not { } tool)
+                return;
+
+            if (!TryComp<StorageComponent>(augment.Owner, out var storage)
+                || !storage.StoredItems.ContainsKey(tool))
+                return;
+
+            desiredTool = tool;
+        }
+
+        if (!_augmentPowerCell.TryUseChargeBody(body, augment.Comp.SwitchCharge))
+            return;
+
+        SwitchTool(augment, desiredTool, body);
+        // CorvaxGoob-fix-sec-end
     }
 
     /// <summary>

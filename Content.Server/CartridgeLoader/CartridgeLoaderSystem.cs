@@ -167,6 +167,9 @@ public sealed class CartridgeLoaderSystem : SharedCartridgeLoaderSystem
         if (!Resolve(loaderUid, ref loader))
             return false;
 
+        if (loader.CartridgeSlot.Item != cartridgeUid)
+            return false;
+
         if (!TryComp(cartridgeUid, out CartridgeComponent? loadedCartridge))
             return false;
 

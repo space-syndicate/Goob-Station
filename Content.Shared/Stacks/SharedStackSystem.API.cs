@@ -191,6 +191,11 @@ public abstract partial class SharedStackSystem
         if (!Resolve(ent.Owner, ref ent.Comp))
             return false;
 
+        // CorvaxGoob-fix-sec-start
+        if (amount <= 0)
+            return false;
+        // CorvaxGoob-fix-sec-end
+
         // We're unlimited and always greater than amount
         if (ent.Comp.Unlimited)
             return true;

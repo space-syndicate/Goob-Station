@@ -24,6 +24,7 @@ public sealed partial class StoreMenu : DefaultWindow
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     private StoreWithdrawWindow? _withdrawWindow;
+    private readonly Dictionary<EntProtoId, Texture?> _actionIconCache = new(); // CorvaxGoob
 
     public event EventHandler<string>? SearchTextUpdated;
     public event Action<BaseButton.ButtonEventArgs, ListingDataWithCostModifiers>? OnListingButtonPressed;
@@ -144,9 +145,23 @@ public sealed partial class StoreMenu : DefaultWindow
         }
         else if (listing.ProductAction != null)
         {
-            var actionId = _entityManager.Spawn(listing.ProductAction);
-            if (_entityManager.System<ActionsSystem>().GetAction(actionId)?.Comp?.Icon is {} icon)
-                texture = spriteSys.Frame0(icon);
+            // CorvaxGoob start
+            if (!_actionIconCache.TryGetValue(listing.ProductAction.Value, out texture))
+            {
+                var actionId = _entityManager.Spawn(listing.ProductAction);
+                try
+                {
+                    if (_entityManager.System<ActionsSystem>().GetAction(actionId)?.Comp?.Icon is {} icon)
+                        texture = spriteSys.Frame0(icon);
+                }
+                finally
+                {
+                    _entityManager.DeleteEntity(actionId);
+                }
+
+                _actionIconCache[listing.ProductAction.Value] = texture;
+            }
+            // CorvaxGoob end
         }
 
         var listingInStock = GetListingPriceString(listing);

@@ -141,7 +141,11 @@ public sealed class StoreTests
                     var costAfterBuy = discountedListingItem.Cost[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(costAfterBuy.Value, Is.EqualTo(prototypeCost.Value), "Expected cost after discount refund to be equal to prototype cost.");
 
-                    var refundMsg = new StoreRefundAllListingsMessage { Actor = human }; // Trauma
+                    var refundMsg = new StoreRefundAllListingsMessage
+        {
+            Actor = human,
+            UiKey = RefundUiKey.Key,
+        }; // Trauma
                     server.EntMan.EventBus.RaiseLocalEvent(pda, refundMsg);
 
                     // get refreshed item after refund re-generated items

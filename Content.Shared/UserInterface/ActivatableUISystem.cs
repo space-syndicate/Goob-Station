@@ -36,6 +36,7 @@ public sealed partial class ActivatableUISystem : EntitySystem
         SubscribeLocalEvent<ActivatableUIComponent, HandDeselectedEvent>(OnHandDeselected);
         SubscribeLocalEvent<ActivatableUIComponent, GotUnequippedHandEvent>(OnHandUnequipped);
         SubscribeLocalEvent<ActivatableUIComponent, BoundUIClosedEvent>(OnUIClose);
+        SubscribeLocalEvent<ActivatableUIComponent, BoundUserInterfaceMessageAttempt>(OnBoundInterfaceOpenAttempt);
         SubscribeLocalEvent<ActivatableUIComponent, GetVerbsEvent<ActivationVerb>>(GetActivationVerb);
         SubscribeLocalEvent<ActivatableUIComponent, GetVerbsEvent<Verb>>(GetVerb);
 
@@ -197,6 +198,26 @@ public sealed partial class ActivatableUISystem : EntitySystem
             return;
 
         SetCurrentSingleUser(uid, null, component);
+    }
+
+    private void OnBoundInterfaceOpenAttempt(Entity<ActivatableUIComponent> ent,
+        ref BoundUserInterfaceMessageAttempt args)
+    {
+        if (args.Message is not OpenBoundInterfaceMessage || !Equals(ent.Comp.Key, args.UiKey))
+            return;
+
+        if (ent.Comp.AdminOnly && !_adminManager.IsAdmin(args.Actor))
+        {
+            args.Cancel();
+            return;
+        }
+
+        // CorvaxGoob: SharedInteractionSystem handles read-only ghost viewing.
+        if (TryComp<GhostComponent>(args.Actor, out var ghost) && !ghost.CanGhostInteract)
+            return;
+
+        if (!RaiseCanOpenEventChecks(args.Actor, ent.Owner))
+            args.Cancel();
     }
 
     private bool InteractUI(EntityUid user, EntityUid uiEntity, ActivatableUIComponent aui, ref bool interactionParticle) // Goob
