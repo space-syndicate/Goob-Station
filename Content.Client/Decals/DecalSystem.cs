@@ -141,21 +141,43 @@ namespace Content.Client.Decals
                 RemoveChunks(grid, component, component.ChunkCollection.ChunkCollection.Keys);
         }
 
-        private void OnGridShutdown(EntityUid grid, DecalGridComponent component, ComponentShutdown args)
+        private void OnGridShutdown(EntityUid grid, DecalGridComponent component, ref ComponentShutdown args)
         {
             var chunks = component.ChunkCollection.ChunkCollection;
-            if (PvsEnabled && chunks.Count != 0)
-                _pendingChunks[GetNetEntity(grid)] = chunks;
+            if (!PvsEnabled || chunks.Count == 0 || IsClientSide(grid))
+                return;
+
+            // A stopped component can remain attached until deferred removal. Keep its chunks
+            // and the pending chunks independent while newer network events update the latter.
+            var pending = new Dictionary<Vector2i, DecalChunk>(chunks.Count);
+            foreach (var (indices, chunk) in chunks)
+                pending.Add(indices, new DecalChunk(chunk));
+
+            _pendingChunks[GetNetEntity(grid)] = pending;
+        }
+
+        private bool TryGetRunningGrid(NetEntity netGrid, out Entity<DecalGridComponent> grid)
+        {
+            if (TryGetEntity(netGrid, out var uid) &&
+                TryComp(uid, out DecalGridComponent? component) &&
+                component.LifeStage == ComponentLifeStage.Running)
+            {
+                grid = (uid.Value, component);
+                return true;
+            }
+
+            grid = default;
+            return false;
         }
 
         private void OnGameStateApplied(GameStateAppliedArgs args)
         {
             foreach (var (netGrid, chunks) in _pendingChunks)
             {
-                if (!TryGetEntity(netGrid, out var grid) || !TryComp(grid, out DecalGridComponent? component))
+                if (!TryGetRunningGrid(netGrid, out var grid))
                     continue;
 
-                UpdateChunks(grid.Value, component, chunks);
+                UpdateChunks(grid, grid.Comp, chunks);
                 _pendingChunks.Remove(netGrid);
             }
         }
@@ -164,9 +186,9 @@ namespace Content.Client.Decals
         {
             foreach (var (netGrid, updatedGridChunks) in ev.Data)
             {
-                if (TryGetEntity(netGrid, out var grid) && TryComp(grid, out DecalGridComponent? component))
+                if (TryGetRunningGrid(netGrid, out var grid))
                 {
-                    UpdateChunks(grid.Value, component, updatedGridChunks);
+                    UpdateChunks(grid, grid.Comp, updatedGridChunks);
                     continue;
                 }
 
@@ -179,9 +201,9 @@ namespace Content.Client.Decals
 
             foreach (var (netGrid, deltas) in ev.Deltas)
             {
-                if (TryGetEntity(netGrid, out var grid) && TryComp(grid, out DecalGridComponent? component))
+                if (TryGetRunningGrid(netGrid, out var grid))
                 {
-                    ApplyChunkDeltas(component.ChunkCollection.ChunkCollection, deltas, (grid.Value, component));
+                    ApplyChunkDeltas(grid.Comp.ChunkCollection.ChunkCollection, deltas, grid);
                 }
                 else if (_pendingChunks.TryGetValue(netGrid, out var pending))
                 {
@@ -200,8 +222,8 @@ namespace Content.Client.Decals
                         _pendingChunks.Remove(netGrid);
                 }
 
-                if (TryGetEntity(netGrid, out var grid) && TryComp(grid, out DecalGridComponent? component))
-                    RemoveChunks(grid.Value, component, chunks);
+                if (TryGetRunningGrid(netGrid, out var grid))
+                    RemoveChunks(grid, grid.Comp, chunks);
             }
         }
         // CorvaxGoob-DecalDelta-End
