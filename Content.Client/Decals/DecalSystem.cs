@@ -3,7 +3,10 @@
 using Content.Client.Decals.Overlays;
 using Content.Shared.Decals;
 using Robust.Client.GameObjects;
+using Robust.Client.GameStates; // CorvaxGoob-DecalDelta
 using Robust.Client.Graphics;
+using Robust.Shared; // CorvaxGoob-DecalDelta
+using Robust.Shared.Configuration; // CorvaxGoob-DecalDelta
 using Robust.Shared.GameStates;
 using Robust.Shared.Utility;
 using static Content.Shared.Decals.DecalGridComponent;
@@ -12,6 +15,10 @@ namespace Content.Client.Decals
 {
     public sealed class DecalSystem : SharedDecalSystem
     {
+        // CorvaxGoob-DecalDelta-Start
+        [Dependency] private readonly IConfigurationManager _configuration = default!;
+        [Dependency] private readonly IClientGameStateManager _gameState = default!;
+        // CorvaxGoob-DecalDelta-End
         [Dependency] private readonly IOverlayManager _overlayManager = default!;
         [Dependency] private readonly SpriteSystem _sprites = default!;
 
@@ -19,6 +26,10 @@ namespace Content.Client.Decals
 
         private HashSet<uint> _removedUids = new();
         private readonly List<Vector2i> _removedChunks = new();
+        // CorvaxGoob-DecalDelta-Start
+        // Decal events can arrive before the grid component is ready to receive them.
+        private readonly Dictionary<NetEntity, Dictionary<Vector2i, DecalChunk>> _pendingChunks = new();
+        // CorvaxGoob-DecalDelta-End
 
         public override void Initialize()
         {
@@ -28,7 +39,12 @@ namespace Content.Client.Decals
             _overlayManager.AddOverlay(_overlay);
 
             SubscribeLocalEvent<DecalGridComponent, ComponentHandleState>(OnHandleState);
+            SubscribeLocalEvent<DecalGridComponent, ComponentShutdown>(OnGridShutdown); // CorvaxGoob-DecalDelta
             SubscribeNetworkEvent<DecalChunkUpdateEvent>(OnChunkUpdate);
+            // CorvaxGoob-DecalDelta-Start
+            Subs.CVar(_configuration, CVars.NetPVS, OnPvsChanged, true);
+            _gameState.GameStateApplied += OnGameStateApplied;
+            // CorvaxGoob-DecalDelta-End
         }
 
         public void ToggleOverlay()
@@ -49,6 +65,10 @@ namespace Content.Client.Decals
         public override void Shutdown()
         {
             base.Shutdown();
+            // CorvaxGoob-DecalDelta-Start
+            _gameState.GameStateApplied -= OnGameStateApplied;
+            _pendingChunks.Clear();
+            // CorvaxGoob-DecalDelta-End
 
             if (_overlay == null)
                 return;
@@ -104,41 +124,87 @@ namespace Content.Client.Decals
                 UpdateChunks(gridUid, gridComp, modifiedChunks);
         }
 
+        // CorvaxGoob-DecalDelta-Start
+        private void OnPvsChanged(bool enabled)
+        {
+            if (PvsEnabled == enabled)
+                return;
+
+            PvsEnabled = enabled;
+            _pendingChunks.Clear();
+            if (!enabled)
+                return;
+
+            // The component-state path may have populated chunks outside decal visibility.
+            var grids = AllEntityQuery<DecalGridComponent>();
+            while (grids.MoveNext(out var grid, out var component))
+                RemoveChunks(grid, component, component.ChunkCollection.ChunkCollection.Keys);
+        }
+
+        private void OnGridShutdown(EntityUid grid, DecalGridComponent component, ComponentShutdown args)
+        {
+            var chunks = component.ChunkCollection.ChunkCollection;
+            if (PvsEnabled && chunks.Count != 0)
+                _pendingChunks[GetNetEntity(grid)] = chunks;
+        }
+
+        private void OnGameStateApplied(GameStateAppliedArgs args)
+        {
+            foreach (var (netGrid, chunks) in _pendingChunks)
+            {
+                if (!TryGetEntity(netGrid, out var grid) || !TryComp(grid, out DecalGridComponent? component))
+                    continue;
+
+                UpdateChunks(grid.Value, component, chunks);
+                _pendingChunks.Remove(netGrid);
+            }
+        }
+
         private void OnChunkUpdate(DecalChunkUpdateEvent ev)
         {
             foreach (var (netGrid, updatedGridChunks) in ev.Data)
             {
-                if (updatedGridChunks.Count == 0)
-                    continue;
-
-                var gridId = GetEntity(netGrid);
-
-                if (!TryComp(gridId, out DecalGridComponent? gridComp))
+                if (TryGetEntity(netGrid, out var grid) && TryComp(grid, out DecalGridComponent? component))
                 {
-                    Log.Error($"Received decal information for an entity without a decal component: {ToPrettyString(gridId)}");
+                    UpdateChunks(grid.Value, component, updatedGridChunks);
                     continue;
                 }
 
-                UpdateChunks(gridId, gridComp, updatedGridChunks);
+                if (!_pendingChunks.TryGetValue(netGrid, out var pending))
+                    _pendingChunks[netGrid] = pending = new();
+
+                foreach (var (indices, chunk) in updatedGridChunks)
+                    pending[indices] = chunk;
             }
 
-            // Now we'll cull old chunks out of range as the server will send them to us anyway.
+            foreach (var (netGrid, deltas) in ev.Deltas)
+            {
+                if (TryGetEntity(netGrid, out var grid) && TryComp(grid, out DecalGridComponent? component))
+                {
+                    ApplyChunkDeltas(component.ChunkCollection.ChunkCollection, deltas, (grid.Value, component));
+                }
+                else if (_pendingChunks.TryGetValue(netGrid, out var pending))
+                {
+                    ApplyChunkDeltas(pending, deltas);
+                }
+            }
+
             foreach (var (netGrid, chunks) in ev.RemovedChunks)
             {
-                if (chunks.Count == 0)
-                    continue;
-
-                var gridId = GetEntity(netGrid);
-
-                if (!TryComp(gridId, out DecalGridComponent? gridComp))
+                if (_pendingChunks.TryGetValue(netGrid, out var pending))
                 {
-                    Log.Error($"Received decal information for an entity without a decal component: {ToPrettyString(gridId)}");
-                    continue;
+                    foreach (var indices in chunks)
+                        pending.Remove(indices);
+
+                    if (pending.Count == 0)
+                        _pendingChunks.Remove(netGrid);
                 }
 
-                RemoveChunks(gridId, gridComp, chunks);
+                if (TryGetEntity(netGrid, out var grid) && TryComp(grid, out DecalGridComponent? component))
+                    RemoveChunks(grid.Value, component, chunks);
             }
         }
+        // CorvaxGoob-DecalDelta-End
 
         private void UpdateChunks(EntityUid gridId, DecalGridComponent gridComp, Dictionary<Vector2i, DecalChunk> updatedGridChunks)
         {
@@ -167,6 +233,42 @@ namespace Content.Client.Decals
                 }
             }
         }
+
+        // CorvaxGoob-DecalDelta-Start
+        private void ApplyChunkDeltas(
+            Dictionary<Vector2i, DecalChunk> chunks,
+            Dictionary<Vector2i, DecalChunkDelta> deltas,
+            Entity<DecalGridComponent>? grid = null)
+        {
+            foreach (var (indices, delta) in deltas)
+            {
+                if (!chunks.TryGetValue(indices, out var chunk))
+                    continue;
+
+                foreach (var uid in delta.Removed)
+                {
+                    if (grid is not { } entity)
+                    {
+                        chunk.Decals.Remove(uid);
+                        continue;
+                    }
+
+                    if (chunk.Decals.ContainsKey(uid))
+                    {
+                        OnDecalRemoved(entity, uid, entity.Comp, indices, chunk);
+                        entity.Comp.DecalIndex.Remove(uid);
+                    }
+                }
+
+                foreach (var (uid, decal) in delta.Changed)
+                {
+                    chunk.Decals[uid] = decal;
+                    if (grid is { } entity)
+                        entity.Comp.DecalIndex[uid] = indices;
+                }
+            }
+        }
+        // CorvaxGoob-DecalDelta-End
 
         private void RemoveChunks(EntityUid gridId, DecalGridComponent gridComp, IEnumerable<Vector2i> chunks)
         {
