@@ -399,7 +399,7 @@
   color: "#6f4e37"
   metabolisms:
     Poison:
-      metabolismRate: 0.05 # Very slow so people actually can make use of its effect
+      metabolismRate: 0.1 # Very slow so people actually can make use of its effect #CorvaxGoob-Edit 0.05 -> 0.1
       effects:
       - !type:Jitter
         conditions:
@@ -437,6 +437,37 @@
         - !type:ReagentCondition
           reagent: Caffeine
           min: 100
+    #CorvaxGoob-Start
+      - !type:MovementSpeedModifier
+        effectProto: CaffeineCrashStatusEffect
+        walkSpeedModifier: 0.9
+        sprintSpeedModifier: 0.9
+        time: 120
+        type: Update
+        conditions:
+        - !type:ReagentCondition
+          reagent: Caffeine
+          max: 0.1
+      - !type:PopupMessage
+        visualType: Medium
+        messages:
+        - caffeine-crash-message-1
+        - caffeine-crash-message-2
+        - caffeine-crash-message-3
+        type: Local
+        conditions:
+        - !type:ReagentCondition
+          reagent: Caffeine
+          max: 0.1
+      - !type:ModifyStatusEffect
+        effectProto: CaffeineCrashStatusEffect
+        time: 120
+        type: Remove
+        conditions:
+        - !type:ReagentCondition
+          reagent: Caffeine
+          min: 1
+    #CorvaxGoob-End
 
 - type: reagent
   id: JunkFood
