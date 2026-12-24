@@ -5,6 +5,8 @@ using Content.Shared.Ninja.Components;
 using Content.Shared.Objectives.Components;
 using Content.Shared.Roles;
 using Content.Shared.Warps;
+using Content.Server.Station.Systems;
+using Content.Shared.Station.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Random;
 
@@ -16,6 +18,7 @@ public sealed class CosmicCultObjectiveSystem : EntitySystem
     [Dependency] private readonly NumberObjectiveSystem _number = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRoleSystem _roles = default!;
+    [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
 
     public override void Initialize()
@@ -43,6 +46,13 @@ public sealed class CosmicCultObjectiveSystem : EntitySystem
         // TODO: Add a blacklist comp to this like ninja now has from upstream #40726
         while (query.MoveNext(out var warpUid, out var warp))
         {
+            var warpXform = Transform(warpUid);
+            if (warpXform.GridUid is not { } warpGrid || !TryComp<StationMemberComponent>(warpGrid, out var member))
+                continue;
+
+            if (_station.GetLargestGrid(member.Station) is not { } largestGrid || Transform(largestGrid).MapID != warpXform.MapID)
+                continue;
+
             if (_whitelist.IsWhitelistFail(effigyBlacklist, warpUid)
                 && !string.IsNullOrWhiteSpace(warp?.Location))
             {

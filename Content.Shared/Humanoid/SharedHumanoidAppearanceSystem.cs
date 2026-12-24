@@ -189,6 +189,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem //go
         targetHumanoid.Age = sourceHumanoid.Age;
         targetHumanoid.Height = sourceHumanoid.Height; // Goobstation: port EE height/width sliders
         targetHumanoid.Width = sourceHumanoid.Width; // Goobstation: port EE height/width sliders
+        _scaleVisuals.SetSpriteScale(target, new Vector2(targetHumanoid.Width, targetHumanoid.Height));
         SetSex(target, sourceHumanoid.Sex, false, targetHumanoid);
         targetHumanoid.CustomBaseLayers = new(sourceHumanoid.CustomBaseLayers);
         targetHumanoid.MarkingSet = new(sourceHumanoid.MarkingSet);
@@ -294,6 +295,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem //go
         }
 
         humanoid.Species = species;
+        _scaleVisuals.SetSpriteScale(uid, new Vector2(prototype.DefaultWidth, prototype.DefaultHeight));
         humanoid.MarkingSet.EnsureSpecies(species, humanoid.SkinColor, _markingManager);
         var oldMarkings = humanoid.MarkingSet.GetForwardEnumerator().ToList();
         humanoid.MarkingSet = new(oldMarkings, prototype.MarkingPoints, _markingManager, _proto);

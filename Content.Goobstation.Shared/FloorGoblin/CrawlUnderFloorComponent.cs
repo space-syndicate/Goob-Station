@@ -18,6 +18,9 @@ public sealed partial class CrawlUnderFloorComponent : Component
     [DataField, AutoNetworkedField]
     public bool Enabled = false;
 
+    [DataField]
+    public TimeSpan NextDuendeSound;
+
     [DataField, AutoNetworkedField]
     public List<(string key, int originalMask)> ChangedFixtures = new();
 

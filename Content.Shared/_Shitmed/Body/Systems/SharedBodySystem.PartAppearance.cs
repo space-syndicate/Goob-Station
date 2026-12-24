@@ -74,6 +74,10 @@ public partial class SharedBodySystem
 
         foreach (var layer in HumanoidVisualLayersExtension.Sublayers(relevantLayer))
         {
+            // Ignore non-head fallback layers like SnoutCover when collecting head markings so body/special traits stay on the body
+            if (part.PartType == BodyPartType.Head && layer == HumanoidVisualLayers.SnoutCover)
+                continue;
+
             var category = MarkingCategoriesConversion.FromHumanoidVisualLayers(layer);
             if (bodyAppearance.MarkingSet.Markings.TryGetValue(category, out var markingList))
                 markingsByLayer[layer] = markingList.Select(m => new Marking(m.MarkingId, m.MarkingColors.ToList())).ToList();

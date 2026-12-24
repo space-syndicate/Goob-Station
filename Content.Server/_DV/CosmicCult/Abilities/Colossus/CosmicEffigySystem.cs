@@ -80,9 +80,12 @@ public sealed class CosmicEffigySystem : EntitySystem
             return false;
         }
 
-        // IF THE OBJECTIVE OR LOCATION IS MISSING, PLACE IT ANYWHERE
+        // Disallow placing the effigy anywhere if no valid target objective was assigned
         if (!_mind.TryGetObjectiveComp<CosmicEffigyConditionComponent>(ent, out var obj) || obj.EffigyTarget == null)
-            return true;
+        {
+            _popup.PopupEntity(Loc.GetString("objective-condition-effigy-no-target"), ent, ent);
+            return false;
+        }
 
         var targetXform = Transform(obj.EffigyTarget.Value);
         if (xform.MapID != targetXform.MapID || (_transform.GetWorldPosition(xform) - _transform.GetWorldPosition(targetXform)).LengthSquared() > 15 * 15)
