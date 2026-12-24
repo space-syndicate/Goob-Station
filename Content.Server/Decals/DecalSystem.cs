@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using System.Threading; // CorvaxGoob-DecalDelta
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Shared.Administration;
@@ -39,7 +40,27 @@ namespace Content.Server.Decals
         [Dependency] private readonly TurfSystem _turf = default!;
 
         private readonly Dictionary<NetEntity, HashSet<Vector2i>> _dirtyChunks = new();
-        private readonly Dictionary<ICommonSession, Dictionary<NetEntity, HashSet<Vector2i>>> _previousSentChunks = new();
+        private readonly Dictionary<ICommonSession, PlayerDecalState> _players = new(); // CorvaxGoob-DecalDelta
+
+        // CorvaxGoob-DecalDelta-Start
+        // Per-chunk changes accumulated since the last flush, keyed by grid and chunk indices.
+        private readonly Dictionary<NetEntity, Dictionary<Vector2i, DecalChunkDelta>> _pendingDeltas = new();
+        // Snapshot of _pendingDeltas for the current flush. Read-only while UpdatePlayer jobs run in parallel.
+        private readonly Dictionary<NetEntity, Dictionary<Vector2i, DecalChunkDelta>> _flushDeltas = new();
+        private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(2);
+        private const int RefreshesPerTick = 2;
+        private const int MaxQueuedGridRefreshes = 16;
+        private int _refreshBudget;
+
+        private sealed class PlayerDecalState
+        {
+            public readonly Dictionary<NetEntity, HashSet<Vector2i>> VisibleChunks = new();
+            public bool RefreshRequested;
+            public TimeSpan NextRefresh;
+            public bool FullRefreshRequested;
+            public readonly List<NetEntity> GridRefreshes = new();
+        }
+        // CorvaxGoob-DecalDelta-End
         private static readonly Vector2 _boundsMinExpansion = new(0.01f, 0.01f);
         private static readonly Vector2 _boundsMaxExpansion = new(1.01f, 1.01f);
 
@@ -76,6 +97,7 @@ namespace Content.Server.Decals
 
             SubscribeNetworkEvent<RequestDecalPlacementEvent>(OnDecalPlacementRequest);
             SubscribeNetworkEvent<RequestDecalRemovalEvent>(OnDecalRemovalRequest);
+            SubscribeNetworkEvent<RequestDecalChunkRefreshEvent>(OnChunkRefreshRequest); // CorvaxGoob-DecalDelta
             SubscribeLocalEvent<PostGridSplitEvent>(OnGridSplit);
 
             Subs.CVar(_conf, CVars.NetPVS, OnPvsToggle, true);
@@ -89,13 +111,23 @@ namespace Content.Server.Decals
 
             PvsEnabled = value;
 
+            // CorvaxGoob-DecalDelta-Start
+            // Deltas are only used by the PVS event path; drop anything left over from the other mode.
+            _pendingDeltas.Clear();
+            // CorvaxGoob-DecalDelta-End
+
             if (value)
                 return;
 
-            foreach (var playerData in _previousSentChunks.Values)
+            // CorvaxGoob-DecalDelta-Start
+            _sessions.Clear();
+            foreach (var player in _players.Values)
             {
-                playerData.Clear();
+                ClearVisibleChunks(player);
+                player.RefreshRequested = true;
+                player.NextRefresh = default;
             }
+            // CorvaxGoob-DecalDelta-End
 
             var query = AllEntityQuery<DecalGridComponent, MetaDataComponent>();
             while (query.MoveNext(out var uid, out var grid, out var meta))
@@ -139,6 +171,7 @@ namespace Content.Server.Decals
                     var newChunk = chunkCollection.GetOrNew(chunkIndices);
                     newChunk.Decals[newDecalId] = decal;
                     newComp.DecalIndex[newDecalId] = chunkIndices;
+                    RecordDecalChanged(ev.Grid, chunkIndices, newDecalId, decal); // CorvaxGoob-DecalDelta
                     toRemove.Add(oldDecalId);
                 }
 
@@ -146,6 +179,7 @@ namespace Content.Server.Decals
                 {
                     oldChunk.Decals.Remove(oldDecalId);
                     oldComp.DecalIndex.Remove(oldDecalId);
+                    RecordDecalRemoved(ev.OldGrid, chunkIndices, oldDecalId); // CorvaxGoob-DecalDelta
                 }
 
                 DirtyChunk(ev.Grid, chunkIndices, chunkCollection.GetOrNew(chunkIndices));
@@ -200,6 +234,7 @@ namespace Content.Server.Decals
                 {
                     grid.DecalIndex.Remove(decalId);
                     chunk.Decals.Remove(decalId);
+                    RecordDecalRemoved(args.Entity, indices, decalId); // CorvaxGoob-DecalDelta
                 }
 
                 DirtyChunk(args.Entity, indices, chunk);
@@ -208,18 +243,56 @@ namespace Content.Server.Decals
             }
         }
 
+        // CorvaxGoob-DecalDelta-Start
         private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs e)
         {
             switch (e.NewStatus)
             {
                 case SessionStatus.InGame:
-                    _previousSentChunks[e.Session] = new();
+                    var player = _players.GetOrNew(e.Session);
+                    player.RefreshRequested = true;
+                    player.NextRefresh = default;
                     break;
                 case SessionStatus.Disconnected:
-                    _previousSentChunks.Remove(e.Session);
+                    if (_players.Remove(e.Session, out var disconnected))
+                        ClearVisibleChunks(disconnected);
                     break;
             }
         }
+
+        private void OnChunkRefreshRequest(RequestDecalChunkRefreshEvent ev, EntitySessionEventArgs args)
+        {
+            if (!PvsEnabled || args.SenderSession is not { Status: SessionStatus.InGame } session ||
+                !_players.TryGetValue(session, out var player) || player.RefreshRequested || player.FullRefreshRequested)
+                return;
+
+            if (ev.Grid is { } grid)
+            {
+                if (player.GridRefreshes.Contains(grid))
+                    return;
+
+                if (player.GridRefreshes.Count < MaxQueuedGridRefreshes)
+                {
+                    player.GridRefreshes.Add(grid);
+                    return;
+                }
+            }
+
+            player.GridRefreshes.Clear();
+            player.FullRefreshRequested = true;
+        }
+
+        private void ClearVisibleChunks(PlayerDecalState player)
+        {
+            foreach (var indices in player.VisibleChunks.Values)
+            {
+                indices.Clear();
+                _chunkIndexPool.Return(indices);
+            }
+
+            player.VisibleChunks.Clear();
+        }
+        // CorvaxGoob-DecalDelta-End
 
         private void OnDecalPlacementRequest(RequestDecalPlacementEvent ev, EntitySessionEventArgs eventArgs)
         {
@@ -326,6 +399,7 @@ namespace Content.Server.Decals
             var chunk = comp.ChunkCollection.ChunkCollection.GetOrNew(chunkIndices);
             chunk.Decals[decalId] = decal;
             comp.DecalIndex[decalId] = chunkIndices;
+            RecordDecalChanged(gridId.Value, chunkIndices, decalId, decal); // CorvaxGoob-DecalDelta
             DirtyChunk(gridId.Value, chunkIndices, chunk);
 
             // CorvaxGoob-Start-Footprint-Refactoring
@@ -343,6 +417,10 @@ namespace Content.Server.Decals
         protected override void OnDecalRemoved(EntityUid gridId, uint decalId, DecalGridComponent component, Vector2i indices, DecalChunk chunk)
         {
             base.OnDecalRemoved(gridId, decalId, component, indices, chunk);
+
+            // CorvaxGoob-DecalDelta-Start
+            RecordDecalRemoved(gridId, indices, decalId);
+            // CorvaxGoob-DecalDelta-End
 
             var ev = new DecalRemovedEvent(gridId, decalId, indices);
             RaiseLocalEvent(gridId, ref ev);
@@ -425,7 +503,11 @@ namespace Content.Server.Decals
 
             var chunk = comp.ChunkCollection.ChunkCollection[indices];
             var decal = chunk.Decals[decalId];
-            chunk.Decals[decalId] = modifyDecal(decal);
+            // CorvaxGoob-DecalDelta-Start
+            var newDecal = modifyDecal(decal);
+            chunk.Decals[decalId] = newDecal;
+            RecordDecalChanged(gridId, indices, decalId, newDecal);
+            // CorvaxGoob-DecalDelta-End
             DirtyChunk(gridId, indices, chunk);
             return true;
         }
@@ -455,7 +537,7 @@ namespace Content.Server.Decals
             base.Update(frameTime);
 
             // CorvaxGoob-DecalSendInterval-Start
-            // A changed chunk is resent whole to every viewer, so batch changes instead of resending each tick
+            // CorvaxGoob-DecalDelta: Batch changes instead of resending updates every tick.
             _sendAccumulator += frameTime;
             _flushDirtyChunks = _sendAccumulator >= _sendInterval;
             if (_flushDirtyChunks)
@@ -465,13 +547,7 @@ namespace Content.Server.Decals
             }
             // CorvaxGoob-DecalSendInterval-End
 
-            if (!PvsEnabled)
-            {
-                if (_flushDirtyChunks) // CorvaxGoob-DecalSendInterval
-                    _dirtyChunks.Clear();
-                return;
-            }
-
+            // CorvaxGoob-DecalDelta-Start
             if (PvsEnabled)
             {
                 _sessions.Clear();
@@ -481,15 +557,23 @@ namespace Content.Server.Decals
                     if (session.Status != SessionStatus.InGame)
                         continue;
 
+                    _players.GetOrNew(session); // CorvaxGoob-DecalDelta
                     _sessions.Add(session);
                 }
 
                 if (_sessions.Count > 0)
+                {
+                    _refreshBudget = RefreshesPerTick;
                     _parMan.ProcessNow(_updateJob, _sessions.Count);
+                }
             }
 
             if (_flushDirtyChunks) // CorvaxGoob-DecalSendInterval
+            {
                 _dirtyChunks.Clear();
+                _flushDeltas.Clear();
+            }
+            // CorvaxGoob-DecalDelta-End
         }
 
         // CorvaxGoob-DecalSendInterval-Start
@@ -509,143 +593,170 @@ namespace Content.Server.Decals
 
                 Dirty(uid.Value, decals);
             }
+
+            // CorvaxGoob-DecalDelta-Start
+            if (!PvsEnabled)
+                return;
+
+            // All UpdatePlayer jobs read the same snapshot during this flush.
+            _flushDeltas.Clear();
+            foreach (var (netGrid, chunks) in _pendingDeltas)
+            {
+                if (!TryGetEntity(netGrid, out _))
+                    continue;
+
+                _flushDeltas[netGrid] = chunks;
+            }
+
+            _pendingDeltas.Clear();
+            // CorvaxGoob-DecalDelta-End
         }
         // CorvaxGoob-DecalSendInterval-End
 
-        public void UpdatePlayer(ICommonSession player)
+        // CorvaxGoob-DecalDelta-Start
+        public void UpdatePlayer(ICommonSession session)
         {
-            var chunksInRange = _chunking.GetChunksForSession(player, ChunkSize, _chunkIndexPool, _chunkViewerPool);
-            var staleChunks = _chunkViewerPool.Get();
-            var previouslySent = _previousSentChunks[player];
-
-            // Get any chunks not in range anymore
-            // Then, remove them from previousSentChunks (for stuff like grids out of range)
-            // and also mark them as stale for networking.
-
-            foreach (var (netGrid, oldIndices) in previouslySent)
+            var player = _players[session];
+            var now = _timing.RealTime;
+            var chunksInRange = _chunking.GetChunksForSession(session, ChunkSize, _chunkIndexPool, _chunkViewerPool);
+            for (var i = player.GridRefreshes.Count - 1; i >= 0; i--)
             {
-                // Mark the whole grid as stale and flag for removal.
-                if (!chunksInRange.TryGetValue(netGrid, out var chunks))
+                if (!chunksInRange.ContainsKey(player.GridRefreshes[i]))
+                    player.GridRefreshes.RemoveAt(i);
+            }
+
+            DecalChunkUpdateEvent? update = null;
+            NetEntity? refreshGrid = null;
+            if (player.RefreshRequested ||
+                (player.FullRefreshRequested || player.GridRefreshes.Count != 0) && now >= player.NextRefresh &&
+                Interlocked.Decrement(ref _refreshBudget) >= 0)
+            {
+                if (player.RefreshRequested || player.FullRefreshRequested)
                 {
-                    previouslySent.Remove(netGrid);
+                    ClearVisibleChunks(player);
+                    update = new DecalChunkUpdateEvent { Reset = true };
+                    player.GridRefreshes.Clear();
+                }
+                else
+                {
+                    refreshGrid = player.GridRefreshes[0];
+                    player.GridRefreshes.RemoveAt(0);
+                }
 
-                    // Was the grid deleted?
-                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value))
-                    {
-                        // no -> add it to the list of stale chunks
-                        staleChunks[netGrid] = oldIndices;
-                    }
-                    else
-                    {
-                        // If the grid was deleted then don't worry about telling the client to delete the chunk.
-                        oldIndices.Clear();
-                        _chunkIndexPool.Return(oldIndices);
-                    }
+                player.RefreshRequested = false;
+                player.FullRefreshRequested = false;
+                player.NextRefresh = now + RefreshInterval;
+            }
 
+            var previouslySent = player.VisibleChunks;
+
+            foreach (var (netGrid, indices) in chunksInRange)
+            {
+                if (!TryGetEntity(netGrid, out var grid) || !TryComp(grid, out DecalGridComponent? component))
+                {
+                    indices.Clear();
                     continue;
                 }
 
-                var elmo = _chunkIndexPool.Get();
+                var chunks = component.ChunkCollection.ChunkCollection;
+                // Track only actual baselines. An empty chunk entering view needs no packet.
+                indices.RemoveWhere(index => !chunks.TryGetValue(index, out var chunk) || chunk.Decals.Count == 0);
+                if (indices.Count == 0)
+                    continue;
 
-                // Get individual stale chunks.
-                foreach (var chunk in oldIndices)
+                previouslySent.Remove(netGrid, out var previousIndices);
+                HashSet<Vector2i>? dirty = null;
+                Dictionary<Vector2i, DecalChunkDelta>? deltas = null;
+                if (_flushDirtyChunks && _dirtyChunks.TryGetValue(netGrid, out dirty))
+                    _flushDeltas.TryGetValue(netGrid, out deltas);
+
+                foreach (var index in indices)
                 {
-                    if (chunks.Contains(chunk))
+                    var wasSent = previousIndices?.Remove(index) == true;
+                    if (netGrid != refreshGrid && wasSent && (dirty == null || !dirty.Contains(index)))
                         continue;
 
-                    elmo.Add(chunk);
+                    update ??= new DecalChunkUpdateEvent();
+                    if (netGrid != refreshGrid && wasSent && deltas != null && deltas.TryGetValue(index, out var delta) && !delta.IsEmpty)
+                        update.Deltas.GetOrNew(netGrid)[index] = delta;
+                    else
+                        update.Data.GetOrNew(netGrid)[index] = chunks[index];
                 }
 
-                if (elmo.Count == 0)
-                {
-                    _chunkIndexPool.Return(elmo);
-                    continue;
-                }
-
-                staleChunks.Add(netGrid, elmo);
+                if (previousIndices is { Count: > 0 })
+                    (update ??= new DecalChunkUpdateEvent()).RemovedChunks.Add(netGrid, previousIndices);
+                else if (previousIndices != null)
+                    _chunkIndexPool.Return(previousIndices);
             }
 
-            var updatedChunks = _chunkViewerPool.Get();
-            foreach (var (netGrid, gridChunks) in chunksInRange)
+            // The entries still in previouslySent are grids with no remaining visible chunks.
+            foreach (var (netGrid, indices) in previouslySent)
+                (update ??= new DecalChunkUpdateEvent()).RemovedChunks.Add(netGrid, indices);
+
+            previouslySent.Clear();
+            foreach (var (netGrid, indices) in chunksInRange)
             {
-                var newChunks = _chunkIndexPool.Get();
-
-                // CorvaxGoob-DecalSendInterval-Start
-                // Chunks entering view are still sent every tick, only changed ones wait for the flush
-                HashSet<Vector2i>? dirtyChunks = null;
-                if (_flushDirtyChunks)
-                    _dirtyChunks.TryGetValue(netGrid, out dirtyChunks);
-                // CorvaxGoob-DecalSendInterval-End
-
-                if (!previouslySent.TryGetValue(netGrid, out var previousChunks))
-                    newChunks.UnionWith(gridChunks);
+                if (indices.Count != 0)
+                    previouslySent.Add(netGrid, indices);
                 else
-                {
-                    foreach (var index in gridChunks)
-                    {
-                        if (!previousChunks.Contains(index) || dirtyChunks != null && dirtyChunks.Contains(index))
-                            newChunks.Add(index);
-                    }
-
-                    previousChunks.Clear();
-                    _chunkIndexPool.Return(previousChunks);
-                }
-
-                previouslySent[netGrid] = gridChunks;
-
-                if (newChunks.Count == 0)
-                    _chunkIndexPool.Return(newChunks);
-                else
-                    updatedChunks[netGrid] = newChunks;
+                    _chunkIndexPool.Return(indices);
             }
 
-            //send all gridChunks to client
-            SendChunkUpdates(player, updatedChunks, staleChunks);
-        }
+            chunksInRange.Clear();
+            _chunkViewerPool.Return(chunksInRange);
 
-        private void ReturnToPool(Dictionary<NetEntity, HashSet<Vector2i>> chunks)
-        {
-            foreach (var (_, previous) in chunks)
+            if (update == null)
+                return;
+
+            RaiseNetworkEvent(update, session);
+            foreach (var indices in update.RemovedChunks.Values)
             {
-                previous.Clear();
-                _chunkIndexPool.Return(previous);
+                indices.Clear();
+                _chunkIndexPool.Return(indices);
             }
-
-            chunks.Clear();
-            _chunkViewerPool.Return(chunks);
         }
 
-        private void SendChunkUpdates(
-            ICommonSession session,
-            Dictionary<NetEntity, HashSet<Vector2i>> updatedChunks,
-            Dictionary<NetEntity, HashSet<Vector2i>> staleChunks)
+        /// <summary>
+        ///     Records an added or modified decal so the next flush can send it as a delta
+        ///     instead of resending the whole chunk.
+        /// </summary>
+        private void RecordDecalChanged(EntityUid grid, Vector2i chunkIndices, uint decalId, Decal decal)
         {
-            var updatedDecals = new Dictionary<NetEntity, Dictionary<Vector2i, DecalChunk>>();
-            foreach (var (netGrid, chunks) in updatedChunks)
-            {
-                var gridId = GetEntity(netGrid);
+            if (!PvsEnabled)
+                return;
 
-                var collection = ChunkCollection(gridId);
-                if (collection == null)
-                    continue;
+            var netGrid = GetNetEntity(grid);
 
-                var gridChunks = new Dictionary<Vector2i, DecalChunk>();
-                foreach (var indices in chunks)
-                {
-                    gridChunks.Add(indices,
-                        collection.TryGetValue(indices, out var chunk)
-                            ? chunk
-                            : new());
-                }
-                updatedDecals[netGrid] = gridChunks;
-            }
+            if (!_pendingDeltas.TryGetValue(netGrid, out var chunks))
+                _pendingDeltas[netGrid] = chunks = new();
 
-            if (updatedDecals.Count != 0 || staleChunks.Count != 0)
-                RaiseNetworkEvent(new DecalChunkUpdateEvent{Data = updatedDecals, RemovedChunks = staleChunks}, session);
+            if (!chunks.TryGetValue(chunkIndices, out var delta))
+                chunks[chunkIndices] = delta = new();
 
-            ReturnToPool(updatedChunks);
-            ReturnToPool(staleChunks);
+            delta.Changed[decalId] = decal;
+            delta.Removed.Remove(decalId);
         }
+
+        /// <summary>
+        ///     Records a removed decal so the next flush can tell the client to drop it.
+        /// </summary>
+        private void RecordDecalRemoved(EntityUid grid, Vector2i chunkIndices, uint decalId)
+        {
+            if (!PvsEnabled)
+                return;
+
+            var netGrid = GetNetEntity(grid);
+
+            if (!_pendingDeltas.TryGetValue(netGrid, out var chunks))
+                _pendingDeltas[netGrid] = chunks = new();
+
+            if (!chunks.TryGetValue(chunkIndices, out var delta))
+                chunks[chunkIndices] = delta = new();
+
+            delta.Changed.Remove(decalId);
+            delta.Removed.Add(decalId);
+        }
+        // CorvaxGoob-DecalDelta-End
 
         #region Jobs
 
