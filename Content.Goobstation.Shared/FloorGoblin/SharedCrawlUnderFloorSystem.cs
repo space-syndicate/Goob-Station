@@ -163,7 +163,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
 
     private void OnObstacleCollisionLayerChanged(ref CollisionLayerChangeEvent args)
     {
-        RefreshSubfloorCrawlersAt(args.Body.Owner);
+        RefreshSubfloorCrawlersAt(args.Body);
     }
 
     private void OnObstacleCollisionChanged(ref CollisionChangeEvent args)
