@@ -177,7 +177,7 @@ public abstract class SharedEmitSoundSystem : EntitySystem
     {
         if (!args.OurFixture.Hard ||
             !args.OtherFixture.Hard ||
-            (TryComp<Content.Shared.Climbing.Components.ClimbingComponent>(args.OtherEntity, out var climbing) && climbing.IsClimbing) ||
+            (TryComp<Content.Shared.Climbing.Components.ClimbingComponent>(args.OtherEntity, out var climbing) && climbing.NextTransition != null) ||
             !TryComp<PhysicsComponent>(uid, out var physics) ||
             physics.LinearVelocity.Length() < component.MinimumVelocity ||
             Timing.CurTime < component.NextSound ||

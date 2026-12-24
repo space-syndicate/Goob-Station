@@ -62,6 +62,7 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         SubscribeLocalEvent<CrawlUnderFloorComponent, AttemptClimbEvent>(OnAttemptClimb);
         SubscribeLocalEvent<MapGridComponent, TileChangedEvent>(OnTileChanged);
         SubscribeLocalEvent<CollisionChangeEvent>(OnObstacleCollisionChanged);
+        SubscribeLocalEvent<CollisionLayerChangeEvent>(OnObstacleCollisionLayerChanged);
         SubscribeLocalEvent<CrawlUnderFloorComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<CrawlUnderFloorComponent, PreventCollideEvent>(OnPreventCollision);
         SubscribeLocalEvent<CrawlUnderFloorComponent, AttackAttemptEvent>(OnAttemptAttack);
@@ -160,9 +161,19 @@ public abstract partial class SharedCrawlUnderFloorSystem : EntitySystem
         }
     }
 
+    private void OnObstacleCollisionLayerChanged(ref CollisionLayerChangeEvent args)
+    {
+        RefreshSubfloorCrawlersAt(args.Body.Owner);
+    }
+
     private void OnObstacleCollisionChanged(ref CollisionChangeEvent args)
     {
-        if (!TryComp<TransformComponent>(args.BodyUid, out var obstacleXform) || _transform.GetGrid(obstacleXform.Coordinates) is not { } gridUid)
+        RefreshSubfloorCrawlersAt(args.BodyUid);
+    }
+
+    private void RefreshSubfloorCrawlersAt(EntityUid obstacleUid)
+    {
+        if (!TryComp<TransformComponent>(obstacleUid, out var obstacleXform) || _transform.GetGrid(obstacleXform.Coordinates) is not { } gridUid)
             return;
 
         if (!TryComp<MapGridComponent>(gridUid, out var grid))
