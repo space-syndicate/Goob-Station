@@ -3,10 +3,12 @@
   name: seeds-cucumber-name
   noun: seeds-noun-seeds
   displayName: seeds-cucumber-display-name
-  plantRsi: _Goobstation/Objects/Specific/Hydroponics/cucumber.rsi
+  plantRsi: _CorvaxGoob/Objects/Specific/Hydroponics/cucumber.rsi # CorvaxGoob
   packetPrototype: CucumberSeeds
   productPrototypes:
   - FoodCucumber
+  mutationPrototypes: # CorvaxGoob
+  - shashamberSeed
   harvestRepeat: Repeat
   lifespan: 25
   maturation: 10

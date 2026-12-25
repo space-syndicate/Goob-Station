@@ -233,7 +233,7 @@
 - type: entity
   name: pizza crust
   parent: FoodInjectableBase
-  id: FoodPizzaCrust
+  id: FoodPizzaCrustCorvax
   description: Pizza without toppings — just dough with ambition.
   components:
   - type: FlavorProfile
