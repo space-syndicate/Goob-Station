@@ -6,6 +6,11 @@
   canWithdraw: false
 
 - type: storeCategory
-  id: ContractorHub
-  name: store-category-contractor-hub
+  id: ContractorSabotage
+  name: store-category-contractor-sabotage
   priority: 0
+
+- type: storeCategory
+  id: ContractorEquipment
+  name: store-category-contractor-equipment
+  priority: 1

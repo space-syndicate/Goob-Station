@@ -2,11 +2,9 @@ contractor-difficulty-easy = Easy
 contractor-difficulty-medium = Medium
 contractor-difficulty-hard = Hard
 
-store-currency-display-contractor-reputation = { $amount ->
-        [one] reputation point
-       *[other] reputation points
-    }
-store-category-contractor-hub = Contractor hub
+store-currency-display-contractor-reputation = RP
+store-category-contractor-sabotage = Sabotage
+store-category-contractor-equipment = Equipment
 
 contractor-reason-1 = Wanted by the Syndicate for sabotaging one of our operations.
 contractor-reason-2 = Has exploitable information about experimental Nanotrasen technology.
@@ -78,7 +76,7 @@ contractor-jail-message-return = After the interrogation your captors sent you b
 uplink-contractor-kit-name = Contractor Kit
 uplink-contractor-kit-desc = Become a contractor: kidnap crew members for the Syndicate and get paid in telecrystals. The kit has a contract uplink, a hardsuit, a baton, a disguise and three random items. The offer is limited in time and costs everything on your uplink.
 
-contractor-offer-message = Agent, the Syndicate is hiring contractors. Kidnap crew members on our orders and get paid in telecrystals. The contractor kit is waiting in your uplink under "Allies" and costs your whole starting balance. You have { $minutes } min to decide. There are few vacancies, and any other purchase cancels the offer.
+contractor-offer-message = Agent, the Syndicate is hiring contractors. Kidnap crew members on our orders and get paid in telecrystals. The contractor kit is waiting in your uplink under "Job" and costs your whole starting balance. You have { $minutes } min to decide. If you wait too long or buy anything else, the offer goes to another agent.
 
 role-subtype-syndicate-contractor = Contractor
 contractor-role-briefing = You are a Syndicate contractor. Open the contract uplink, accept a contract, bring the target to the extraction zone and call a portal. Living targets are paid in full, dead ones are worth much less.

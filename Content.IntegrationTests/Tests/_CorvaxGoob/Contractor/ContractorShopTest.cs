@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client._CorvaxGoob.Store;
 using Content.Client.Store.Ui;
 using Content.Goobstation.Shared.ItemToggle;
 using Content.IntegrationTests.Pair;
@@ -61,7 +62,8 @@ public sealed class ContractorShopTest
 
     private static readonly ProtoId<ContractorDifficultyPrototype> Easy = "ContractorEasy";
     private static readonly ProtoId<ContractorDifficultyPrototype> Hard = "ContractorHard";
-    private static readonly ProtoId<StoreCategoryPrototype> Category = "ContractorHub";
+    private static readonly ProtoId<StoreCategoryPrototype> Sabotage = "ContractorSabotage";
+    private static readonly ProtoId<StoreCategoryPrototype> Equipment = "ContractorEquipment";
 
     private static ContractorHubTest.Setup CreateHub(TestPair pair, EntityUid grid, int crew, int reputation)
     {
@@ -114,12 +116,12 @@ public sealed class ContractorShopTest
             var setup = CreateHub(pair, testMap.Grid, 1, 100);
             var store = entMan.GetComponent<StoreComponent>(setup.Hub);
             var items = store.FullListingsCatalog
-                .Where(l => l.Categories.Contains(Category) && l.ProductEntity != null && l.ID is not (Flippo or Balloon))
+                .Where(l => l.Categories.Contains(Equipment) && l.ProductEntity != null && l.ID is not (Flippo or Balloon))
                 .ToList();
             var expected = new Dictionary<string, (int Price, int Stock)>
             {
                 { "ContractorHubPartner", (3, 1) },
-                { "ContractorHubModsuit", (3, 1) },
+                { "ContractorHubModsuit", (4, 1) },
                 { "ContractorHubFulton", (1, 1) },
                 { "ContractorHubBatonCuffs", (1, 1) },
                 { "ContractorHubBatonFocus", (1, 1) },
@@ -147,6 +149,11 @@ public sealed class ContractorShopTest
                 Assert.That(item.IsCostModified, Is.False, item.ID);
                 Assert.That(balance - GetReputation(entMan, setup.Hub), Is.EqualTo(bought * item.Cost[Reputation].Int()), item.ID);
             }
+
+            var sabotage = store.FullListingsCatalog.Where(l => l.Categories.Contains(Sabotage)).Select(l => l.ID);
+            Assert.That(sabotage, Is.EquivalentTo(new[] { Reroll, Blackout, Comms }));
+            Assert.That(GetListing(entMan, setup.Hub, Blackout).Cost[Reputation].Int(), Is.EqualTo(2));
+            Assert.That(GetListing(entMan, setup.Hub, Comms).Cost[Reputation].Int(), Is.EqualTo(1));
 
             // Nothing is sold without reputation.
             store.Balance[Reputation] = 0;
@@ -302,7 +309,7 @@ public sealed class ContractorShopTest
             Assert.That(IsJammed(entMan, server.ProtoMan, first.OwnerBody, "Security"), Is.False);
             Buy(entMan, first.Hub, first.OwnerBody, Comms);
             Assert.That(ticker.IsGameRuleActive("ContractorCommsBlackout"));
-            Assert.That(GetReputation(entMan, first.Hub), Is.EqualTo(8));
+            Assert.That(GetReputation(entMan, first.Hub), Is.EqualTo(9));
             foreach (var channel in new[] { "Common", "Security", "Command" })
             {
                 Assert.That(IsJammed(entMan, server.ProtoMan, first.OwnerBody, channel), channel);
@@ -311,7 +318,7 @@ public sealed class ContractorShopTest
             Assert.That(IsJammed(entMan, server.ProtoMan, first.OwnerBody, "Syndicate"), Is.False);
 
             // Nobody can repeat this for a while, but other requests are still available.
-            foreach (var (hub, buyer, balance) in new[] { (first.Hub, first.OwnerBody, 8), (second, body, 10) })
+            foreach (var (hub, buyer, balance) in new[] { (first.Hub, first.OwnerBody, 9), (second, body, 10) })
             {
                 var listing = GetListing(entMan, hub, Comms);
                 var amount = listing.PurchaseAmount;
@@ -323,7 +330,7 @@ public sealed class ContractorShopTest
 
             Assert.That(Find(entMan, "ContractorCommsBlackout"), Has.Count.EqualTo(1));
             Buy(entMan, second, body, Blackout);
-            Assert.That(GetReputation(entMan, second), Is.EqualTo(9));
+            Assert.That(GetReputation(entMan, second), Is.EqualTo(8));
             Assert.That(Find(entMan, "PowerGridCheck"), Has.Count.EqualTo(1));
 
             // It never happens by itself.
@@ -839,7 +846,33 @@ public sealed class ContractorShopTest
 
         Assert.That(ui.IsUiOpen(setup.Hub, StoreUiKey.Key, body));
         await client.WaitAssertion(() =>
-            Assert.That(ContractorHubTest.FindControls<StoreListingControl>(client), Has.Count.EqualTo(12)));
+        {
+            Assert.That(ContractorHubTest.FindControls<StoreListingControl>(client), Has.Count.EqualTo(3));
+            button = ContractorHubTest.FindControls<Button>(client)
+                .First(b => b.VisibleInTree && b.Text == loc.GetString("store-category-contractor-equipment"));
+        });
+        await ContractorHubTest.Click(pair, button);
+        await pair.RunTicksSync(15);
+
+        await client.WaitAssertion(() =>
+        {
+            var listings = ContractorHubTest.FindControls<StoreListingControl>(client);
+            Assert.That(listings, Has.Count.EqualTo(9));
+
+            // Long names must not overlap the price.
+            foreach (var header in ContractorHubTest.FindControls<StoreListingHeader>(client))
+            {
+                var children = header.Children.ToArray();
+                for (var i = 1; i < children.Length; i++)
+                {
+                    var previous = children[i - 1];
+                    Assert.That(previous.Position.X + previous.Width, Is.LessThanOrEqualTo(children[i].Position.X + 0.5f));
+                    Assert.That(children[i].Position.X + children[i].Width, Is.LessThanOrEqualTo(header.Width + 0.5f));
+                }
+
+                Assert.That(children[^1].Width, Is.GreaterThan(0));
+            }
+        });
 
         // The shop closes when the terminal leaves the hand.
         await server.WaitAssertion(() =>

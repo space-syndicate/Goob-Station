@@ -1,15 +1,21 @@
-<Control xmlns="https://spacestation14.io">
+<Control xmlns="https://spacestation14.io"
+         xmlns:store="clr-namespace:Content.Client._CorvaxGoob.Store">
     <BoxContainer Margin="8,8,8,8" Orientation="Vertical">
-        <BoxContainer Orientation="Horizontal">
-            <Label Name="StoreItemName" HorizontalExpand="True" />
+        <!-- CorvaxGoob-Contractor-Start: long names wrap instead of overlapping the price -->
+        <store:StoreListingHeader>
+            <RichTextLabel Name="StoreItemName"
+                           VerticalAlignment="Center"
+                           Margin="0 0 8 0"/>
             <Label Name="DiscountSubText"
                    HorizontalAlignment="Right"/>
             <Button
                 Name="StoreItemBuyButton"
                 MinWidth="64"
                 HorizontalAlignment="Right"
+                VerticalAlignment="Center"
                 Access="Public" />
-        </BoxContainer>
+        </store:StoreListingHeader>
+        <!-- CorvaxGoob-Contractor-End -->
         <PanelContainer StyleClasses="HighDivider" />
         <BoxContainer HorizontalExpand="True" Orientation="Horizontal">
             <TextureRect

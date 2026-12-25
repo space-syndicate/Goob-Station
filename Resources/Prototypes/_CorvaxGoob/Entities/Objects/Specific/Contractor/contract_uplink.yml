@@ -10,7 +10,9 @@
     sprite: _Goobstation/Objects/Devices/contractoruplink.rsi
     layers:
     - state: icon
+      scale: 0.75, 0.75
     - state: contracts
+      scale: 0.75, 0.75
   - type: Item
     size: Small
   - type: UserInterface
@@ -26,7 +28,8 @@
     blockSpectators: true
   - type: Store
     categories:
-    - ContractorHub
+    - ContractorSabotage
+    - ContractorEquipment
     currencyWhitelist:
     - ContractorReputation
     balance:
