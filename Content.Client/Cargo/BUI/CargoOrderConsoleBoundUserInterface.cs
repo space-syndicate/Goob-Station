@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using Content.Client.Cargo.UI;
+using Content.Goobstation.Shared.Economy; // Goob
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
@@ -125,6 +126,13 @@ namespace Content.Client.Cargo.BUI
                 }
             };
 
+            _orderMenu.PrepayButton.Visible = !EntMan.HasComponent<PersonalOrderConsoleComponent>(Owner); // Goob
+            _orderMenu.PrepayButton.OnPressed += _ => // Goob
+            {
+                if (AddOrder(true))
+                    _orderMenu.Close();
+            };
+
             _menu.OnAccountAction += (account, amount) =>
             {
                 SendMessage(new CargoConsoleWithdrawFundsMessage(account, amount));
@@ -187,6 +195,12 @@ namespace Content.Client.Cargo.BUI
             Populate(cState.Orders);
         }
 
+        protected override void ReceiveMessage(BoundUserInterfaceMessage message) // Goob
+        {
+            if (message is PersonalOrderBalanceMessage balance)
+                _menu?.GoobSetPersonalBalance(balance);
+        }
+
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);
@@ -198,7 +212,7 @@ namespace Content.Client.Cargo.BUI
             _orderMenu?.Dispose();
         }
 
-        private bool AddOrder()
+        private bool AddOrder(bool goobPrepay = false) // Goob
         {
             // CorvaxGoob-CargoFeatures
             if (!EntMan.TryGetComponent<CargoOrderConsoleComponent>(Owner, out var orderConsole))
@@ -216,7 +230,7 @@ namespace Content.Client.Cargo.BUI
                 _orderMenu?.Note.Text == "" ? null : _orderMenu?.Note.Text, // CorvaxGoob-CargoFeatures
                 _product?.ID ?? "",
                 orderAmt,
-                _orderMenu?.ToggleDepartmentSecureCrate.Pressed ?? false)); // CorvaxGoob-CargoFeatures
+                _orderMenu?.ToggleDepartmentSecureCrate.Pressed ?? false) { GoobPrepay = goobPrepay }); // CorvaxGoob-CargoFeatures
 
             return true;
         }

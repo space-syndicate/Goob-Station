@@ -8,6 +8,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Прекрасный способ начать смену! Или угостить экипаж вкусняшками посреди смены.
 
-<GuideMicrowaveGroupEmbed Group="Breakfast"/>
+<GuideMealGroupEmbed Group="Breakfast"/>
 
 </Document>

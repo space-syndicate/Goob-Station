@@ -19,6 +19,7 @@ public sealed class CargoConsoleAddOrderMessage : BoundUserInterfaceMessage
 
     public string CargoProductId;
     public int Amount;
+    public bool GoobPrepay; // Goob
 
     // CorvaxGoob-CargoFeatures 
     public CargoConsoleAddOrderMessage(string? requester, string? deliveryDestination, string? note, string cargoProductId, int amount, bool securedDelivery = false)

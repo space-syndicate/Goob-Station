@@ -558,6 +558,9 @@ namespace Content.Shared.Cuffs
             var cuffEv = new ModifyCuffDurationEvent(target, cuffTime); // Goob
             RaiseLocalEvent(user, ref cuffEv); // Goob
             cuffTime = cuffEv.Duration; // Goob
+            var beingCuffedEv = new ModifyBeingCuffedDurationEvent(user, cuffTime); // Goob
+            RaiseLocalEvent(target, ref beingCuffedEv); // Goob
+            cuffTime = beingCuffedEv.Duration; // Goob
 
             var beingCuffEv = new ModifyBeingCuffDurationEvent(user, cuffTime); // CorvaxGoob
             RaiseLocalEvent(target, ref beingCuffEv); // CorvaxGoob

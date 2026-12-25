@@ -17,7 +17,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <GuideEntityEmbed Entity="Cautery" Caption="электрокоагулятор"/>
 </Box>
 
-Эта операция наиболее эффективна, если пациент сильно повреждён, особенно если он ещё жив. Она позволяет спасти пациентов, которые в ином случае были бы обречены, например, глупого технического ассистента, только что вошедшего в камеру ожогов.
+This surgery performs best the more damaged your patient is, especially if they are still alive. And allows you to bring otherwise unrecoverable
+patients, such as the dumb Technical Assistant that just walked into the burn chamber.
+
+## Debride Infected Tissue
+
+Debridement cuts infected tissue out of a body part. It will clear an infection at any stage, and it's the only way to treat one that has gone necrotic.
+
+<Box>
+<GuideEntityEmbed Entity="Scalpel" Caption="scalpel"/>
+<GuideEntityEmbed Entity="Cautery" Caption="cautery"/>
+</Box>
+
+Make SURE you are using sterile gear when doing this one. Dirty tools will put the infection straight back in the limb. See [textlink="Infection Control" link="InfectionControl"].
 
 ## Имплантация в полость тела
 
