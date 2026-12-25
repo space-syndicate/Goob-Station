@@ -10,4 +10,4 @@ role-subtype-slaughter-demon = Демон резни
 role-subtype-slasher = Маньяк
 role-type-sentient-animal-name = Разумное животное
 role-type-sentient-animal-color = #ffff00
-role-subtype-contractor = Наёмник Синдиката
+role-subtype-contractor = Контрактник Синдиката
