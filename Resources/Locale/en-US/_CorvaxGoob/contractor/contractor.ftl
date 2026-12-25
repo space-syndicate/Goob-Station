@@ -120,6 +120,7 @@ contractor-shop-baton-antidrop-desc = An extended baton cannot be dropped or kno
 
 contractor-baton-popup-installed = You install the upgrade.
 contractor-baton-popup-installed-cuffs = You install the upgrade. Now load the baton with zipties.
+contractor-baton-popup-removed = You removed the upgrade.
 contractor-baton-popup-already-installed = This upgrade is already installed.
 contractor-baton-popup-no-cuffs-upgrade = The baton needs an upgrade to hold restraints.
 contractor-baton-popup-cuffs-full = There is no more space for restraints.
@@ -133,6 +134,7 @@ contractor-baton-examine-cuffs = Has the [color=crimson]cuffs[/color] upgrade, {
 contractor-baton-examine-mute = Has the [color=crimson]mute[/color] upgrade.
 contractor-baton-examine-focus = Has the [color=crimson]focus[/color] upgrade.
 contractor-baton-examine-antidrop = Has the [color=crimson]antidrop[/color] upgrade.
+contractor-baton-examine-remove = Upgrades can be removed: right-click the baton and choose "Eject".
 
 contractor-pinpointer-popup-not-owner = The pinpointer does not respond to you.
 

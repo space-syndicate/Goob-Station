@@ -7,6 +7,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Verbs;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
@@ -14,7 +15,7 @@ using Robust.Shared.Timing;
 namespace Content.Shared._CorvaxGoob.Contractor;
 
 /// <summary>
-/// Installs upgrades into contractor batons and keeps batons with the antidrop upgrade in hands.
+/// Installs upgrades into contractor batons, removes them and keeps batons with the antidrop upgrade in hands.
 /// </summary>
 public sealed partial class ContractorBatonSystem : EntitySystem
 {
@@ -28,10 +29,12 @@ public sealed partial class ContractorBatonSystem : EntitySystem
 
     private static readonly LocId Installed = "contractor-baton-popup-installed";
     private static readonly LocId InstalledCuffs = "contractor-baton-popup-installed-cuffs";
+    private static readonly LocId Removed = "contractor-baton-popup-removed";
     private static readonly LocId AlreadyInstalled = "contractor-baton-popup-already-installed";
     private static readonly LocId NoCuffsUpgrade = "contractor-baton-popup-no-cuffs-upgrade";
     private static readonly LocId CuffsFull = "contractor-baton-popup-cuffs-full";
     private static readonly LocId CuffsLoaded = "contractor-baton-popup-cuffs-loaded";
+    private static readonly LocId ExamineRemove = "contractor-baton-examine-remove";
     private static readonly LocId ExamineCuffs = "contractor-baton-examine-cuffs";
     private static readonly LocId ExamineMute = "contractor-baton-examine-mute";
     private static readonly LocId ExamineFocus = "contractor-baton-examine-focus";
@@ -43,6 +46,7 @@ public sealed partial class ContractorBatonSystem : EntitySystem
 
         SubscribeLocalEvent<ContractorBatonComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<ContractorBatonComponent, InteractUsingEvent>(OnInteractUsing);
+        SubscribeLocalEvent<ContractorBatonComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<ContractorBatonComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<ContractorBatonComponent, ContainerGettingRemovedAttemptEvent>(OnRemoveAttempt);
     }
@@ -109,6 +113,46 @@ public sealed partial class ContractorBatonSystem : EntitySystem
         _popup.PopupClient(Loc.GetString(message), ent, user);
     }
 
+    private void OnGetVerbs(Entity<ContractorBatonComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null)
+            return;
+
+        var user = args.User;
+        var container = _container.EnsureContainer<Container>(ent, ContractorBatonComponent.UpgradesContainer);
+        foreach (var uid in container.ContainedEntities)
+        {
+            if (!TryComp<ContractorBatonUpgradeComponent>(uid, out var upgrade))
+                continue;
+
+            args.Verbs.Add(new Verb
+            {
+                Text = Name(uid),
+                Category = VerbCategory.Eject,
+                IconEntity = GetNetEntity(uid),
+                Act = () => RemoveUpgrade(ent, (uid, upgrade), user),
+            });
+        }
+    }
+
+    private void RemoveUpgrade(Entity<ContractorBatonComponent> ent, Entity<ContractorBatonUpgradeComponent> upgrade, EntityUid user)
+    {
+        var container = _container.EnsureContainer<Container>(ent, ContractorBatonComponent.UpgradesContainer);
+        if (!container.Contains(upgrade) || !_container.Remove(upgrade.Owner, container))
+            return;
+
+        ent.Comp.Upgrades &= ~upgrade.Comp.Upgrade;
+        Dirty(ent);
+        UpdateVisuals(ent);
+
+        // The restraints cannot be used without the upgrade.
+        if (upgrade.Comp.Upgrade == ContractorBatonUpgrades.Cuffs)
+            _container.EmptyContainer(GetCuffs(ent), destination: Transform(user).Coordinates);
+
+        _hands.PickupOrDrop(user, upgrade);
+        _popup.PopupClient(Loc.GetString(Removed), ent, user);
+    }
+
     private void UpdateVisuals(Entity<ContractorBatonComponent> ent)
     {
         _appearance.SetData(ent, ContractorBatonVisuals.Cuffs, HasUpgrade(ent, ContractorBatonUpgrades.Cuffs));
@@ -154,6 +198,8 @@ public sealed partial class ContractorBatonSystem : EntitySystem
 
             if (HasUpgrade(ent, ContractorBatonUpgrades.Antidrop))
                 args.PushMarkup(Loc.GetString(ExamineAntidrop));
+
+            args.PushMarkup(Loc.GetString(ExamineRemove), -1);
         }
     }
 

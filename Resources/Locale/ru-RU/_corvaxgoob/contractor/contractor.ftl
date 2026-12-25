@@ -120,6 +120,7 @@ contractor-shop-baton-antidrop-desc = Разложенную дубинку не
 
 contractor-baton-popup-installed = Вы установили улучшение.
 contractor-baton-popup-installed-cuffs = Вы установили улучшение. Теперь зарядите в дубинку стяжки.
+contractor-baton-popup-removed = Вы сняли улучшение.
 contractor-baton-popup-already-installed = Такое улучшение уже установлено.
 contractor-baton-popup-no-cuffs-upgrade = Для стяжек нужно улучшение.
 contractor-baton-popup-cuffs-full = Больше стяжек не помещается.
@@ -133,6 +134,7 @@ contractor-baton-examine-cuffs = Установлены [color=crimson]стяж�
 contractor-baton-examine-mute = Установлена [color=crimson]немота[/color].
 contractor-baton-examine-focus = Установлена [color=crimson]фокусировка[/color].
 contractor-baton-examine-antidrop = Установлен [color=crimson]фиксатор[/color].
+contractor-baton-examine-remove = Улучшения можно снять: правый клик по дубинке, «Извлечь».
 
 contractor-pinpointer-popup-not-owner = Пинпойнтер не реагирует на вас.
 

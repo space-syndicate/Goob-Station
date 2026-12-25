@@ -40,6 +40,7 @@ using Content.Shared.Speech.Muting;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
 using Content.Shared.Weapons.Melee.Events;
+using Content.Shared.Verbs;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
@@ -609,6 +610,30 @@ public sealed class ContractorShopTest
 
         await server.WaitAssertion(() => Assert.That(entMan.System<ItemToggleSystem>().TryActivate(baton, body)));
         await AssertVisible("icon", installed.ToArray());
+
+        // Every upgrade can be removed, and the loaded restraints are not lost with theirs.
+        await server.WaitAssertion(() =>
+        {
+            var zipties = entMan.SpawnEntity("Zipties", testMap.GridCoords);
+            entMan.System<SharedInteractionSystem>()
+                .InteractUsing(body, zipties, baton, testMap.GridCoords, checkCanInteract: false, checkCanUse: false);
+            Assert.That(entMan.System<SharedTransformSystem>().ContainsEntity(baton, zipties));
+
+            var verbSystem = entMan.System<SharedVerbSystem>();
+            foreach (var visual in Enum.GetValues<ContractorBatonVisuals>())
+            {
+                var upgrade = Find(entMan, $"ContractorBatonUpgrade{visual}").Single();
+                var verb = verbSystem.GetLocalVerbs(baton, body, typeof(Verb))
+                    .Single(v => v.IconEntity == entMan.GetNetEntity(upgrade));
+                verbSystem.ExecuteVerb(verb, body, baton);
+                Assert.That(entMan.System<SharedTransformSystem>().ContainsEntity(baton, upgrade), Is.False, visual.ToString());
+            }
+
+            Assert.That(entMan.GetComponent<ContractorBatonComponent>(baton).Upgrades, Is.EqualTo(ContractorBatonUpgrades.None));
+            Assert.That(entMan.EntityExists(zipties));
+            Assert.That(entMan.System<SharedTransformSystem>().ContainsEntity(baton, zipties), Is.False);
+        });
+        await AssertVisible("icon");
 
         await pair.CleanReturnAsync();
     }
