@@ -171,7 +171,8 @@
     - FoodBakedBunHotX
     - ChaplainUndeterminedBible # Goobstation
     - Nullrod # Goobstation
-    - ExecutiveIDCard # Goobstation - Executive Access!
+    - ExecutiveIDCard # Goobstation - Executive Access! 
+    - ERTChaplainUndeterminedWeapon # CorvaxGoob
     belt:
     - ChaplainUndeterminedBible # Goobstation
     - Lantern

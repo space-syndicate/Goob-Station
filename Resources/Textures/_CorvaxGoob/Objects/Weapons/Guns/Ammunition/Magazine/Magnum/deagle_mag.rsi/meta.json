@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by wayne_forbes",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "base" },
+    { "name": "base_holy" },
+    { "name": "inhand-left-mag", "directions": 4 },
+    { "name": "inhand-right-mag", "directions": 4 }
+  ]
+}

@@ -1,0 +1,288 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: Tag
+  id: MagazineDeagle50AE
+
+- type: Tag
+  id: Cartridge50AE
+
+- type: entity
+  name: Righteous
+  parent: [BaseWeaponPistol, BaseGunWieldable, BaseSecurityContraband]
+  id: WeaponPistolDeagle
+  description: A massive silver-plated hand cannon chambered in .50 AE, engraved with protective incantations.
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Weapons/Guns/Pistols/deagle.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    sprite: _CorvaxGoob/Objects/Weapons/Guns/Pistols/deagle.rsi
+  - type: Reflect
+    reflectProb: 1.0
+    reflects:
+    - Magic
+  - type: Wieldable
+    unwieldOnUse: false
+  - type: GunWieldBonus
+    minAngle: -2
+    maxAngle: -8
+  - type: Gun
+    minAngle: 2
+    maxAngle: 8
+    angleIncrease: 3
+    angleDecay: 5
+    fireRate: 1.0
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty.ogg
+  - type: ChamberMagazineAmmoProvider
+    canRack: true
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/pistol_cock.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineDeagle50AEHoly
+        insertSound: /Audio/Weapons/Guns/MagIn/pistol_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/pistol_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - MagazineDeagle50AE
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        priority: 1
+        whitelist:
+          tags:
+          - Cartridge50AE
+
+- type: entity
+  id: MagazineDeagle50AE
+  name: Righteous magazine (.50 AE)
+  parent: [BaseItem, BaseSecurityContraband]
+  description: A single-stack magazine holding 8 armor-piercing .50 AE rounds.
+  components:
+  - type: Tag
+    tags:
+    - MagazineDeagle50AE
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - Cartridge50AE
+    capacity: 8
+    proto: Cartridge50AE
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Item
+    size: Small
+    inhandVisuals:
+      left:
+      - state: inhand-left-mag
+      right:
+      - state: inhand-right-mag
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Weapons/Guns/Ammunition/Magazine/Magnum/deagle_mag.rsi
+    state: base
+  - type: Appearance
+
+- type: entity
+  id: MagazineDeagle50AEHoly
+  name: silver Righteous magazine (.50 AE)
+  parent: MagazineDeagle50AE
+  description: A single-stack magazine holding 8 consecrated silver .50 AE rounds.
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - Cartridge50AE
+    capacity: 8
+    proto: Cartridge50AEHoly
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Weapons/Guns/Ammunition/Magazine/Magnum/deagle_mag.rsi
+    state: base_holy
+
+- type: entity
+  parent: BaseMagazineBoxMagnum
+  id: MagazineBox50AE
+  name: ammunition box (.50 AE)
+  description: A box of 16 heavy armor-piercing .50 Action Express cartridges.
+  components:
+  - type: BallisticAmmoProvider
+    proto: Cartridge50AE
+    capacity: 16
+    whitelist:
+      tags:
+      - Cartridge50AE
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Weapons/Guns/Ammunition/Boxes/deagle_box.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 4
+    zeroVisible: false
+  - type: Appearance
+
+- type: entity
+  parent: MagazineBox50AE
+  id: MagazineBox50AEHoly
+  name: silver ammunition box (.50 AE)
+  description: A box of 16 consecrated silver .50 Action Express cartridges, blessed to pass through glass and banish unholy entities.
+  components:
+  - type: BallisticAmmoProvider
+    proto: Cartridge50AEHoly
+    capacity: 16
+    whitelist:
+      tags:
+      - Cartridge50AE
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Weapons/Guns/Ammunition/Boxes/deagle_box.rsi
+    layers:
+    - state: base-holy
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+
+- type: entity
+  id: Cartridge50AE
+  name: cartridge (.50 AE)
+  parent: [BaseCartridge, BaseSecurityContraband]
+  components:
+  - type: Tag
+    tags:
+    - Cartridge50AE
+    - IgnorGrab
+  - type: CartridgeAmmo
+    proto: Bullet50AE
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Ammunition/Casings/ammo_casing.rsi
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#d12b2b"
+  - type: Appearance
+  - type: SpentAmmoVisuals
+
+- type: entity
+  id: Bullet50AE
+  name: bullet (.50 AE)
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 30
+    ignoreResistances: true
+
+- type: entity
+  id: Cartridge50AEHoly
+  name: silver cartridge (.50 AE)
+  parent: [BaseCartridge, BaseSecurityContraband]
+  components:
+  - type: Tag
+    tags:
+    - Cartridge50AE
+    - IgnorGrab
+  - type: CartridgeAmmo
+    proto: Bullet50AEHoly
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Ammunition/Casings/ammo_casing.rsi
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#66ccff"
+  - type: Appearance
+  - type: SpentAmmoVisuals
+
+- type: entity
+  id: Bullet50AEHoly
+  name: silver bullet (.50 AE)
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectOmnilaser
+  - type: Sprite
+    noRot: false
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    color: "#66ccff"
+    layers:
+    - state: bullet
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    color: "#66ccff"
+    radius: 2.0
+    energy: 3.0
+  - type: Fixtures
+    fixtures:
+      projectile:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.1,0.1,0.1"
+        hard: false
+        mask:
+        - Opaque
+  - type: StunOnCollide
+    stunAmount: 0
+    knockdownAmount: 0
+    slowdownAmount: 1.5
+    walkSpeedModifier: 0.7
+    sprintSpeedModifier: 0.7
+    drop: false
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 8
+        Holy: 15
+
+# ERT Chaplain Weapon Set Selector
+
+- type: selectableSet
+  id: ERTRighteousSet
+  name: selectable-set-ert-righteous-name
+  description: selectable-set-ert-righteous-description
+  sprite:
+    sprite: _CorvaxGoob/Objects/Weapons/Guns/Pistols/deagle.rsi
+    state: icon
+  content:
+  - WeaponPistolDeagle
+  - MagazineDeagle50AEHoly
+  - MagazineDeagle50AEHoly
+  - MagazineBox50AEHoly
+  - MagazineDeagle50AE
+  - ChemistryBottleHolywater
+
+- type: entity
+  id: ERTChaplainUndeterminedWeapon
+  name: emergency response chaplain weaponry pack
+  description: A small remote utilizing bluespace technology to drop in a consecrated sidearm loadout directly to you. Choose wisely.
+  parent: [BaseItem, BaseSetSelector, BaseCentcommContraband]
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Specific/Security/ertundetermined.rsi
+    state: icon
+  - type: SetSelector
+    possibleSets:
+    - ERTRighteousSet
+    - ERTPulseSet
+    maxSelectedSets: 1
