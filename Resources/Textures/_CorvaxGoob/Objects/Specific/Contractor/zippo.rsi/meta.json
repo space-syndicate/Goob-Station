@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from SS220 Paradise at https://github.com/ss220-space/Paradise/blob/ffd1bdf51bfdc04118f6569f0a0c23fbc722a130/icons/obj/lighters.dmi and https://github.com/ss220-space/Paradise/blob/ffd1bdf51bfdc04118f6569f0a0c23fbc722a130/icons/mob/inhands/zippo_lefthand.dmi and https://github.com/ss220-space/Paradise/blob/ffd1bdf51bfdc04118f6569f0a0c23fbc722a130/icons/mob/inhands/zippo_righthand.dmi, recolored from gold to red and split into layers",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "top"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "flame",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "inhand-left-lit",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right-lit",
+      "directions": 4
+    }
+  ]
+}

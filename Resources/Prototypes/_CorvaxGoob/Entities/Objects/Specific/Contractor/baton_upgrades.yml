@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  abstract: true
+  parent: [ BaseItem, BaseSyndicateContraband ]
+  id: BaseContractorBatonUpgrade
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Specific/Contractor/baton_upgrades.rsi
+  - type: Item
+    size: Tiny
+  - type: GuideHelp
+    guides:
+    - SyndicateContractors
+
+- type: entity
+  parent: BaseContractorBatonUpgrade
+  id: ContractorBatonUpgradeCuffs
+  name: cuffs baton upgrade
+  description: Use it on a contractor baton. The baton can be loaded with zipties and restrains exhausted targets on hit.
+  components:
+  - type: Sprite
+    state: cuff
+  - type: ContractorBatonUpgrade
+    upgrade: Cuffs
+
+- type: entity
+  parent: BaseContractorBatonUpgrade
+  id: ContractorBatonUpgradeMute
+  name: mute baton upgrade
+  description: Use it on a contractor baton. Hits make targets unable to speak for a few seconds.
+  components:
+  - type: Sprite
+    state: mute
+  - type: ContractorBatonUpgrade
+    upgrade: Mute
+
+- type: entity
+  parent: BaseContractorBatonUpgrade
+  id: ContractorBatonUpgradeFocus
+  name: focus baton upgrade
+  description: Use it on a contractor baton. Hits get through the armor of the target of your active contract better.
+  components:
+  - type: Sprite
+    state: focus
+  - type: ContractorBatonUpgrade
+    upgrade: Focus
+
+- type: entity
+  parent: BaseContractorBatonUpgrade
+  id: ContractorBatonUpgradeAntidrop
+  name: antidrop baton upgrade
+  description: Use it on a contractor baton. An extended baton does not leave your hand until you retract it.
+  components:
+  - type: Sprite
+    state: antidrop
+  - type: ContractorBatonUpgrade
+    upgrade: Antidrop

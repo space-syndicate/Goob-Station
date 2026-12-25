@@ -11,6 +11,46 @@
     layers:
     - state: icon-off
       map: [ "enum.ItemToggleVisuals.Layer" ]
+    # CorvaxGoob-Contractor-Start
+    - state: antidrop
+      sprite: _CorvaxGoob/Objects/Specific/Contractor/baton_attachments.rsi
+      map: [ "enum.ContractorBatonVisuals.Antidrop" ]
+      visible: false
+    - state: cuff
+      sprite: _CorvaxGoob/Objects/Specific/Contractor/baton_attachments.rsi
+      map: [ "enum.ContractorBatonVisuals.Cuffs" ]
+      visible: false
+    - state: mute
+      sprite: _CorvaxGoob/Objects/Specific/Contractor/baton_attachments.rsi
+      map: [ "enum.ContractorBatonVisuals.Mute" ]
+      visible: false
+    - state: focus
+      sprite: _CorvaxGoob/Objects/Specific/Contractor/baton_attachments.rsi
+      map: [ "enum.ContractorBatonVisuals.Focus" ]
+      visible: false
+  - type: GenericVisualizer
+    visuals:
+      enum.ItemToggleVisuals.State:
+        enum.ItemToggleVisuals.Layer:
+          True: { state: icon }
+          False: { state: icon-off }
+      enum.ContractorBatonVisuals.Antidrop:
+        enum.ContractorBatonVisuals.Antidrop:
+          True: { visible: true }
+          False: { visible: false }
+      enum.ContractorBatonVisuals.Cuffs:
+        enum.ContractorBatonVisuals.Cuffs:
+          True: { visible: true }
+          False: { visible: false }
+      enum.ContractorBatonVisuals.Mute:
+        enum.ContractorBatonVisuals.Mute:
+          True: { visible: true }
+          False: { visible: false }
+      enum.ContractorBatonVisuals.Focus:
+        enum.ContractorBatonVisuals.Focus:
+          True: { visible: true }
+          False: { visible: false }
+    # CorvaxGoob-Contractor-End
   - type: Item
     sprite: _Goobstation/Objects/Weapons/Melee/contractor_baton.rsi
   - type: Clothing
@@ -43,3 +83,10 @@
     damage: 85
   - type: StunBorgsOnHit
   - type: TogglePreventStaminaDamage
+  # CorvaxGoob-Contractor-Start
+  - type: ContractorBaton
+  - type: ContainerContainer
+    containers:
+      contractor_baton_upgrades: !type:Container
+      contractor_baton_cuffs: !type:Container
+  # CorvaxGoob-Contractor-End

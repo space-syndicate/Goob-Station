@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: ClothingBackpackDuffelSyndicateBundle
+  id: ClothingBackpackDuffelContractorKit
+  name: contractor kit
+  description: Everything a Syndicate contractor needs for a quiet kidnapping.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ContractorContractUplink
+        - id: ContractorBaton
+        - id: ClothingOuterHardsuitContractor
+        - id: ClothingMaskGasVoiceChameleon
+        - id: ClothingUniformJumpsuitChameleon
+        - id: AgentIDCard
+        # One stun is shorter than an extraction.
+        - id: Zipties
+          amount: 3
+        - id: DoubleEmergencyOxygenTankFilled
+        - id: DoubleEmergencyNitrogenTankFilled
+        - id: DoubleEmergencyPlasmaTankFilled
+        # One item from each group, so that nothing is repeated.
+        - !type:GroupSelector
+          children:
+          - id: ClothingShoesChameleonNoSlips
+          - id: EmpImplanter
+          - id: ScramImplanter
+          - id: SmokeImplanter
+        - !type:GroupSelector
+          children:
+          - id: SyndicateJawsOfLife
+          - id: CameraBug
+          - id: CombatMedipen
+          - id: ClothingEyesNightVisionGogglesSyndie
+        - !type:GroupSelector
+          children:
+          - id: CigPackSyndicate
+          - id: SoapSyndie
+          - id: NutrimentImplanter
+          - id: SyndicatePersonalAI

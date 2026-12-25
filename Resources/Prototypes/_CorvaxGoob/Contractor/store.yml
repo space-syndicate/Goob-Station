@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: currency
+  id: ContractorReputation
+  displayName: store-currency-display-contractor-reputation
+  canWithdraw: false
+
+- type: storeCategory
+  id: ContractorHub
+  name: store-category-contractor-hub
+  priority: 0
