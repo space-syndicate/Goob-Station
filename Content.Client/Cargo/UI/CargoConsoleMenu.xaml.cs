@@ -88,6 +88,8 @@ namespace Content.Client.Cargo.UI
 
             TabContainer.SetTabTitle(0, Loc.GetString("cargo-console-menu-tab-title-orders"));
             TabContainer.SetTabTitle(1, Loc.GetString("cargo-console-menu-tab-title-funds"));
+            if (_orderConsoleQuery.TryComp(_owner, out var slipConsole) && slipConsole.Mode == CargoOrderConsoleMode.PrintSlip) // CorvaxGoob
+                TabContainer.SetTabVisible(1, false);
 
             ActionOptions.OnItemSelected += idx =>
             {
@@ -441,8 +443,8 @@ namespace Content.Client.Cargo.UI
             }
 
             var balance = GoobGetBalance((_station.Value, bankAccount), orderConsole); // Goob
-            PointsLabel.Text = GoobGetPointsText(_station.Value, orderConsole, balance); // Goob
-            PointsLabelFundsTransfer.Text = GoobGetPointsText(_station.Value, orderConsole, balance); // Goob
+            PointsLabel.Text = GoobGetPointsText((_station.Value, bankAccount), orderConsole, balance); // Goob // CorvaxGoob-Edit
+            PointsLabelFundsTransfer.Text = GoobGetPointsText((_station.Value, bankAccount), orderConsole, balance); // Goob // CorvaxGoob-Edit
             TransferLimitLabel.Text = Loc.GetString("cargo-console-menu-account-action-transfer-limit-amount", ("amount", Math.Floor(balance * orderConsole.TransferLimit))); // Goobstation
 
             UnlimitedNotifier.Visible = orderConsole.TransferUnbounded;

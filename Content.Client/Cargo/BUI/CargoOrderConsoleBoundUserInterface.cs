@@ -12,6 +12,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using static Content.Shared.Cargo.SharedCargoSystem; // CorvaxGoob
 using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.Cargo.BUI
@@ -126,7 +127,9 @@ namespace Content.Client.Cargo.BUI
                 }
             };
 
-            _orderMenu.PrepayButton.Visible = !EntMan.HasComponent<PersonalOrderConsoleComponent>(Owner); // Goob
+            _orderMenu.PrepayButton.Visible = !EntMan.HasComponent<PersonalOrderConsoleComponent>(Owner) // Goob
+                && EntMan.TryGetComponent<CargoOrderConsoleComponent>(Owner, out var console) // CorvaxGoob
+                && console.Mode != CargoOrderConsoleMode.PrintSlip;
             _orderMenu.PrepayButton.OnPressed += _ => // Goob
             {
                 if (AddOrder(true))
@@ -182,7 +185,9 @@ namespace Content.Client.Cargo.BUI
 
             OrderCapacity = cState.Capacity;
             OrderCount = cState.Count;
-            BankBalance = _cargoSystem.GetBalanceFromAccount(station, orderConsole.Account);
+            BankBalance = EntMan.TryGetComponent<StationBankAccountComponent>(station, out var bank) // CorvaxGoob-Edit
+                ? _cargoSystem.GetBalanceFromAccount((station, bank), GoobResolveAccount(bank, orderConsole.Account))
+                : 0;
 
             AccountName = cState.Name;
 

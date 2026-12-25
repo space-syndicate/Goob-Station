@@ -3,6 +3,7 @@ using Content.Goobstation.Shared.Economy;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
 using Robust.Shared.Utility;
+using static Content.Shared.Cargo.SharedCargoSystem; // CorvaxGoob
 
 namespace Content.Client.Cargo.UI;
 
@@ -34,21 +35,22 @@ public sealed partial class CargoConsoleMenu
         if (_goobPersonal)
             return _goobPersonalBalance?.Balance ?? 0;
 
-        var balance = _cargoSystem.GetBalanceFromAccount(station.AsNullable(), console.Account);
+        var account = GoobResolveAccount(station.Comp, console.Account); // CorvaxGoob
+        var balance = _cargoSystem.GetBalanceFromAccount(station.AsNullable(), account); // CorvaxGoob-Edit
         return Math.Max(0, balance - GoobGetReserve(station, console));
     }
 
-    private int GoobGetReserve(EntityUid station, CargoOrderConsoleComponent console)
+    private int GoobGetReserve(Entity<StationBankAccountComponent> station, CargoOrderConsoleComponent console) // CorvaxGoob-Edit
     {
         if (_goobPersonal
-            || !_entityManager.TryGetComponent<StationEconomyComponent>(station, out var economy)
-            || economy.TreasuryAccount != console.Account)
+            || !_entityManager.TryGetComponent<StationEconomyComponent>(station.Owner, out var economy) // CorvaxGoob-Edit
+            || economy.TreasuryAccount != GoobResolveAccount(station.Comp, console.Account)) // CorvaxGoob-Edit
             return 0;
 
         return economy.Reserve;
     }
 
-    private string GoobGetPointsText(EntityUid station, CargoOrderConsoleComponent console, int balance)
+    private string GoobGetPointsText(Entity<StationBankAccountComponent> station, CargoOrderConsoleComponent console, int balance) // CorvaxGoob-Edit
     {
         var reserve = GoobGetReserve(station, console);
         return reserve > 0
