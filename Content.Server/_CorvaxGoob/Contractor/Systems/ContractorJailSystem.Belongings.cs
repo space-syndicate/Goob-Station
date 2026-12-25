@@ -305,15 +305,93 @@ public sealed partial class ContractorJailSystem
             if (xform.MapUid == ent.Comp.JailMap
                 && uid != prisoner
                 && !xform.Anchored
-                && !_container.IsEntityInContainer(uid)
-                && !ent.Comp.JailProperty.Contains(uid)
-                && (HasComp<ItemComponent>(uid) || HasComp<MobStateComponent>(uid) || HasComp<BodyPartComponent>(uid)))
+                && IsLostProperty(ent, uid))
                 items.Add(uid);
         }
 
         foreach (var item in items)
         {
+            // Everything in the storage was there before the jail.
+            if (Transform(item).MapUid == ent.Comp.JailMap)
+                RemoveForeignContents(ent, item);
+        }
+
+        foreach (var item in items)
+        {
             PutInCloset(item, closet);
+        }
+    }
+
+    /// <summary>
+    /// Remembers what the prisoner arrived with.
+    /// </summary>
+    private void AddPrisonerProperty(Entity<ContractorJailComponent> ent, EntityUid parent)
+    {
+        var children = Transform(parent).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            ent.Comp.PrisonerProperty.Add(child);
+            AddPrisonerProperty(ent, child);
+        }
+    }
+
+    /// <summary>
+    /// Whether an entity in the jail has to be returned separately: it lies on the floor or is hidden in the furniture.
+    /// </summary>
+    private bool IsLostProperty(Entity<ContractorJailComponent> ent, EntityUid uid)
+    {
+        var isCreature = HasComp<MobStateComponent>(uid) || HasComp<BodyPartComponent>(uid);
+        if (!isCreature && !HasComp<ItemComponent>(uid))
+            return false;
+
+        var owned = ent.Comp.PrisonerProperty.Contains(uid);
+        if (_container.TryGetContainingContainer(uid, out var container))
+            return owned && !ent.Comp.PrisonerProperty.Contains(container.Owner);
+
+        return owned || isCreature;
+    }
+
+    /// <summary>
+    /// Takes off clothes from the jail and empties the prisoner's own ones.
+    /// </summary>
+    private void RemoveForeignClothes(Entity<ContractorJailComponent> ent, EntityUid body)
+    {
+        var worn = new List<(EntityUid Item, string Slot)>();
+        if (_inventory.TryGetContainerSlotEnumerator(body, out var slots))
+        {
+            while (slots.NextItem(out var item, out var slot))
+            {
+                if (!HasComp<UnremoveableComponent>(item) && !HasComp<VirtualItemComponent>(item))
+                    worn.Add((item, slot.Name));
+            }
+        }
+
+        foreach (var (item, slot) in worn)
+        {
+            if (ent.Comp.PrisonerProperty.Contains(item))
+                RemoveForeignContents(ent, item);
+            else
+                _inventory.TryUnequip(body, body, slot, silent: true, force: true);
+        }
+    }
+
+    /// <summary>
+    /// Takes out everything the prisoner could have hidden in their belongings while in the jail.
+    /// </summary>
+    private void RemoveForeignContents(Entity<ContractorJailComponent> ent, EntityUid uid)
+    {
+        if (!TryComp<ContainerManagerComponent>(uid, out var manager))
+            return;
+
+        foreach (var container in _container.GetAllContainers(uid, manager).ToArray())
+        {
+            foreach (var contained in container.ContainedEntities.ToArray())
+            {
+                if (ent.Comp.PrisonerProperty.Contains(contained))
+                    RemoveForeignContents(ent, contained);
+                else if (HasComp<ItemComponent>(contained) && !HasComp<BodyPartComponent>(contained))
+                    _container.Remove(contained, container, force: true);
+            }
         }
     }
 

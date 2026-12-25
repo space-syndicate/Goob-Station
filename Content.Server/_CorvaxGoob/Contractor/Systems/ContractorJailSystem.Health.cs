@@ -56,8 +56,6 @@ public sealed partial class ContractorJailSystem
             }
 
             var mask = Spawn(ent.Comp.BreathMask, coordinates);
-            ent.Comp.JailProperty.Add(tank);
-            ent.Comp.JailProperty.Add(mask);
 
             // Some species keep their own helmet, which already works as a mask.
             _inventory.TryEquip(body, mask, MaskSlot, silent: true, force: true);

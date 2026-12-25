@@ -8,9 +8,11 @@ using Content.IntegrationTests.Pair;
 using Content.Server._CorvaxGoob.Contractor;
 using Content.Server._CorvaxGoob.Contractor.Components;
 using Content.Server._CorvaxGoob.Contractor.Systems;
+using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Server.Destructible;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared._CorvaxGoob.Contractor;
@@ -33,7 +35,9 @@ using Content.Shared.MassMedia.Components;
 using Content.Shared.MassMedia.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Maps;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Physics;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
@@ -41,6 +45,8 @@ using Content.Shared.Storage.EntitySystems;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared;
 using Robust.Shared.Containers;
+using Robust.Shared.EntitySerialization;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -92,6 +98,8 @@ public sealed class ContractorExtractionTest
   id: ContractorTestJail
   components:
   - type: ContractorJail
+    maps:
+    - /Maps/_CorvaxGoob/Nonstations/syndicate_jail_cargo.yml
     duration: 4
     arrivalParalyzeTime: 1
     souvenirs:
@@ -193,6 +201,7 @@ public sealed class ContractorExtractionTest
         EntityUid uniform = default, boots = default, knife = default, mouse = default, disk = default;
         EntityUid storageImplant = default, mindShield = default, hidden = default;
         var confiscated = new List<EntityUid>();
+        var smuggled = new List<EntityUid>();
 
         await server.WaitAssertion(() =>
         {
@@ -287,8 +296,27 @@ public sealed class ContractorExtractionTest
                 Assert.That(containers.IsEntityInContainer(left), Is.False);
             }
 
-            // The prisoner takes off a boot, it must not be lost together with the jail.
+            // The prisoner hides their boots in a crate, they must not be lost together with the jail.
             Assert.That(inventory.TryUnequip(target, "shoes", force: true));
+            var hidingPlace = EntityUid.Invalid;
+            var storages = entMan.EntityQueryEnumerator<EntityStorageComponent, TransformComponent>();
+            while (storages.MoveNext(out var uid, out _, out var storageXform))
+            {
+                if (storageXform.MapUid == jailMap)
+                    hidingPlace = uid;
+            }
+
+            // They also try to smuggle out a shard and a knife that were not there when the jail was loaded.
+            var bootSlot = containers.GetAllContainers(boots).First(c => c is ContainerSlot { ContainedEntity: null });
+            var smuggledKnife = entMan.SpawnEntity("CombatKnife", entMan.GetComponent<TransformComponent>(target).Coordinates);
+            Assert.That(containers.Insert(smuggledKnife, bootSlot, force: true));
+            var shard = entMan.SpawnEntity("ShardGlass", entMan.GetComponent<TransformComponent>(target).Coordinates);
+            smuggled.Add(smuggledKnife);
+            smuggled.Add(shard);
+
+            // Crates of the jail are empty.
+            Assert.That(entMan.GetComponent<EntityStorageComponent>(hidingPlace).Contents.ContainedEntities, Is.Empty);
+            Assert.That(entMan.System<EntityStorageSystem>().Insert(boots, hidingPlace));
         });
 
         await pair.RunSeconds(5);
@@ -321,7 +349,12 @@ public sealed class ContractorExtractionTest
             Assert.That(entMan.GetComponent<TransformComponent>(hidden).ParentUid, Is.EqualTo(storageImplant));
             Assert.That(inventory.TryGetSlotEntity(target, "jumpsuit", out var worn) && worn == uniform);
 
-            // The bread and the tea stay in the jail, but there is a souvenir.
+            foreach (var item in smuggled)
+            {
+                Assert.That(entMan.EntityExists(item), Is.False, "Left the jail.");
+            }
+
+            // The furniture and the leftovers stay in the jail, but there is a souvenir.
             var contents = entMan.GetComponent<EntityStorageComponent>(closet).Contents.ContainedEntities;
             Assert.That(contents, Has.Count.EqualTo(confiscated.Count + 3));
             Assert.That(contents.Count(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "BalloonSyn"), Is.EqualTo(1));
@@ -755,6 +788,69 @@ public sealed class ContractorExtractionTest
                 Assert.That(internals.AreInternalsWorking(prisoners["MobHuman"]), Is.False);
                 Assert.That(internals.AreInternalsWorking(prisoners["MobVox"]));
                 Assert.That(internals.AreInternalsWorking(prisoners["MobPlasmaman"]));
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Every variant of the jail has to have a free place for the arrival and no way out,
+    /// even if the prisoner destroys everything that can be destroyed.
+    /// </summary>
+    [Test]
+    public async Task JailsAreSecure()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var loader = entMan.System<MapLoaderSystem>();
+            var mapSystem = entMan.System<SharedMapSystem>();
+            var turf = entMan.System<TurfSystem>();
+            var atmosphere = entMan.System<AtmosphereSystem>();
+            var prototype = server.ProtoMan.Index<EntityPrototype>("ContractorJail");
+            Assert.That(prototype.TryGetComponent<ContractorJailComponent>(out var jail, entMan.ComponentFactory));
+            var paths = jail!.Maps;
+            Assert.That(paths, Is.Not.Empty);
+            Assert.That(paths, Is.Unique);
+
+            Assert.Multiple(() =>
+            {
+                foreach (var path in paths)
+                {
+                    var options = DeserializationOptions.Default with { InitializeMaps = true };
+                    Assert.That(loader.TryLoadMap(path, out var map, out var grids, options), $"{path}");
+                    Assert.That(grids, Has.Count.EqualTo(1), $"{path}");
+                    var grid = grids!.Single();
+
+                    var arrival = mapSystem.LocalToTile(grid, grid, new EntityCoordinates(grid, grid.Comp.LocalAABB.Center));
+                    var arrivalTile = mapSystem.GetTileRef(grid, grid, arrival);
+                    Assert.That(turf.IsTileBlocked(arrivalTile, CollisionGroup.MobMask), Is.False, $"{path}");
+                    Assert.That(atmosphere.IsTileMixtureProbablySafe(grid.Owner, map!.Value.Owner, arrival), $"{path}");
+
+                    var visited = new HashSet<Vector2i> { arrival };
+                    var queue = new Queue<Vector2i>(visited);
+                    while (queue.TryDequeue(out var tile))
+                    {
+                        Assert.That(turf.IsSpace(mapSystem.GetTileRef(grid, grid, tile)), Is.False, $"{path}: a way out at {tile}");
+                        if (turf.IsSpace(mapSystem.GetTileRef(grid, grid, tile)))
+                            break;
+
+                        foreach (var direction in DirectionExtensions.AllDirections)
+                        {
+                            var next = tile + direction.ToIntVec();
+                            var blocked = mapSystem.GetAnchoredEntities(grid, grid, next)
+                                .Any(e => entMan.HasComponent<AirtightComponent>(e) && !entMan.HasComponent<DestructibleComponent>(e));
+                            if (!blocked && visited.Add(next))
+                                queue.Enqueue(next);
+                        }
+                    }
+
+                    entMan.DeleteEntity(map);
+                }
             });
         });
 

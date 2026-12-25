@@ -22,10 +22,11 @@ namespace Content.Server._CorvaxGoob.Contractor.Components;
 public sealed partial class ContractorJailComponent : Component
 {
     /// <summary>
-    /// Map with a single grid. The prisoner arrives in the middle of it.
+    /// Maps to pick a random one from for every prisoner.
+    /// Each has a single grid, the prisoner arrives in the middle of it.
     /// </summary>
     [DataField(required: true)]
-    public ResPath Map;
+    public List<ResPath> Maps = new();
 
     /// <summary>
     /// How long the prisoner is held.
@@ -194,10 +195,11 @@ public sealed partial class ContractorJailComponent : Component
     public EntityUid? Storage;
 
     /// <summary>
-    /// Everything that belongs to the jail and must not leave it.
+    /// The prisoner and everything they were left with, including the contents of their body and clothes.
+    /// Nothing else leaves the jail, not even things made out of its furniture.
     /// </summary>
     [DataField]
-    public HashSet<EntityUid> JailProperty = new();
+    public HashSet<EntityUid> PrisonerProperty = new();
 
     /// <summary>
     /// Where the prisoner was taken from.

@@ -67,7 +67,11 @@
   name: Syndicate jail sentence
   components:
   - type: ContractorJail
-    map: /Maps/_CorvaxGoob/Nonstations/syndicate_jail.yml
+    maps:
+    - /Maps/_CorvaxGoob/Nonstations/syndicate_jail_solitary.yml
+    - /Maps/_CorvaxGoob/Nonstations/syndicate_jail_interrogation.yml
+    - /Maps/_CorvaxGoob/Nonstations/syndicate_jail_medbay.yml
+    - /Maps/_CorvaxGoob/Nonstations/syndicate_jail_cargo.yml
     closet: LockerSyndicate
     confiscatedImplants:
     # Escape

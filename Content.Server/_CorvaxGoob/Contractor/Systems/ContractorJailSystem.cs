@@ -25,6 +25,7 @@ using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using LegacyStatusEffectsSystem = Content.Shared.StatusEffect.StatusEffectsSystem;
 using StatusEffectsSystem = Content.Shared.StatusEffectNew.StatusEffectsSystem;
@@ -162,6 +163,7 @@ public sealed partial class ContractorJailSystem : EntitySystem
 
         _teleport.TeleportSingle(body, cell, predicted: false, force: true);
         SetPrisoner(jail, body);
+        AddPrisonerProperty(jail, body);
         _audio.PlayPvs(jail.Comp.ArrivalSound, cell);
 
         if (_mobState.IsDead(body))
@@ -184,26 +186,22 @@ public sealed partial class ContractorJailSystem : EntitySystem
     {
         cell = EntityCoordinates.Invalid;
 
+        var path = _random.Pick(ent.Comp.Maps);
         var options = DeserializationOptions.Default with { InitializeMaps = true };
-        if (!_mapLoader.TryLoadMap(ent.Comp.Map, out var map, out var grids, options))
+        if (!_mapLoader.TryLoadMap(path, out var map, out var grids, options))
         {
-            Log.Error($"Failed to load the jail map {ent.Comp.Map}.");
+            Log.Error($"Failed to load the jail map {path}.");
             return false;
         }
 
         if (grids.Count != 1)
         {
-            Log.Error($"The jail map {ent.Comp.Map} has to contain exactly one grid.");
+            Log.Error($"The jail map {path} has to contain exactly one grid.");
             Del(map.Value);
             return false;
         }
 
         var grid = grids.First();
-        var children = Transform(grid).ChildEnumerator;
-        while (children.MoveNext(out var child))
-        {
-            ent.Comp.JailProperty.Add(child);
-        }
 
         var storageMap = _map.CreateMap();
         _map.SetPaused(storageMap, true);
@@ -218,6 +216,7 @@ public sealed partial class ContractorJailSystem : EntitySystem
     private void SetPrisoner(Entity<ContractorJailComponent> ent, EntityUid body)
     {
         ent.Comp.Prisoner = body;
+        ent.Comp.PrisonerProperty.Add(body);
         EnsureComp<ContractorPrisonerComponent>(body).Jail = ent;
         // Added after the arrival, it would block the way into the jail as well.
         EnsureComp<BlockTeleportComponent>(body);
@@ -271,6 +270,7 @@ public sealed partial class ContractorJailSystem : EntitySystem
         {
             ReleaseBody(prisoner.Value);
             Strip(ent, prisoner.Value, _ => { });
+            RemoveForeignClothes(ent, prisoner.Value);
         }
 
         ReturnBelongings(ent, prisoner, closet);
