@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Goobstation.Shared.ManifestListings;
@@ -23,6 +24,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.UnitTesting;
 
 namespace Content.IntegrationTests.Tests._CorvaxGoob.Contractor;
 
@@ -75,6 +77,14 @@ public sealed class ContractorOfferTest
         entMan.EventBus.RaiseLocalEvent(traitor.Uplink, new StoreBuyListingMessage(listing) { Actor = buyer ?? traitor.Body });
     }
 
+    /// <summary>
+    /// Long enough for new traitors to get the offer.
+    /// </summary>
+    private static Task WaitForOffers(RobustIntegrationTest.ServerIntegrationInstance server, float seconds = 7.5f)
+    {
+        return server.WaitRunTicks((int) (server.Timing.TickRate * seconds));
+    }
+
     private static List<EntityUid> FindHubs(IEntityManager entMan)
     {
         var hubs = new List<EntityUid>();
@@ -96,45 +106,73 @@ public sealed class ContractorOfferTest
         var testMap = await pair.CreateTestMap();
         await server.WaitPost(() => server.CfgMan.SetCVar(CCCVars.ContractorMinTargets, 0));
 
-        await server.WaitAssertion(() =>
+        var prices = new[] { 100, 90, 60 };
+        Traitor[] traitors = default!;
+        Traitor crew = default!;
+        Traitor poor = default!;
+        Traitor late = default!;
+        Traitor third = default!;
+        EntityUid radio = default;
+
+        await server.WaitPost(() =>
         {
             var coords = testMap.GridCoords;
-            var roles = entMan.System<ContractorRoleSystem>();
-            var traitors = new[] { 100, 90, 60 }.Select(b => SpawnTraitor(entMan, coords, b)).ToArray();
+            traitors = prices.Select(b => SpawnTraitor(entMan, coords, b)).ToArray();
+            crew = SpawnTraitor(entMan, coords, 100, traitor: false);
+            poor = SpawnTraitor(entMan, coords, 0);
+            radio = entMan.SpawnEntity("BaseUplinkRadio100TC", coords);
+        });
+        await WaitForOffers(server);
 
-            foreach (var (traitor, price) in traitors.Zip(new[] { 100, 90, 60 }))
+        await server.WaitAssertion(() =>
+        {
+            var roles = entMan.System<ContractorRoleSystem>();
+
+            // Nobody else is offered this.
+            Assert.That(GetOffer(entMan, crew), Is.Null);
+            Assert.That(GetOffer(entMan, poor), Is.Null);
+
+            // An uplink without an owner.
+            Assert.That(entMan.HasComponent<StoreComponent>(radio));
+            Assert.That(entMan.HasComponent<ContractorCandidateComponent>(radio), Is.False);
+            Assert.That(entMan.HasComponent<ContractorOfferComponent>(radio), Is.False);
+
+            // There are only two vacancies.
+            var chosen = traitors.Where(t => GetOffer(entMan, t) != null).ToArray();
+            Assert.That(chosen, Has.Length.EqualTo(2));
+            third = traitors.Except(chosen).Single();
+
+            foreach (var traitor in chosen)
             {
-                var offer = GetOffer(entMan, traitor);
-                Assert.That(offer, Is.Not.Null);
-                Assert.That(offer!.Cost[Telecrystal].Int(), Is.EqualTo(price));
+                var offer = GetOffer(entMan, traitor)!;
+                Assert.That(offer.Cost[Telecrystal].Int(), Is.EqualTo(prices[Array.IndexOf(traitors, traitor)]));
                 Assert.That(offer.IsCostModified, Is.False, "The price must not look like a discount.");
                 Assert.That(entMan.GetComponent<StoreDiscountComponent>(traitor.Uplink).Discounts.Any(d => d.ListingId == Listing), Is.False);
             }
 
-            // Nobody else is offered this.
-            Assert.That(GetOffer(entMan, SpawnTraitor(entMan, coords, 100, traitor: false)), Is.Null);
-            Assert.That(GetOffer(entMan, SpawnTraitor(entMan, coords, 0)), Is.Null);
+            Buy(entMan, chosen[0], Listing);
+            Assert.That(roles.IsContractor(chosen[0].Mind));
+            Assert.That(GetOffer(entMan, chosen[0]), Is.Null);
+            Assert.That(GetOffer(entMan, chosen[1]), Is.Not.Null);
 
-            // An uplink without an owner.
-            var radio = entMan.SpawnEntity("BaseUplinkRadio100TC", coords);
-            Assert.That(entMan.HasComponent<StoreComponent>(radio));
-            Assert.That(entMan.HasComponent<ContractorOfferComponent>(radio), Is.False);
+            Buy(entMan, chosen[1], Listing);
+            Assert.That(roles.IsContractor(chosen[1].Mind));
+            Assert.That(entMan.GetComponent<StoreComponent>(chosen[1].Uplink).Balance[Telecrystal].Int(), Is.Zero);
 
-            Buy(entMan, traitors[0], Listing);
-            Assert.That(roles.IsContractor(traitors[0].Mind));
-            Assert.That(GetOffer(entMan, traitors[0]), Is.Null);
-            Assert.That(GetOffer(entMan, traitors[1]), Is.Not.Null);
+            late = SpawnTraitor(entMan, testMap.GridCoords, 100);
+        });
+        await WaitForOffers(server);
 
-            Buy(entMan, traitors[1], Listing);
-            Assert.That(roles.IsContractor(traitors[1].Mind));
-            Assert.That(entMan.GetComponent<StoreComponent>(traitors[1].Uplink).Balance[Telecrystal].Int(), Is.Zero);
+        await server.WaitAssertion(() =>
+        {
+            var roles = entMan.System<ContractorRoleSystem>();
+            var balance = prices[Array.IndexOf(traitors, third)];
 
-            // There are only two vacancies.
-            Assert.That(GetOffer(entMan, traitors[2]), Is.Null);
-            Buy(entMan, traitors[2], Listing);
-            Assert.That(roles.IsContractor(traitors[2].Mind), Is.False);
-            Assert.That(entMan.GetComponent<StoreComponent>(traitors[2].Uplink).Balance[Telecrystal].Int(), Is.EqualTo(60));
-            Assert.That(GetOffer(entMan, SpawnTraitor(entMan, coords, 100)), Is.Null);
+            Assert.That(GetOffer(entMan, third), Is.Null);
+            Buy(entMan, third, Listing);
+            Assert.That(roles.IsContractor(third.Mind), Is.False);
+            Assert.That(entMan.GetComponent<StoreComponent>(third.Uplink).Balance[Telecrystal].Int(), Is.EqualTo(balance));
+            Assert.That(GetOffer(entMan, late), Is.Null);
             Assert.That(roles.GetContractorCount(), Is.EqualTo(2));
 
             // The purchases are complete and nothing fell out of the bags.
@@ -163,58 +201,109 @@ public sealed class ContractorOfferTest
         var entMan = server.EntMan;
         var testMap = await pair.CreateTestMap();
 
+        ContractorHubTest.Setup setup = default!;
+        Traitor first = default!;
+        Traitor second = default!;
+
         await server.WaitAssertion(() =>
         {
             Assert.That(server.CfgMan.GetCVar(CCCVars.ContractorMinTargets), Is.EqualTo(10));
 
             // The former owner of the hub is a passenger as well, so there are 9 possible targets.
-            var setup = ContractorHubTest.CreateSetup(entMan, server.ProtoMan, testMap.Grid, 8);
-            var first = SpawnTraitor(entMan, setup.Center, 100);
-            Assert.That(GetOffer(entMan, first), Is.Null);
+            setup = ContractorHubTest.CreateSetup(entMan, server.ProtoMan, testMap.Grid, 8);
+            first = SpawnTraitor(entMan, setup.Center, 100);
+        });
+        await WaitForOffers(server);
 
-            // The first traitor is a target for the second one.
-            Assert.That(GetOffer(entMan, SpawnTraitor(entMan, setup.Center, 100)), Is.Not.Null);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(GetOffer(entMan, first), Is.Null);
+            second = SpawnTraitor(entMan, setup.Center, 100);
+        });
+        await WaitForOffers(server);
+
+        // The traitors are targets for each other.
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(GetOffer(entMan, first), Is.Not.Null);
+            Assert.That(GetOffer(entMan, second), Is.Not.Null);
         });
 
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// Those who buy something else or wait too long lose the offer to a traitor who did not spend anything.
+    /// </summary>
     [Test]
-    public async Task OfferEndsWithTimeOrPurchase()
+    public async Task OfferMovesToAnotherTraitor()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
         var testMap = await pair.CreateTestMap();
-        await server.WaitPost(() => server.CfgMan.SetCVar(CCCVars.ContractorMinTargets, 0));
+        var traitors = new List<Traitor>();
+        Traitor spender = default!;
         Traitor buyer = default!;
         Traitor waiting = default!;
 
-        await server.WaitAssertion(() =>
+        Traitor[] GetOffered()
         {
-            server.CfgMan.SetCVar(CCCVars.ContractorOfferDuration, 7f);
-            buyer = SpawnTraitor(entMan, testMap.GridCoords, 100);
-            waiting = SpawnTraitor(entMan, testMap.GridCoords, 100);
+            return traitors.Where(t => GetOffer(entMan, t) != null).ToArray();
+        }
 
-            Buy(entMan, buyer, "UplinkSoapSyndie");
-            Assert.That(entMan.GetComponent<StoreComponent>(buyer.Uplink).Balance[Telecrystal].Int(), Is.LessThan(100));
-            Assert.That(GetOffer(entMan, buyer), Is.Null);
-            Assert.That(GetOffer(entMan, waiting), Is.Not.Null);
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(CCCVars.ContractorMinTargets, 0);
+            server.CfgMan.SetCVar(CCCVars.ContractorMaxPerRound, 1);
+            server.CfgMan.SetCVar(CCCVars.ContractorOfferDuration, 8f);
+
+            for (var i = 0; i < 4; i++)
+            {
+                traitors.Add(SpawnTraitor(entMan, testMap.GridCoords, 100));
+            }
+
+            // Spent something before the offers were made.
+            spender = traitors[0];
+            Buy(entMan, spender, "UplinkSoapSyndie");
+            Assert.That(entMan.GetComponent<StoreComponent>(spender.Uplink).Balance[Telecrystal].Int(), Is.LessThan(100));
         });
+        await WaitForOffers(server);
 
-        await server.WaitRunTicks(server.Timing.TickRate * 6);
-        await server.WaitAssertion(() => Assert.That(GetOffer(entMan, waiting), Is.Not.Null));
-
-        await server.WaitRunTicks(server.Timing.TickRate * 2);
         await server.WaitAssertion(() =>
         {
-            Assert.That(GetOffer(entMan, waiting), Is.Null);
+            buyer = GetOffered().Single();
+            Assert.That(buyer, Is.Not.EqualTo(spender));
+            Buy(entMan, buyer, "UplinkSoapSyndie");
+            Assert.That(GetOffered(), Is.Empty);
+        });
+        await WaitForOffers(server, 2.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            waiting = GetOffered().Single();
+            Assert.That(waiting, Is.Not.EqualTo(spender).And.Not.EqualTo(buyer));
+        });
+        await WaitForOffers(server, 11f);
+
+        await server.WaitAssertion(() =>
+        {
+            var last = GetOffered().Single();
+            Assert.That(last, Is.Not.EqualTo(spender).And.Not.EqualTo(buyer).And.Not.EqualTo(waiting));
+        });
+        await WaitForOffers(server, 12f);
+
+        // Nobody gets the offer twice.
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(GetOffered(), Is.Empty);
             Buy(entMan, waiting, Listing);
             Assert.That(FindHubs(entMan), Is.Empty);
-        });
 
-        await server.WaitPost(() => server.CfgMan.SetCVar(CCCVars.ContractorOfferDuration, CCCVars.ContractorOfferDuration.DefaultValue));
-        await server.WaitPost(() => server.CfgMan.SetCVar(CCCVars.ContractorMinTargets, CCCVars.ContractorMinTargets.DefaultValue));
+            server.CfgMan.SetCVar(CCCVars.ContractorOfferDuration, CCCVars.ContractorOfferDuration.DefaultValue);
+            server.CfgMan.SetCVar(CCCVars.ContractorMaxPerRound, CCCVars.ContractorMaxPerRound.DefaultValue);
+            server.CfgMan.SetCVar(CCCVars.ContractorMinTargets, CCCVars.ContractorMinTargets.DefaultValue);
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -230,13 +319,20 @@ public sealed class ContractorOfferTest
         var testMap = await pair.CreateTestMap();
         await server.WaitPost(() => server.CfgMan.SetCVar(CCCVars.ContractorMinTargets, 0));
 
-        await server.WaitAssertion(() =>
+        Traitor owner = default!;
+        Traitor thief = default!;
+
+        await server.WaitPost(() =>
         {
             var setup = ContractorHubTest.CreateSetup(entMan, server.ProtoMan, testMap.Grid, 8);
             entMan.DeleteEntity(setup.Hub);
+            owner = SpawnTraitor(entMan, setup.Center, 100);
+            thief = SpawnTraitor(entMan, setup.Center, 100);
+        });
+        await WaitForOffers(server);
 
-            var owner = SpawnTraitor(entMan, setup.Center, 100);
-            var thief = SpawnTraitor(entMan, setup.Center, 100);
+        await server.WaitAssertion(() =>
+        {
             Buy(entMan, owner, Listing, thief.Body);
 
             var hub = FindHubs(entMan).Single();
@@ -329,7 +425,7 @@ public sealed class ContractorOfferTest
             entMan.System<AntagSelectionSystem>().ForceMakeAntag<TraitorRuleComponent>(pair.Player, "Traitor");
 
             // Where the uplink is depends on the preferences of the player.
-            var query = entMan.EntityQueryEnumerator<ContractorOfferComponent>();
+            var query = entMan.EntityQueryEnumerator<ContractorCandidateComponent>();
             Assert.That(query.MoveNext(out var uplink, out _));
             Assert.That(entMan.GetComponent<StoreComponent>(uplink).AccountOwner, Is.EqualTo(player.Mind));
             player = player with { Uplink = uplink };
@@ -337,14 +433,13 @@ public sealed class ContractorOfferTest
             var ui = entMan.System<SharedUserInterfaceSystem>();
             Assert.That(ui.TryOpenUi(uplink, StoreUiKey.Key, player.Body));
             entMan.System<StoreSystem>().UpdateUserInterface(player.Body, uplink);
-            Assert.That(GetOffer(entMan, player), Is.Not.Null);
+            Assert.That(GetOffer(entMan, player), Is.Null);
         });
 
-        // Long enough for the message about the offer.
-        await pair.RunSeconds(6);
+        await pair.RunSeconds(7.5f);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.GetComponent<ContractorOfferComponent>(player.Uplink).NotifyTime, Is.Null);
+            Assert.That(GetOffer(entMan, player), Is.Not.Null);
             Buy(entMan, player, Listing);
             Assert.That(entMan.System<ContractorRoleSystem>().IsContractor(player.Mind));
         });

@@ -13,6 +13,8 @@ using Content.Shared.Database;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Roles.Components;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
@@ -21,12 +23,14 @@ using Robust.Shared.Audio;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._CorvaxGoob.Contractor.Systems;
 
 /// <summary>
-/// Offers traitors to become contractors in exchange for everything on their untouched uplink.
+/// Offers random traitors to become contractors in exchange for everything on their untouched uplink.
+/// Those who refuse or buy something else lose the offer to another traitor.
 /// </summary>
 public sealed partial class ContractorOfferSystem : EntitySystem
 {
@@ -34,9 +38,11 @@ public sealed partial class ContractorOfferSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private ContractorHubSystem _hub = default!;
     [Dependency] private ContractorRoleSystem _contractor = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private RoleSystem _role = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -51,13 +57,16 @@ public sealed partial class ContractorOfferSystem : EntitySystem
     private static readonly SoundSpecifier OfferSound = new SoundPathSpecifier("/Audio/Machines/twobeep.ogg");
 
     /// <summary>
-    /// Gives the traitor time to read their briefing before they are told about the offer.
+    /// Gives all traitors of the round time to appear, and to read their briefing before they are told about the offer.
     /// </summary>
-    private static readonly TimeSpan NotifyDelay = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReadyDelay = TimeSpan.FromSeconds(5);
+
+    private static readonly TimeSpan UpdateDelay = TimeSpan.FromSeconds(2);
 
     private int _maxContractors;
     private int _minTargets;
     private TimeSpan _offerDuration;
+    private TimeSpan _nextUpdate;
 
     public override void Initialize()
     {
@@ -76,20 +85,87 @@ public sealed partial class ContractorOfferSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        if (_timing.CurTime < _nextUpdate)
+            return;
+
+        _nextUpdate = _timing.CurTime + UpdateDelay;
+
         var expired = new List<EntityUid>();
+        var open = 0;
         var query = EntityQueryEnumerator<ContractorOfferComponent>();
         while (query.MoveNext(out var uid, out var offer))
         {
             if (_timing.CurTime >= offer.EndTime)
                 expired.Add(uid);
-            else if (_timing.CurTime >= offer.NotifyTime)
-                Notify((uid, offer));
+            else
+                open++;
         }
 
         foreach (var uid in expired)
         {
             WithdrawOffer(uid);
         }
+
+        FillVacancies(_maxContractors - _contractor.GetContractorCount() - open);
+    }
+
+    /// <summary>
+    /// Makes the offer to random traitors who did not get it before and did not buy anything.
+    /// </summary>
+    private void FillVacancies(int vacancies)
+    {
+        if (vacancies <= 0)
+            return;
+
+        var candidates = new List<Entity<ContractorCandidateComponent, StoreComponent>>();
+        var query = EntityQueryEnumerator<ContractorCandidateComponent, StoreComponent>();
+        while (query.MoveNext(out var uid, out var candidate, out var store))
+        {
+            if (_timing.CurTime >= candidate.ReadyTime)
+                candidates.Add((uid, candidate, store));
+        }
+
+        _random.Shuffle(candidates);
+
+        foreach (var candidate in candidates)
+        {
+            if (!TryMakeOffer(candidate))
+                continue;
+
+            vacancies--;
+            if (vacancies <= 0)
+                return;
+        }
+    }
+
+    private bool TryMakeOffer(Entity<ContractorCandidateComponent, StoreComponent> ent)
+    {
+        var price = ent.Comp1.StartingBalance;
+
+        // Those who cannot be hired now stay candidates, because this can change.
+        if (ent.Comp2.AccountOwner is not { } mind
+            || !_role.MindHasRole<TraitorRoleComponent>(mind)
+            || _contractor.IsContractor(mind)
+            || CompOrNull<MindComponent>(mind)?.OwnedEntity is not { } body
+            || !HasComp<MobStateComponent>(body)
+            || _mobState.IsDead(body)
+            || !ent.Comp2.Balance.TryGetValue(Currency, out var balance)
+            || balance < price
+            || _hub.CountPossibleTargets(Hub, mind) < _minTargets)
+            return false;
+
+        SetPrice(ent.Comp2, price);
+        RemComp<ContractorCandidateComponent>(ent);
+
+        var offer = EnsureComp<ContractorOfferComponent>(ent);
+        offer.EndTime = _timing.CurTime + _offerDuration;
+
+        UpdateStoreUi(ent);
+
+        var minutes = (int) Math.Ceiling(_offerDuration.TotalMinutes);
+        _antag.SendBriefing(body, Loc.GetString(OfferMessage, ("minutes", minutes)), Color.Crimson, OfferSound);
+        _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(body):player} was offered to become a contractor");
+        return true;
     }
 
     private void OnStoreInitialized(ref StoreInitializedEvent args)
@@ -97,19 +173,14 @@ public sealed partial class ContractorOfferSystem : EntitySystem
         // Uplink radios do not belong to anyone.
         if (!HasComp<MindComponent>(args.TargetUser)
             || !_role.MindHasRole<TraitorRoleComponent>(args.TargetUser)
-            || _contractor.IsContractor(args.TargetUser)
-            || _contractor.GetContractorCount() >= _maxContractors
             || !TryComp<StoreComponent>(args.Store, out var store)
             || !store.Balance.TryGetValue(Currency, out var balance)
-            || balance <= FixedPoint2.Zero
-            || _hub.CountPossibleTargets(Hub, args.TargetUser) < _minTargets)
+            || balance <= FixedPoint2.Zero)
             return;
 
-        SetPrice(store, balance);
-
-        var offer = EnsureComp<ContractorOfferComponent>(args.Store);
-        offer.EndTime = _timing.CurTime + _offerDuration;
-        offer.NotifyTime = _timing.CurTime + NotifyDelay;
+        var candidate = EnsureComp<ContractorCandidateComponent>(args.Store);
+        candidate.ReadyTime = _timing.CurTime + ReadyDelay;
+        candidate.StartingBalance = balance;
     }
 
     /// <summary>
@@ -123,18 +194,6 @@ public sealed partial class ContractorOfferSystem : EntitySystem
         {
             OriginalCost = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> { { Currency, price } },
         });
-    }
-
-    private void Notify(Entity<ContractorOfferComponent> ent)
-    {
-        ent.Comp.NotifyTime = null;
-
-        if (!TryComp<StoreComponent>(ent, out var store)
-            || CompOrNull<MindComponent>(store.AccountOwner)?.OwnedEntity is not { } body)
-            return;
-
-        var minutes = (int) Math.Ceiling((ent.Comp.EndTime - _timing.CurTime).TotalMinutes);
-        _antag.SendBriefing(body, Loc.GetString(OfferMessage, ("minutes", minutes)), Color.Crimson, OfferSound);
     }
 
     private void OnListingPurchased(Entity<ContractorOfferComponent> ent, ref ListingPurchasedEvent args)
@@ -161,8 +220,8 @@ public sealed partial class ContractorOfferSystem : EntitySystem
     private void OnBuyFinished(ref StoreBuyFinishedEvent args)
     {
         // The offer is only for those who did not buy anything yet.
-        if (HasComp<ContractorOfferComponent>(args.StoreUid))
-            RemComp<ContractorOfferComponent>(args.StoreUid);
+        RemComp<ContractorCandidateComponent>(args.StoreUid);
+        RemComp<ContractorOfferComponent>(args.StoreUid);
 
         if (args.PurchasedItem.ID != Listing || _contractor.GetContractorCount() < _maxContractors)
             return;
@@ -183,7 +242,11 @@ public sealed partial class ContractorOfferSystem : EntitySystem
     private void WithdrawOffer(EntityUid store)
     {
         RemComp<ContractorOfferComponent>(store);
+        UpdateStoreUi(store);
+    }
 
+    private void UpdateStoreUi(EntityUid store)
+    {
         foreach (var actor in _ui.GetActors(store, StoreUiKey.Key).ToArray())
         {
             _store.UpdateUserInterface(actor, store);

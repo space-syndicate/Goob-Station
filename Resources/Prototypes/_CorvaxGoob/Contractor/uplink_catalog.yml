@@ -13,7 +13,7 @@
   cost:
     Telecrystal: 100
   categories:
-  - UplinkAllies
+  - UplinkJob
   conditions:
   - !type:ContractorOfferCondition
   - !type:ListingLimitedStockCondition

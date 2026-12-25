@@ -219,7 +219,8 @@ public sealed class CCCVars
         CVarDef.Create("contractor.min_targets", 10, CVar.SERVERONLY);
 
     /// <summary>
-    ///     Сколько секунд у предателя есть после получения аплинка, чтобы стать контрактником.
+    ///     Сколько секунд у предателя есть после получения предложения, чтобы стать контрактником.
+    ///     Потом оно переходит другому предателю, который ничего не купил.
     /// </summary>
     public static readonly CVarDef<float> ContractorOfferDuration =
         CVarDef.Create("contractor.offer_duration", 600f, CVar.SERVERONLY);
