@@ -23,22 +23,10 @@ public sealed partial class ContractorNewsComponent : Component
     public EntityUid? Hub;
 
     /// <summary>
-    /// Initials of the target. The full name is not published.
+    /// The completed contract. The hub can be gone by the time of the return, so it is kept here.
     /// </summary>
     [DataField]
-    public string Initials = string.Empty;
-
-    /// <summary>
-    /// Localized job title of the target.
-    /// </summary>
-    [DataField]
-    public string Job = string.Empty;
-
-    /// <summary>
-    /// Why the Syndicate wanted the target.
-    /// </summary>
-    [DataField]
-    public LocId? Reason;
+    public ContractorContract Contract = new();
 
     /// <summary>
     /// Whether the target is back and the story is out.

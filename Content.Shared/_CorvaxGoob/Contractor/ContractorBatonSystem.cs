@@ -27,19 +27,6 @@ public sealed partial class ContractorBatonSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
-    private static readonly LocId Installed = "contractor-baton-popup-installed";
-    private static readonly LocId InstalledCuffs = "contractor-baton-popup-installed-cuffs";
-    private static readonly LocId Removed = "contractor-baton-popup-removed";
-    private static readonly LocId AlreadyInstalled = "contractor-baton-popup-already-installed";
-    private static readonly LocId NoCuffsUpgrade = "contractor-baton-popup-no-cuffs-upgrade";
-    private static readonly LocId CuffsFull = "contractor-baton-popup-cuffs-full";
-    private static readonly LocId CuffsLoaded = "contractor-baton-popup-cuffs-loaded";
-    private static readonly LocId ExamineRemove = "contractor-baton-examine-remove";
-    private static readonly LocId ExamineCuffs = "contractor-baton-examine-cuffs";
-    private static readonly LocId ExamineMute = "contractor-baton-examine-mute";
-    private static readonly LocId ExamineFocus = "contractor-baton-examine-focus";
-    private static readonly LocId ExamineAntidrop = "contractor-baton-examine-antidrop";
-
     public override void Initialize()
     {
         base.Initialize();
@@ -66,7 +53,7 @@ public sealed partial class ContractorBatonSystem : EntitySystem
     [PublicAPI]
     public BaseContainer GetCuffs(Entity<ContractorBatonComponent> ent)
     {
-        return _container.EnsureContainer<Container>(ent, ContractorBatonComponent.CuffsContainer);
+        return _container.GetContainer(ent, ContractorBatonComponent.CuffsContainer);
     }
 
     private void OnInit(Entity<ContractorBatonComponent> ent, ref ComponentInit args)
@@ -96,20 +83,18 @@ public sealed partial class ContractorBatonSystem : EntitySystem
     {
         if (HasUpgrade(ent, upgrade.Comp.Upgrade))
         {
-            _popup.PopupClient(Loc.GetString(AlreadyInstalled), ent, user);
+            _popup.PopupClient(Loc.GetString("contractor-baton-popup-already-installed"), ent, user);
             return;
         }
 
-        var container = _container.EnsureContainer<Container>(ent, ContractorBatonComponent.UpgradesContainer);
+        var container = _container.GetContainer(ent, ContractorBatonComponent.UpgradesContainer);
         if (!_container.Insert(upgrade.Owner, container))
             return;
 
-        ent.Comp.Upgrades |= upgrade.Comp.Upgrade;
-        Dirty(ent);
-        UpdateVisuals(ent);
+        SetUpgrades(ent, ent.Comp.Upgrades | upgrade.Comp.Upgrade);
 
         // This one does nothing until it is loaded.
-        var message = upgrade.Comp.Upgrade == ContractorBatonUpgrades.Cuffs ? InstalledCuffs : Installed;
+        var message = upgrade.Comp.Upgrade == ContractorBatonUpgrades.Cuffs ? "contractor-baton-popup-installed-cuffs" : "contractor-baton-popup-installed";
         _popup.PopupClient(Loc.GetString(message), ent, user);
     }
 
@@ -119,7 +104,7 @@ public sealed partial class ContractorBatonSystem : EntitySystem
             return;
 
         var user = args.User;
-        var container = _container.EnsureContainer<Container>(ent, ContractorBatonComponent.UpgradesContainer);
+        var container = _container.GetContainer(ent, ContractorBatonComponent.UpgradesContainer);
         foreach (var uid in container.ContainedEntities)
         {
             if (!TryComp<ContractorBatonUpgradeComponent>(uid, out var upgrade))
@@ -137,24 +122,25 @@ public sealed partial class ContractorBatonSystem : EntitySystem
 
     private void RemoveUpgrade(Entity<ContractorBatonComponent> ent, Entity<ContractorBatonUpgradeComponent> upgrade, EntityUid user)
     {
-        var container = _container.EnsureContainer<Container>(ent, ContractorBatonComponent.UpgradesContainer);
+        var container = _container.GetContainer(ent, ContractorBatonComponent.UpgradesContainer);
         if (!container.Contains(upgrade) || !_container.Remove(upgrade.Owner, container))
             return;
 
-        ent.Comp.Upgrades &= ~upgrade.Comp.Upgrade;
-        Dirty(ent);
-        UpdateVisuals(ent);
+        SetUpgrades(ent, ent.Comp.Upgrades & ~upgrade.Comp.Upgrade);
 
         // The restraints cannot be used without the upgrade.
         if (upgrade.Comp.Upgrade == ContractorBatonUpgrades.Cuffs)
             _container.EmptyContainer(GetCuffs(ent), destination: Transform(user).Coordinates);
 
         _hands.PickupOrDrop(user, upgrade);
-        _popup.PopupClient(Loc.GetString(Removed), ent, user);
+        _popup.PopupClient(Loc.GetString("contractor-baton-popup-removed"), ent, user);
     }
 
-    private void UpdateVisuals(Entity<ContractorBatonComponent> ent)
+    private void SetUpgrades(Entity<ContractorBatonComponent> ent, ContractorBatonUpgrades upgrades)
     {
+        ent.Comp.Upgrades = upgrades;
+        Dirty(ent);
+
         _appearance.SetData(ent, ContractorBatonVisuals.Cuffs, HasUpgrade(ent, ContractorBatonUpgrades.Cuffs));
         _appearance.SetData(ent, ContractorBatonVisuals.Mute, HasUpgrade(ent, ContractorBatonUpgrades.Mute));
         _appearance.SetData(ent, ContractorBatonVisuals.Focus, HasUpgrade(ent, ContractorBatonUpgrades.Focus));
@@ -165,19 +151,19 @@ public sealed partial class ContractorBatonSystem : EntitySystem
     {
         if (!HasUpgrade(ent, ContractorBatonUpgrades.Cuffs))
         {
-            _popup.PopupClient(Loc.GetString(NoCuffsUpgrade), ent, user);
+            _popup.PopupClient(Loc.GetString("contractor-baton-popup-no-cuffs-upgrade"), ent, user);
             return;
         }
 
         var container = GetCuffs(ent);
         if (container.Count >= ent.Comp.MaxCuffs)
         {
-            _popup.PopupClient(Loc.GetString(CuffsFull), ent, user);
+            _popup.PopupClient(Loc.GetString("contractor-baton-popup-cuffs-full"), ent, user);
             return;
         }
 
         if (_container.Insert(cuffs, container))
-            _popup.PopupClient(Loc.GetString(CuffsLoaded, ("count", container.Count), ("max", ent.Comp.MaxCuffs)), ent, user);
+            _popup.PopupClient(Loc.GetString("contractor-baton-popup-cuffs-loaded", ("count", container.Count), ("max", ent.Comp.MaxCuffs)), ent, user);
     }
 
     private void OnExamined(Entity<ContractorBatonComponent> ent, ref ExaminedEvent args)
@@ -188,18 +174,18 @@ public sealed partial class ContractorBatonSystem : EntitySystem
         using (args.PushGroup(nameof(ContractorBatonComponent)))
         {
             if (HasUpgrade(ent, ContractorBatonUpgrades.Cuffs))
-                args.PushMarkup(Loc.GetString(ExamineCuffs, ("count", GetCuffs(ent).Count), ("max", ent.Comp.MaxCuffs)));
+                args.PushMarkup(Loc.GetString("contractor-baton-examine-cuffs", ("count", GetCuffs(ent).Count), ("max", ent.Comp.MaxCuffs)));
 
             if (HasUpgrade(ent, ContractorBatonUpgrades.Mute))
-                args.PushMarkup(Loc.GetString(ExamineMute));
+                args.PushMarkup(Loc.GetString("contractor-baton-examine-mute"));
 
             if (HasUpgrade(ent, ContractorBatonUpgrades.Focus))
-                args.PushMarkup(Loc.GetString(ExamineFocus));
+                args.PushMarkup(Loc.GetString("contractor-baton-examine-focus"));
 
             if (HasUpgrade(ent, ContractorBatonUpgrades.Antidrop))
-                args.PushMarkup(Loc.GetString(ExamineAntidrop));
+                args.PushMarkup(Loc.GetString("contractor-baton-examine-antidrop"));
 
-            args.PushMarkup(Loc.GetString(ExamineRemove), -1);
+            args.PushMarkup(Loc.GetString("contractor-baton-examine-remove"), -1);
         }
     }
 

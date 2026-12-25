@@ -32,12 +32,6 @@ public sealed partial class ContractorFlareComponent : Component
     public EntityUid? Hub;
 
     /// <summary>
-    /// The contract the extraction was called for.
-    /// </summary>
-    [DataField]
-    public int ContractId;
-
-    /// <summary>
     /// When the portal opens.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]

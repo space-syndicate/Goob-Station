@@ -121,18 +121,6 @@ public sealed partial class ContractorJailComponent : Component
     public EntityTableSelector? Souvenirs;
 
     /// <summary>
-    /// Message shown to the prisoner when they got a souvenir.
-    /// </summary>
-    [DataField]
-    public LocId SouvenirMessage = "contractor-jail-message-souvenir";
-
-    /// <summary>
-    /// Color of the messages in chat.
-    /// </summary>
-    [DataField]
-    public Color MessageColor = Color.Crimson;
-
-    /// <summary>
     /// Traces of the interrogation.
     /// </summary>
     [DataField]
@@ -181,18 +169,12 @@ public sealed partial class ContractorJailComponent : Component
     public EntityUid? JailMap;
 
     /// <summary>
-    /// Paused map that holds the belongings, so that food does not rot and grenades do not go off.
-    /// </summary>
-    [DataField]
-    public EntityUid? StorageMap;
-
-    /// <summary>
-    /// Entity on <see cref="StorageMap"/> with the containers for the belongings.
-    /// The map itself must not have them: maps are sent to every client, and those that already know the items
+    /// Entity with the containers for the belongings. Lies on its own paused map,
+    /// so that food does not rot and grenades do not go off. The map itself must not have them: maps are sent to every client, and those that already know the items
     /// fail to initialize a map that contains them.
     /// </summary>
     [DataField]
-    public EntityUid? Storage;
+    public EntityUid Storage;
 
     /// <summary>
     /// The prisoner and everything they were left with, including the contents of their body and clothes.

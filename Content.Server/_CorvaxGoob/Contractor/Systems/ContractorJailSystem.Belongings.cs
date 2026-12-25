@@ -87,20 +87,15 @@ public sealed partial class ContractorJailSystem
     /// </summary>
     private void ConfiscateBelongings(Entity<ContractorJailComponent> ent, EntityUid body)
     {
-        if (ent.Comp.Storage is not { } storage)
-            return;
-
-        var belongings = _container.EnsureContainer<Container>(storage, BelongingsContainer);
-        Strip(ent, body, item => StoreItem(ent, item, belongings));
+        Strip(ent, body, item => StoreItem(ent, item));
 
         if (!TryComp<ImplantedComponent>(body, out var implanted))
             return;
 
-        var implants = _container.EnsureContainer<Container>(storage, ImplantsContainer);
         foreach (var implant in implanted.ImplantContainer.ContainedEntities.ToArray())
         {
             if (Prototype(implant) is { } proto && ent.Comp.ConfiscatedImplants.Contains(proto.ID))
-                StoreImplant(ent, implant, implanted.ImplantContainer, implants, belongings);
+                StoreImplant(ent, implant, implanted.ImplantContainer);
         }
     }
 
@@ -192,7 +187,7 @@ public sealed partial class ContractorJailSystem
         return slot.DependsOn != null || slot.DependsOnAll != null || slot.DependsOnAny != null ? 1 : 2;
     }
 
-    private void StoreItem(Entity<ContractorJailComponent> ent, EntityUid item, BaseContainer belongings)
+    private void StoreItem(Entity<ContractorJailComponent> ent, EntityUid item)
     {
         if (MustStay(item))
         {
@@ -201,23 +196,19 @@ public sealed partial class ContractorJailSystem
         }
 
         ReleaseContents(ent, item);
-        if (!_container.Insert(item, belongings, force: true))
+        if (!_container.Insert(item, _container.GetContainer(ent.Comp.Storage, BelongingsContainer), force: true))
             Log.Error($"Failed to store {ToPrettyString(item)}.");
     }
 
-    private void StoreImplant(
-        Entity<ContractorJailComponent> ent,
-        EntityUid implant,
-        BaseContainer from,
-        BaseContainer to,
-        BaseContainer belongings)
+    private void StoreImplant(Entity<ContractorJailComponent> ent, EntityUid implant, BaseContainer from)
     {
         ReleaseContents(ent, implant);
 
         // A storage implant drops its contents when it is removed, so remember where everything was.
         var contents = TryComp<StorageComponent>(implant, out var storage) ? storage.StoredItems.ToArray() : [];
 
-        if (!_container.Remove(implant, from, force: true) || !_container.Insert(implant, to, force: true))
+        var implants = _container.GetContainer(ent.Comp.Storage, ImplantsContainer);
+        if (!_container.Remove(implant, from, force: true) || !_container.Insert(implant, implants, force: true))
         {
             Log.Error($"Failed to store {ToPrettyString(implant)}.");
             return;
@@ -230,7 +221,7 @@ public sealed partial class ContractorJailSystem
                 continue;
 
             _container.TryRemoveFromContainer(item, force: true);
-            StoreItem(ent, item, belongings);
+            StoreItem(ent, item);
         }
     }
 
@@ -264,38 +255,18 @@ public sealed partial class ContractorJailSystem
                || TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind;
     }
 
-    private void RestoreImplants(Entity<ContractorJailComponent> ent, EntityUid body)
-    {
-        if (ent.Comp.Storage is not { } storage
-            || !_container.TryGetContainer(storage, ImplantsContainer, out var implants))
-            return;
-
-        foreach (var implant in implants.ContainedEntities.ToArray())
-        {
-            _implant.ForceImplant(body, implant);
-        }
-    }
-
     /// <summary>
     /// Moves everything the prisoner had to the closet, including what they lost in the jail.
     /// </summary>
     private void ReturnBelongings(Entity<ContractorJailComponent> ent, EntityUid? prisoner, EntityUid closet)
     {
-        var items = new List<EntityUid>();
-
-        if (ent.Comp.Storage is { } storage
-            && _container.TryGetContainer(storage, BelongingsContainer, out var belongings))
-            items.AddRange(belongings.ContainedEntities);
+        var items = _container.GetContainer(ent.Comp.Storage, BelongingsContainer).ContainedEntities.ToList();
 
         // The implants are only left here if there was no body to put them back into.
-        if (ent.Comp.Storage is { } implantStorage
-            && _container.TryGetContainer(implantStorage, ImplantsContainer, out var implants))
+        foreach (var implant in _container.GetContainer(ent.Comp.Storage, ImplantsContainer).ContainedEntities)
         {
-            foreach (var implant in implants.ContainedEntities)
-            {
-                if (TryComp<StorageComponent>(implant, out var hidden))
-                    items.AddRange(hidden.StoredItems.Keys);
-            }
+            if (TryComp<StorageComponent>(implant, out var hidden))
+                items.AddRange(hidden.StoredItems.Keys);
         }
 
         // Clothes that were taken off, severed limbs and so on.

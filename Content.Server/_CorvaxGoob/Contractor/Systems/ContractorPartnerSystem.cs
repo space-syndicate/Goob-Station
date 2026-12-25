@@ -17,9 +17,6 @@ public sealed partial class ContractorPartnerSystem : EntitySystem
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private SharedMindSystem _mind = default!;
 
-    private static readonly LocId Briefing = "contractor-partner-briefing";
-    private static readonly LocId BriefingUnknown = "contractor-partner-briefing-unknown";
-
     public override void Initialize()
     {
         base.Initialize();
@@ -49,9 +46,9 @@ public sealed partial class ContractorPartnerSystem : EntitySystem
         ent.Comp.Briefed = true;
 
         var briefing = TryComp<MindComponent>(ent.Comp.Contractor, out var mind) && mind.CharacterName is { } name
-            ? Loc.GetString(Briefing, ("name", name))
-            : Loc.GetString(BriefingUnknown);
+            ? Loc.GetString("contractor-partner-briefing", ("name", name))
+            : Loc.GetString("contractor-partner-briefing-unknown");
 
-        _antag.SendBriefing(args.Player, briefing, ent.Comp.MessageColor, null);
+        _antag.SendBriefing(args.Player, briefing, Color.Crimson, null);
     }
 }

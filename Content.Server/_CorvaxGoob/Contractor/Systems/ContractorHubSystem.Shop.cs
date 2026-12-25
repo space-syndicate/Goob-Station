@@ -18,10 +18,6 @@ public sealed partial class ContractorHubSystem
 {
     [Dependency] private GameTicker _ticker = default!;
 
-    private static readonly LocId RerollDone = "contractor-shop-message-reroll";
-    private static readonly LocId RerollFailed = "contractor-shop-message-reroll-failed";
-    private static readonly LocId SupportFailed = "contractor-shop-message-support-failed";
-
     private void InitializeShop()
     {
         SubscribeLocalEvent<ContractorHubComponent, GotUnequippedHandEvent>(OnUnequippedHand);
@@ -60,19 +56,19 @@ public sealed partial class ContractorHubSystem
         switch (args.PurchasedItem.ProductEvent)
         {
             case ContractorRerollEvent:
-                var changed = RerollContracts(ent.AsNullable());
+                var changed = RerollContracts(ent);
                 if (changed == 0)
                     Refund(ent, args.PurchasedItem);
 
                 NotifyOwner(ent,
-                    Loc.GetString(changed > 0 ? RerollDone : RerollFailed, ("count", changed)),
+                    Loc.GetString(changed > 0 ? "contractor-shop-message-reroll" : "contractor-shop-message-reroll-failed", ("count", changed)),
                     changed > 0 ? ent.Comp.ConfirmSound : ent.Comp.DenySound);
                 break;
             case ContractorSupportEvent support:
                 if (!TryCallSupport(args.PurchasedItem.ID, support))
                 {
                     Refund(ent, args.PurchasedItem);
-                    NotifyOwner(ent, Loc.GetString(SupportFailed), ent.Comp.DenySound);
+                    NotifyOwner(ent, Loc.GetString("contractor-shop-message-support-failed"), ent.Comp.DenySound);
                 }
 
                 break;
@@ -86,19 +82,17 @@ public sealed partial class ContractorHubSystem
     /// Replaces the targets and the zones of all contracts that were not accepted yet. The rewards stay the same.
     /// </summary>
     /// <returns>Number of replaced contracts.</returns>
-    [PublicAPI]
-    public int RerollContracts(Entity<ContractorHubComponent?> ent)
+    private int RerollContracts(Entity<ContractorHubComponent> ent)
     {
-        if (!Resolve(ent, ref ent.Comp) || ent.Comp.Owner is not { } owner)
+        if (ent.Comp.Owner is not { } owner)
             return 0;
 
-        var hub = new Entity<ContractorHubComponent>(ent, ent.Comp);
         var replaced = new List<EntityUid>();
         var changed = 0;
-        foreach (var contract in hub.Comp.Contracts)
+        foreach (var contract in ent.Comp.Contracts)
         {
             var target = contract.TargetMind;
-            if (contract.Status != ContractorContractStatus.Available || !TryWriteContract(hub, contract, owner))
+            if (contract.Status != ContractorContractStatus.Available || !TryWriteContract(ent, contract, owner))
                 continue;
 
             changed++;
@@ -107,9 +101,7 @@ public sealed partial class ContractorHubSystem
         }
 
         // Nobody touched them, so they can be offered again, but not right now.
-        hub.Comp.UsedTargets.ExceptWith(replaced);
-
-        UpdateUi(hub);
+        ent.Comp.UsedTargets.ExceptWith(replaced);
         return changed;
     }
 

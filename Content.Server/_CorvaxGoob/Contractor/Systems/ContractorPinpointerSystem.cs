@@ -26,8 +26,6 @@ public sealed partial class ContractorPinpointerSystem : EntitySystem
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private TransformSystem _transform = default!;
 
-    private static readonly LocId NotOwner = "contractor-pinpointer-popup-not-owner";
-
     public override void Initialize()
     {
         base.Initialize();
@@ -75,7 +73,7 @@ public sealed partial class ContractorPinpointerSystem : EntitySystem
         }
 
         args.Handled = true;
-        _popup.PopupEntity(Loc.GetString(NotOwner), ent, args.User);
+        _popup.PopupEntity(Loc.GetString("contractor-pinpointer-popup-not-owner"), ent, args.User);
     }
 
     private void OnEquippedHand(Entity<ContractorPinpointerComponent> ent, ref GotEquippedHandEvent args)

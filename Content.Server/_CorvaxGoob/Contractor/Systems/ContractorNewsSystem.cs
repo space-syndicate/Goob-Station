@@ -16,12 +16,6 @@ public sealed partial class ContractorNewsSystem : EntitySystem
     [Dependency] private ContractorHubSystem _hub = default!;
     [Dependency] private NewsSystem _news = default!;
 
-    private static readonly LocId Author = "contractor-news-author";
-    private static readonly LocId KidnappingTitle = "contractor-news-kidnapping-title";
-    private static readonly LocId KidnappingContent = "contractor-news-kidnapping-content";
-    private static readonly LocId ResignationTitle = "contractor-news-resignation-title";
-    private static readonly LocId ResignationContent = "contractor-news-resignation-content";
-
     public override void Initialize()
     {
         base.Initialize();
@@ -39,20 +33,16 @@ public sealed partial class ContractorNewsSystem : EntitySystem
     [PublicAPI]
     public void PrepareStory(EntityUid jail, EntityUid hub, EntityUid? station, ContractorContract contract)
     {
-        // The contract can be gone by the time of the return, so everything is copied.
         var news = EnsureComp<ContractorNewsComponent>(jail);
         news.Station = station;
         news.Hub = hub;
-        news.Initials = GetInitials(contract.TargetName);
-        news.Job = contract.TargetJob;
-        news.Reason = contract.Reason;
+        news.Contract = contract;
     }
 
     /// <summary>
     /// Shortens a name to its initials, for example "Urist McHands" to "U. M.".
     /// </summary>
-    [PublicAPI]
-    public static string GetInitials(string name)
+    private static string GetInitials(string name)
     {
         var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return string.Join(' ', words.Select(word => $"{word.EnumerateRunes().First()}."));
@@ -66,14 +56,14 @@ public sealed partial class ContractorNewsSystem : EntitySystem
 
         // Articles support markup, but names must not.
         var stationName = FormattedMessage.EscapeText(Name(station));
-        var reason = ent.Comp.Reason is { } reasonId ? Loc.GetString(reasonId) : string.Empty;
+        var reason = ent.Comp.Contract.Reason is { } reasonId ? Loc.GetString(reasonId) : string.Empty;
 
         Publish(station,
-            KidnappingTitle,
-            Loc.GetString(KidnappingContent,
+            "contractor-news-kidnapping-title",
+            Loc.GetString("contractor-news-kidnapping-content",
                 ("station", stationName),
-                ("job", FormattedMessage.EscapeText(ent.Comp.Job)),
-                ("initials", FormattedMessage.EscapeText(ent.Comp.Initials)),
+                ("job", FormattedMessage.EscapeText(ent.Comp.Contract.TargetJob)),
+                ("initials", FormattedMessage.EscapeText(GetInitials(ent.Comp.Contract.TargetName))),
                 ("reason", FormattedMessage.EscapeText(reason))));
 
         if (ent.Comp.Hub is not { } hub || TerminatingOrDeleted(hub) || !_hub.HasCompletedAllContracts(hub) || HasPendingStories(hub))
@@ -84,7 +74,7 @@ public sealed partial class ContractorNewsSystem : EntitySystem
             return;
 
         stationNews.ResignationPublished = true;
-        Publish(station, ResignationTitle, Loc.GetString(ResignationContent, ("station", stationName)));
+        Publish(station, "contractor-news-resignation-title", Loc.GetString("contractor-news-resignation-content", ("station", stationName)));
     }
 
     /// <summary>
@@ -105,6 +95,6 @@ public sealed partial class ContractorNewsSystem : EntitySystem
     private void Publish(EntityUid station, LocId title, string content)
     {
         // Does nothing on stations without a news network.
-        _news.TryAddNews(station, Loc.GetString(title), content, out _, Loc.GetString(Author));
+        _news.TryAddNews(station, Loc.GetString(title), content, out _, Loc.GetString("contractor-news-author"));
     }
 }

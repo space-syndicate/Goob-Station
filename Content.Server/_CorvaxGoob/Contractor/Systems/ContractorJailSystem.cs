@@ -89,7 +89,7 @@ public sealed partial class ContractorJailSystem : EntitySystem
                 if (_timing.CurTime >= cleanupTime)
                 {
                     QueueDel(jail.JailMap);
-                    QueueDel(jail.StorageMap);
+                    QueueDel(Transform(jail.Storage).MapUid);
                     QueueDel(uid);
                 }
 
@@ -207,8 +207,9 @@ public sealed partial class ContractorJailSystem : EntitySystem
         _map.SetPaused(storageMap, true);
 
         ent.Comp.JailMap = map.Value;
-        ent.Comp.StorageMap = storageMap;
         ent.Comp.Storage = Spawn(null, new EntityCoordinates(storageMap, Vector2.Zero));
+        _container.EnsureContainer<Container>(ent.Comp.Storage, BelongingsContainer);
+        _container.EnsureContainer<Container>(ent.Comp.Storage, ImplantsContainer);
         cell = new EntityCoordinates(grid, grid.Comp.LocalAABB.Center);
         return true;
     }
@@ -233,14 +234,13 @@ public sealed partial class ContractorJailSystem : EntitySystem
 
         ent.Comp.NextMessage++;
         if (ent.Comp.Prisoner is { } prisoner && !TerminatingOrDeleted(prisoner))
-            _antag.SendBriefing(prisoner, Loc.GetString(message.Text), ent.Comp.MessageColor, null);
+            _antag.SendBriefing(prisoner, Loc.GetString(message.Text), Color.Crimson, null);
     }
 
     /// <summary>
     /// Returns the prisoner and their belongings to the station and removes the jail.
     /// </summary>
-    /// <returns>False if there is nowhere to return them to. Another attempt is made later.</returns>
-    private bool TryReturn(Entity<ContractorJailComponent> ent)
+    private void TryReturn(Entity<ContractorJailComponent> ent)
     {
         // Set first, so that an error does not repeat every tick.
         ent.Comp.ReturnTime = _timing.CurTime + ent.Comp.ReturnRetryDelay;
@@ -249,7 +249,7 @@ public sealed partial class ContractorJailSystem : EntitySystem
         if (!TryGetReturnCoordinates(ent, out var coordinates))
         {
             Log.Warning($"Found no place to return {ToPrettyString(ent.Comp.Prisoner)} to.");
-            return false;
+            return;
         }
 
         // The prisoner could have been gibbed or found a way out. They are left alone in this case.
@@ -258,7 +258,11 @@ public sealed partial class ContractorJailSystem : EntitySystem
         {
             RemComp<ContractorPrisonerComponent>(body);
             RemComp<BlockTeleportComponent>(body);
-            RestoreImplants(ent, body);
+
+            foreach (var implant in _container.GetContainer(ent.Comp.Storage, ImplantsContainer).ContainedEntities.ToArray())
+            {
+                _implant.ForceImplant(body, implant);
+            }
 
             if (Transform(body).MapUid == ent.Comp.JailMap)
                 prisoner = body;
@@ -297,18 +301,14 @@ public sealed partial class ContractorJailSystem : EntitySystem
             Injure(ent, prisoner.Value);
             _stun.TryUpdateParalyzeDuration(prisoner.Value, ent.Comp.ReturnParalyzeTime);
             _statusEffects.TryAddStatusEffectDuration(prisoner.Value, Dizziness, ent.Comp.ReturnDizzinessTime);
-            _antag.SendBriefing(prisoner.Value,
-                Loc.GetString(ent.Comp.ReturnMessage),
-                ent.Comp.MessageColor,
-                null);
+            _antag.SendBriefing(prisoner.Value, Loc.GetString(ent.Comp.ReturnMessage), Color.Crimson, null);
 
             if (hasSouvenir)
-                _antag.SendBriefing(prisoner.Value, Loc.GetString(ent.Comp.SouvenirMessage), ent.Comp.MessageColor, null);
+                _antag.SendBriefing(prisoner.Value, Loc.GetString("contractor-jail-message-souvenir"), Color.Crimson, null);
         }
 
         var ev = new ContractorPrisonerReturnedEvent(prisoner);
         RaiseLocalEvent(ent, ref ev);
-        return true;
     }
 
     private bool TryLeaveSouvenir(Entity<ContractorJailComponent> ent, EntityUid closet)

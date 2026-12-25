@@ -13,9 +13,6 @@ namespace Content.Server._CorvaxGoob.Contractor.Systems;
 
 public sealed partial class ContractorHubSystem
 {
-    private static readonly LocId AccessDenied = "contractor-hub-ui-access-denied";
-    private static readonly LocId TargetLost = "contractor-hub-popup-target-lost";
-    private static readonly LocId TargetDestroyed = "contractor-hub-popup-target-destroyed";
 
     private void InitializeUi()
     {
@@ -34,19 +31,14 @@ public sealed partial class ContractorHubSystem
     private void OnRequestUpdate(Entity<ContractorHubComponent> ent, ref ContractorHubRequestUpdateMessage args)
     {
         // A new hub belongs to the traitor who bought it, or to the first one who logs in.
-        if (ent.Comp.Owner == null
-            && _mind.TryGetMind(args.Actor, out var mind, out _)
-            && (ent.Comp.ReservedFor == null || ent.Comp.ReservedFor == mind)
+        if (_mind.TryGetMind(args.Actor, out var mind, out _)
             && _role.MindHasRole<TraitorRoleComponent>(mind))
             TrySetupHub(ent.AsNullable(), mind);
 
-        if (!IsOwner(ent, args.Actor))
-        {
-            SendUnavailable(ent, args.Actor, AccessDenied);
-            return;
-        }
-
-        SendContracts(ent, args.Actor);
+        if (IsOwner(ent, args.Actor))
+            SendContracts(ent, args.Actor);
+        else
+            _ui.ServerSendUiMessage(ent.Owner, ContractorHubUiKey.Key, new ContractorHubUnavailableMessage(), args.Actor);
     }
 
     private void OnAccept(Entity<ContractorHubComponent> ent, ref ContractorHubAcceptMessage args)
@@ -115,17 +107,12 @@ public sealed partial class ContractorHubSystem
     private void NotifyTargetLost(Entity<ContractorHubComponent> ent, bool destroyed)
     {
         if (GetOwnerBody(ent) is { } body)
-            _popup.PopupEntity(Loc.GetString(destroyed ? TargetDestroyed : TargetLost), body, body, PopupType.LargeCaution);
+            _popup.PopupEntity(Loc.GetString(destroyed ? "contractor-hub-popup-target-destroyed" : "contractor-hub-popup-target-lost"), body, body, PopupType.LargeCaution);
     }
 
     private bool IsOwner(Entity<ContractorHubComponent> ent, EntityUid user)
     {
         return ent.Comp.Owner is { } owner && _mind.TryGetMind(user, out var mind, out _) && mind == owner;
-    }
-
-    private void SendUnavailable(Entity<ContractorHubComponent> ent, EntityUid user, LocId reason)
-    {
-        _ui.ServerSendUiMessage(ent.Owner, ContractorHubUiKey.Key, new ContractorHubUnavailableMessage(reason), user);
     }
 
     private void SendContracts(Entity<ContractorHubComponent> ent, EntityUid user)

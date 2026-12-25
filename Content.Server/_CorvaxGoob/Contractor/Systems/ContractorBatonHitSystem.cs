@@ -40,11 +40,6 @@ public sealed partial class ContractorBatonHitSystem : EntitySystem
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
 
     private static readonly ProtoId<StatusEffectPrototype> Muted = "Muted";
-    private static readonly LocId MutedUser = "contractor-baton-popup-muted-user";
-    private static readonly LocId MutedTarget = "contractor-baton-popup-muted-target";
-    private static readonly LocId NoCuffs = "contractor-baton-popup-no-cuffs";
-    private static readonly LocId CuffingUser = "contractor-baton-popup-cuffing-user";
-    private static readonly LocId CuffingTarget = "contractor-baton-popup-cuffing-target";
 
     public override void Initialize()
     {
@@ -92,9 +87,9 @@ public sealed partial class ContractorBatonHitSystem : EntitySystem
         if (!_statusEffects.TryAddStatusEffect<MutedComponent>(target, Muted, ent.Comp.MuteTime, true) || alreadyMuted)
             return;
 
-        _popup.PopupEntity(Loc.GetString(MutedTarget), target, target, PopupType.MediumCaution);
+        _popup.PopupEntity(Loc.GetString("contractor-baton-popup-muted-target"), target, target, PopupType.MediumCaution);
         if (user != target)
-            _popup.PopupEntity(Loc.GetString(MutedUser, ("target", Identity.Entity(target, EntityManager, user))), target, user);
+            _popup.PopupEntity(Loc.GetString("contractor-baton-popup-muted-user", ("target", Identity.Entity(target, EntityManager, user))), target, user);
     }
 
     private void TryStartCuffing(Entity<ContractorBatonComponent> ent, EntityUid user, EntityUid target)
@@ -105,7 +100,7 @@ public sealed partial class ContractorBatonHitSystem : EntitySystem
 
         if (cuffs.Count == 0)
         {
-            _popup.PopupEntity(Loc.GetString(NoCuffs), ent, user);
+            _popup.PopupEntity(Loc.GetString("contractor-baton-popup-no-cuffs"), ent, user);
             return;
         }
 
@@ -124,8 +119,8 @@ public sealed partial class ContractorBatonHitSystem : EntitySystem
         if (TryComp<HandcuffComponent>(cuffs.ContainedEntities[0], out var handcuff))
             _audio.PlayPvs(handcuff.StartCuffSound, target);
 
-        _popup.PopupEntity(Loc.GetString(CuffingUser, ("target", Identity.Entity(target, EntityManager, user))), target, user);
-        _popup.PopupEntity(Loc.GetString(CuffingTarget, ("user", Identity.Entity(user, EntityManager, target))),
+        _popup.PopupEntity(Loc.GetString("contractor-baton-popup-cuffing-user", ("target", Identity.Entity(target, EntityManager, user))), target, user);
+        _popup.PopupEntity(Loc.GetString("contractor-baton-popup-cuffing-target", ("user", Identity.Entity(user, EntityManager, target))),
             target,
             target,
             PopupType.LargeCaution);

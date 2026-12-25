@@ -20,9 +20,6 @@ public sealed partial class ContractorRoleSystem : EntitySystem
     [Dependency] private RoleSystem _role = default!;
 
     private static readonly EntProtoId MindRole = "MindRoleSyndicateContractor";
-    private static readonly LocId SummaryHeader = "contractor-round-end-header";
-    private static readonly LocId SummaryAlive = "contractor-round-end-alive";
-    private static readonly LocId SummaryDead = "contractor-round-end-dead";
 
     public override void Initialize()
     {
@@ -76,13 +73,13 @@ public sealed partial class ContractorRoleSystem : EntitySystem
 
         var extractions = role.Value.Comp2.Extractions;
         var text = new StringBuilder();
-        text.AppendLine(Loc.GetString(SummaryHeader,
+        text.AppendLine(Loc.GetString("contractor-round-end-header",
             ("count", extractions.Count),
             ("reward", extractions.Sum(e => e.Reward))));
 
         foreach (var extraction in extractions)
         {
-            text.AppendLine(Loc.GetString(extraction.Dead ? SummaryDead : SummaryAlive,
+            text.AppendLine(Loc.GetString(extraction.Dead ? "contractor-round-end-dead" : "contractor-round-end-alive",
                 ("target", FormattedMessage.EscapeText(extraction.TargetName)),
                 ("job", FormattedMessage.EscapeText(extraction.TargetJob)),
                 ("reward", extraction.Reward)));

@@ -76,7 +76,7 @@ public sealed partial class ContractorHubWindow : FancyWindow
             ("total", state.MaxContracts));
 
         ContractsContainer.RemoveAllChildren();
-        foreach (var contract in state.Contracts.OrderBy(c => GetSortOrder(c.Status)))
+        foreach (var contract in state.Contracts.OrderBy(c => c.Status))
         {
             var extraction = contract.Status == ContractorContractStatus.Active ? state.Extraction : null;
             var entry = new ContractorContractEntry(contract, extraction, !hasActive);
@@ -94,17 +94,5 @@ public sealed partial class ContractorHubWindow : FancyWindow
         NoticeLabel.Visible = empty;
         ContractsScroll.Visible = !empty;
         Summary.Visible = true;
-    }
-
-    private static int GetSortOrder(ContractorContractStatus status)
-    {
-        return status switch
-        {
-            ContractorContractStatus.Active => 0,
-            ContractorContractStatus.Available => 1,
-            ContractorContractStatus.Completed => 2,
-            ContractorContractStatus.Failed => 3,
-            _ => 4,
-        };
     }
 }

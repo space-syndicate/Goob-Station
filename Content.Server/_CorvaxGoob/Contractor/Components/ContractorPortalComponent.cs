@@ -30,9 +30,4 @@ public sealed partial class ContractorPortalComponent : Component
     [DataField]
     public EntityUid? Hub;
 
-    /// <summary>
-    /// The contract the portal was opened for.
-    /// </summary>
-    [DataField]
-    public int ContractId;
 }

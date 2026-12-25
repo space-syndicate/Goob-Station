@@ -11,6 +11,7 @@ using Content.Server.Roles;
 using Content.Server.Station.Systems;
 using Content.Server.Store.Systems;
 using Content.Shared._CorvaxGoob.Contractor;
+using Content.Shared.Dataset;
 using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid;
 using Content.Shared.Mind;
@@ -45,6 +46,8 @@ public sealed partial class ContractorHubSystem : EntitySystem
     [Dependency] private StoreSystem _store = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+
+    private static readonly ProtoId<LocalizedDatasetPrototype> Reasons = "ContractorReasons";
 
     public override void Initialize()
     {
@@ -96,10 +99,10 @@ public sealed partial class ContractorHubSystem : EntitySystem
     [PublicAPI]
     public bool TrySetupHub(Entity<ContractorHubComponent?> ent, EntityUid mind)
     {
-        if (!Resolve(ent, ref ent.Comp) || ent.Comp.Owner != null || !HasComp<MindComponent>(mind))
-            return false;
-
-        if (ent.Comp.ReservedFor is { } reserved && reserved != mind)
+        if (!Resolve(ent, ref ent.Comp)
+            || ent.Comp.Owner != null
+            || !HasComp<MindComponent>(mind)
+            || ent.Comp.ReservedFor is { } reserved && reserved != mind)
             return false;
 
         var hub = new Entity<ContractorHubComponent>(ent, ent.Comp);
@@ -125,8 +128,7 @@ public sealed partial class ContractorHubSystem : EntitySystem
     {
         if (!Resolve(ent, ref ent.Comp)
             || TryGetActiveContract(ent, out _)
-            || !TryGetContract(ent, contractId, out var contract)
-            || contract.Status != ContractorContractStatus.Available
+            || ent.Comp.Contracts.Find(c => c.Id == contractId) is not { Status: ContractorContractStatus.Available } contract
             || !contract.Zones.ContainsKey(difficulty))
             return false;
 
@@ -188,11 +190,7 @@ public sealed partial class ContractorHubSystem : EntitySystem
         return true;
     }
 
-    /// <summary>
-    /// Gets the contract the contractor is working on.
-    /// </summary>
-    [PublicAPI]
-    public bool TryGetActiveContract(
+    private bool TryGetActiveContract(
         Entity<ContractorHubComponent?> ent,
         [NotNullWhen(true)] out ContractorContract? contract)
     {
@@ -221,23 +219,6 @@ public sealed partial class ContractorHubSystem : EntitySystem
     }
 
     /// <summary>
-    /// Gets a contract of the hub by its id.
-    /// </summary>
-    [PublicAPI]
-    public bool TryGetContract(
-        Entity<ContractorHubComponent?> ent,
-        int contractId,
-        [NotNullWhen(true)] out ContractorContract? contract)
-    {
-        contract = null;
-        if (!Resolve(ent, ref ent.Comp))
-            return false;
-
-        contract = ent.Comp.Contracts.FirstOrDefault(c => c.Id == contractId);
-        return contract != null;
-    }
-
-    /// <summary>
     /// Whether an entity stands in the extraction zone of the active contract.
     /// </summary>
     [PublicAPI]
@@ -259,8 +240,7 @@ public sealed partial class ContractorHubSystem : EntitySystem
     /// Gets the current body of a contract's target, dead or alive.
     /// </summary>
     /// <returns>Null if the target left the round.</returns>
-    [PublicAPI]
-    public EntityUid? GetTargetBody(ContractorContract contract)
+    private EntityUid? GetTargetBody(ContractorContract contract)
     {
         // Follow the mind into a new body, for example a clone, but not into a ghost or an animal.
         if (TryComp<MindComponent>(contract.TargetMind, out var mind)
@@ -349,7 +329,12 @@ public sealed partial class ContractorHubSystem : EntitySystem
                 // Cryostorage keeps the body, so the target was not just someone who left the round.
                 var destroyed = TerminatingOrDeleted(contract.TargetBody);
                 if (destroyed)
-                    ReduceRewards(contract, ent.Comp.DestroyedTargetMultiplier);
+                {
+                    foreach (var (difficulty, reward) in contract.Rewards.ToArray())
+                    {
+                        contract.Rewards[difficulty] = (int) MathF.Ceiling(reward * ent.Comp.DestroyedTargetMultiplier);
+                    }
+                }
 
                 NotifyTargetLost(ent, destroyed);
             }
@@ -392,14 +377,6 @@ public sealed partial class ContractorHubSystem : EntitySystem
         return changed;
     }
 
-    private static void ReduceRewards(ContractorContract contract, float multiplier)
-    {
-        foreach (var (difficulty, reward) in contract.Rewards.ToArray())
-        {
-            contract.Rewards[difficulty] = (int) MathF.Ceiling(reward * multiplier);
-        }
-    }
-
     /// <summary>
     /// Fills a contract with a new target and extraction zones. Does not change it on failure.
     /// </summary>
@@ -408,46 +385,29 @@ public sealed partial class ContractorHubSystem : EntitySystem
         if (ent.Comp.Station is not { } station || TerminatingOrDeleted(station))
             return false;
 
-        var zones = PickZones(station);
-        if (zones.Count == 0 || !TryPickTarget(ent, station, owner, out var target, out var body))
-            return false;
-
-        ent.Comp.UsedTargets.Add(target.Value);
-
-        contract.Id = ent.Comp.NextContractId++;
-        contract.Status = ContractorContractStatus.Available;
-        contract.TargetMind = target.Value;
-        contract.TargetBody = body.Value;
-        contract.TargetName = target.Value.Comp.CharacterName ?? Name(body.Value);
-        contract.TargetJob = _job.MindTryGetJobName(target.Value);
-        contract.Reason = _random.Pick(_prototype.Index(ent.Comp.Reasons).Values);
-        contract.Zones = zones;
-        contract.ChosenDifficulty = null;
-        return true;
-    }
-
-    /// <summary>
-    /// Picks a living crew member of the station that was not a target of this hub yet.
-    /// </summary>
-    private bool TryPickTarget(
-        Entity<ContractorHubComponent> ent,
-        EntityUid station,
-        EntityUid owner,
-        [NotNullWhen(true)] out Entity<MindComponent>? target,
-        [NotNullWhen(true)] out EntityUid? body)
-    {
-        target = null;
-        body = null;
-
         var minds = GetPossibleTargets(owner, ent.Comp.TargetFilters, station);
         minds.RemoveWhere(mind => ent.Comp.UsedTargets.Contains(mind));
 
-        if (minds.Count == 0)
+        var zones = PickZones(station);
+        if (zones.Count == 0 || minds.Count == 0)
             return false;
 
-        target = _random.Pick(minds);
-        body = target.Value.Comp.OwnedEntity;
-        return body != null;
+        var target = _random.Pick(minds);
+        if (target.Comp.OwnedEntity is not { } body)
+            return false;
+
+        ent.Comp.UsedTargets.Add(target);
+
+        contract.Id = ent.Comp.NextContractId++;
+        contract.Status = ContractorContractStatus.Available;
+        contract.TargetMind = target;
+        contract.TargetBody = body;
+        contract.TargetName = target.Comp.CharacterName ?? Name(body);
+        contract.TargetJob = _job.MindTryGetJobName(target);
+        contract.Reason = _random.Pick(_prototype.Index(Reasons).Values);
+        contract.Zones = zones;
+        contract.ChosenDifficulty = null;
+        return true;
     }
 
     /// <summary>

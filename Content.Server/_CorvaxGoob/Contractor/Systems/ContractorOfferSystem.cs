@@ -53,7 +53,6 @@ public sealed partial class ContractorOfferSystem : EntitySystem
     private static readonly ProtoId<CurrencyPrototype> Currency = "Telecrystal";
     private static readonly EntProtoId Kit = "ClothingBackpackDuffelContractorKit";
     private static readonly EntProtoId<ContractorHubComponent> Hub = "ContractorContractUplink";
-    private static readonly LocId OfferMessage = "contractor-offer-message";
     private static readonly SoundSpecifier OfferSound = new SoundPathSpecifier("/Audio/Machines/twobeep.ogg");
 
     /// <summary>
@@ -90,20 +89,14 @@ public sealed partial class ContractorOfferSystem : EntitySystem
 
         _nextUpdate = _timing.CurTime + UpdateDelay;
 
-        var expired = new List<EntityUid>();
         var open = 0;
         var query = EntityQueryEnumerator<ContractorOfferComponent>();
         while (query.MoveNext(out var uid, out var offer))
         {
             if (_timing.CurTime >= offer.EndTime)
-                expired.Add(uid);
+                WithdrawOffer(uid);
             else
                 open++;
-        }
-
-        foreach (var uid in expired)
-        {
-            WithdrawOffer(uid);
         }
 
         FillVacancies(_maxContractors - _contractor.GetContractorCount() - open);
@@ -163,7 +156,7 @@ public sealed partial class ContractorOfferSystem : EntitySystem
         UpdateStoreUi(ent);
 
         var minutes = (int) Math.Ceiling(_offerDuration.TotalMinutes);
-        _antag.SendBriefing(body, Loc.GetString(OfferMessage, ("minutes", minutes)), Color.Crimson, OfferSound);
+        _antag.SendBriefing(body, Loc.GetString("contractor-offer-message", ("minutes", minutes)), Color.Crimson, OfferSound);
         _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(body):player} was offered to become a contractor");
         return true;
     }
@@ -226,14 +219,8 @@ public sealed partial class ContractorOfferSystem : EntitySystem
         if (args.PurchasedItem.ID != Listing || _contractor.GetContractorCount() < _maxContractors)
             return;
 
-        var offers = new List<EntityUid>();
         var query = EntityQueryEnumerator<ContractorOfferComponent>();
         while (query.MoveNext(out var uid, out _))
-        {
-            offers.Add(uid);
-        }
-
-        foreach (var uid in offers)
         {
             WithdrawOffer(uid);
         }

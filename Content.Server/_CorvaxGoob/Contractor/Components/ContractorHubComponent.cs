@@ -2,10 +2,8 @@
 
 using Content.Server._CorvaxGoob.Contractor.Systems;
 using Content.Shared._CorvaxGoob.Contractor;
-using Content.Shared.Dataset;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mind.Filters;
-using Content.Shared.Stacks;
 using Content.Shared.Store;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -75,12 +73,6 @@ public sealed partial class ContractorHubComponent : Component
     /// </summary>
     [DataField]
     public List<MindFilter> TargetFilters = new();
-
-    /// <summary>
-    /// Possible reasons for a contract.
-    /// </summary>
-    [DataField]
-    public ProtoId<LocalizedDatasetPrototype> Reasons = "ContractorReasons";
 
     /// <summary>
     /// Mind of the contractor. Null until the hub is set up.
@@ -162,12 +154,6 @@ public sealed partial class ContractorHubComponent : Component
     public EntProtoId Flare = "ContractorExtractionFlare";
 
     /// <summary>
-    /// Whether an extraction can be called while the emergency shuttle is docked or has already left.
-    /// </summary>
-    [DataField]
-    public bool AllowExtractionDuringEvacuation;
-
-    /// <summary>
     /// The flare or the portal of the current extraction.
     /// </summary>
     [DataField]
@@ -178,18 +164,6 @@ public sealed partial class ContractorHubComponent : Component
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan ExtractionEndTime;
-
-    /// <summary>
-    /// What the earned telecrystals are paid with.
-    /// </summary>
-    [DataField]
-    public ProtoId<StackPrototype> TelecrystalStack = "Telecrystal";
-
-    /// <summary>
-    /// Color of the messages from the handlers in chat.
-    /// </summary>
-    [DataField]
-    public Color MessageColor = Color.Crimson;
 
     /// <summary>
     /// Played to the contractor on good news.

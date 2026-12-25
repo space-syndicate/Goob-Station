@@ -5,25 +5,20 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._CorvaxGoob.Contractor;
 
 /// <summary>
-/// The state of a single kidnapping contract.
+/// The state of a single kidnapping contract, in the order they are shown to the contractor.
 /// </summary>
 [Serializable, NetSerializable]
 public enum ContractorContractStatus : byte
 {
     /// <summary>
-    /// The target is gone and nobody could replace them.
+    /// The contractor is working on this contract.
     /// </summary>
-    Unavailable,
+    Active,
 
     /// <summary>
     /// The contract can be accepted.
     /// </summary>
     Available,
-
-    /// <summary>
-    /// The contractor is working on this contract.
-    /// </summary>
-    Active,
 
     /// <summary>
     /// The target was extracted.
@@ -34,4 +29,9 @@ public enum ContractorContractStatus : byte
     /// The contractor gave up on the contract.
     /// </summary>
     Failed,
+
+    /// <summary>
+    /// The target is gone and nobody could replace them.
+    /// </summary>
+    Unavailable,
 }

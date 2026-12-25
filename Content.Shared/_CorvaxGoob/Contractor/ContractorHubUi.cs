@@ -17,44 +17,24 @@ public enum ContractorHubUiKey : byte
 }
 
 /// <summary>
-/// Everything a client needs to know about a single contract.
+/// Everything a client needs to know about a single contract. The zones are ordered from the easiest to the hardest.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class ContractorContractInfo(
-    int id,
-    ContractorContractStatus status,
-    string targetName,
-    string targetJob,
-    LocId? reason,
-    List<ContractorZoneInfo> zones,
-    ProtoId<ContractorDifficultyPrototype>? chosenDifficulty,
-    bool targetExtractedDead)
-{
-    public readonly int Id = id;
-    public readonly ContractorContractStatus Status = status;
-    public readonly string TargetName = targetName;
-    public readonly string TargetJob = targetJob;
-    public readonly LocId? Reason = reason;
-
-    /// <summary>
-    /// Zones to choose from, ordered from the easiest to the hardest.
-    /// </summary>
-    public readonly List<ContractorZoneInfo> Zones = zones;
-
-    public readonly ProtoId<ContractorDifficultyPrototype>? ChosenDifficulty = chosenDifficulty;
-    public readonly bool TargetExtractedDead = targetExtractedDead;
-}
+public sealed record ContractorContractInfo(
+    int Id,
+    ContractorContractStatus Status,
+    string TargetName,
+    string TargetJob,
+    LocId? Reason,
+    List<ContractorZoneInfo> Zones,
+    ProtoId<ContractorDifficultyPrototype>? ChosenDifficulty,
+    bool TargetExtractedDead);
 
 /// <summary>
 /// An extraction zone of a contract and the telecrystals it pays.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class ContractorZoneInfo(ProtoId<ContractorDifficultyPrototype> difficulty, string name, int reward)
-{
-    public readonly ProtoId<ContractorDifficultyPrototype> Difficulty = difficulty;
-    public readonly string Name = name;
-    public readonly int Reward = reward;
-}
+public sealed record ContractorZoneInfo(ProtoId<ContractorDifficultyPrototype> Difficulty, string Name, int Reward);
 
 /// <summary>
 /// Stages of the extraction of a target.
@@ -79,29 +59,14 @@ public enum ContractorExtractionPhase : byte
 }
 
 /// <summary>
-/// State of the extraction for the active contract.
+/// State of the extraction for the active contract. The end time is not used if the extraction was not called.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class ContractorExtractionInfo(
-    ContractorExtractionPhase phase,
-    TimeSpan phaseEndTime,
-    NetCoordinates zone,
-    float zoneRange)
-{
-    public readonly ContractorExtractionPhase Phase = phase;
-
-    /// <summary>
-    /// Server time when the current phase ends. Not used if the extraction was not called.
-    /// </summary>
-    public readonly TimeSpan PhaseEndTime = phaseEndTime;
-
-    /// <summary>
-    /// Center of the chosen extraction zone.
-    /// </summary>
-    public readonly NetCoordinates Zone = zone;
-
-    public readonly float ZoneRange = zoneRange;
-}
+public sealed record ContractorExtractionInfo(
+    ContractorExtractionPhase Phase,
+    TimeSpan PhaseEndTime,
+    NetCoordinates Zone,
+    float ZoneRange);
 
 /// <summary>
 /// Sent by the server to the owner of the hub with the current contracts.
@@ -135,10 +100,7 @@ public sealed class ContractorHubUpdateMessage(
 /// Sent by the server when the user has no access to the hub.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class ContractorHubUnavailableMessage(LocId reason) : BoundUserInterfaceMessage
-{
-    public readonly LocId Reason = reason;
-}
+public sealed class ContractorHubUnavailableMessage : BoundUserInterfaceMessage;
 
 /// <summary>
 /// Sent by the client when the window is opened to get its contents.

@@ -22,12 +22,6 @@ public sealed partial class ContractorPartnerComponent : Component
     /// </summary>
     [DataField]
     public bool Briefed;
-
-    /// <summary>
-    /// Color of the briefing in chat.
-    /// </summary>
-    [DataField]
-    public Color MessageColor = Color.Crimson;
 }
 
 /// <summary>

@@ -15,10 +15,12 @@ using Content.Shared.Maps;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Stacks;
 using JetBrains.Annotations;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Server._CorvaxGoob.Contractor.Systems;
@@ -37,21 +39,9 @@ public sealed partial class ContractorHubSystem
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private TurfSystem _turf = default!;
 
-    private static readonly LocId ExtractionNotHeld = "contractor-extraction-popup-not-held";
-    private static readonly LocId ExtractionNoContract = "contractor-extraction-popup-no-contract";
-    private static readonly LocId ExtractionInProgress = "contractor-extraction-popup-in-progress";
-    private static readonly LocId ExtractionEvacuation = "contractor-extraction-popup-evacuation";
-    private static readonly LocId ExtractionNotInZone = "contractor-extraction-popup-not-in-zone";
-    private static readonly LocId ExtractionNoFloor = "contractor-extraction-popup-no-floor";
-    private static readonly LocId ExtractionCalling = "contractor-extraction-popup-calling";
-    private static readonly LocId ExtractionFlareLit = "contractor-extraction-popup-flare-lit";
-
-    private static readonly LocId PortalOpenedMessage = "contractor-extraction-message-portal-opened";
     private static readonly LocId PortalLostMessage = "contractor-extraction-message-portal-lost";
-    private static readonly LocId ExpiredMessage = "contractor-extraction-message-expired";
-    private static readonly LocId EvacuationMessage = "contractor-extraction-message-evacuation";
-    private static readonly LocId CompletedMessage = "contractor-extraction-message-completed";
-    private static readonly LocId CompletedDeadMessage = "contractor-extraction-message-completed-dead";
+
+    private static readonly ProtoId<StackPrototype> TelecrystalStack = "Telecrystal";
 
     private void InitializeExtraction()
     {
@@ -118,7 +108,7 @@ public sealed partial class ContractorHubSystem
         if (!_doAfter.TryStartDoAfter(doAfter))
             return false;
 
-        _popup.PopupEntity(Loc.GetString(ExtractionCalling), user, user);
+        _popup.PopupEntity(Loc.GetString("contractor-extraction-popup-calling"), user, user);
         return true;
     }
 
@@ -148,9 +138,9 @@ public sealed partial class ContractorHubSystem
         if (TerminatingOrDeleted(extraction))
             message = PortalLostMessage;
         else if (_timing.CurTime >= ent.Comp.ExtractionEndTime)
-            message = ExpiredMessage;
-        else if (IsBlockedByEvacuation(ent))
-            message = EvacuationMessage;
+            message = "contractor-extraction-message-expired";
+        else if (IsEvacuating())
+            message = "contractor-extraction-message-evacuation";
         else
             return false;
 
@@ -160,10 +150,9 @@ public sealed partial class ContractorHubSystem
         return true;
     }
 
-    private bool IsBlockedByEvacuation(Entity<ContractorHubComponent> ent)
+    private bool IsEvacuating()
     {
-        return !ent.Comp.AllowExtractionDuringEvacuation
-               && (_emergencyShuttle.EmergencyShuttleArrived || _emergencyShuttle.ShuttlesLeft);
+        return _emergencyShuttle.EmergencyShuttleArrived || _emergencyShuttle.ShuttlesLeft;
     }
 
     private bool CanCallExtraction(
@@ -175,20 +164,20 @@ public sealed partial class ContractorHubSystem
         reason = null;
 
         if (!TryGetActiveContract(ent.AsNullable(), out contract))
-            reason = ExtractionNoContract;
+            reason = "contractor-extraction-popup-no-contract";
         else if (!_hands.IsHolding(user, ent.Owner))
-            reason = ExtractionNotHeld;
+            reason = "contractor-extraction-popup-not-held";
         else if (ent.Comp.Extraction != null)
-            reason = ExtractionInProgress;
-        else if (IsBlockedByEvacuation(ent))
-            reason = ExtractionEvacuation;
+            reason = "contractor-extraction-popup-in-progress";
+        else if (IsEvacuating())
+            reason = "contractor-extraction-popup-evacuation";
         // A target that is already in the jail of someone else is not in the zone either.
         else if (GetTargetBody(contract) is not { } target
                  || !IsInExtractionZone(ent.AsNullable(), user)
                  || !IsInExtractionZone(ent.AsNullable(), target))
-            reason = ExtractionNotInZone;
+            reason = "contractor-extraction-popup-not-in-zone";
         else if (!_turf.TryGetTileRef(_transform.GetMoverCoordinates(user), out var tile) || _turf.IsSpace(tile.Value))
-            reason = ExtractionNoFloor;
+            reason = "contractor-extraction-popup-no-floor";
 
         return reason == null;
     }
@@ -205,13 +194,12 @@ public sealed partial class ContractorHubSystem
         var flare = Spawn(ent.Comp.Flare, _transform.GetMoverCoordinates(user));
         var flareComp = Comp<ContractorFlareComponent>(flare);
         flareComp.Hub = ent;
-        flareComp.ContractId = contract.Id;
         flareComp.OpenTime = _timing.CurTime + flareComp.OpenDelay;
 
         ent.Comp.Extraction = flare;
         ent.Comp.ExtractionEndTime = _timing.CurTime + ent.Comp.ExtractionDuration;
 
-        _popup.PopupEntity(Loc.GetString(ExtractionFlareLit), user, user);
+        _popup.PopupEntity(Loc.GetString("contractor-extraction-popup-flare-lit"), user, user);
         _adminLog.Add(LogType.Action,
             LogImpact.Medium,
             $"{ToPrettyString(user):player} called for an extraction of {ToPrettyString(contract.TargetBody):target}");
@@ -247,15 +235,13 @@ public sealed partial class ContractorHubSystem
         EntityCoordinates coordinates)
     {
         var portal = Spawn(flare.Comp.Portal, coordinates);
-        var portalComp = Comp<ContractorPortalComponent>(portal);
-        portalComp.Hub = ent;
-        portalComp.ContractId = flare.Comp.ContractId;
+        Comp<ContractorPortalComponent>(portal).Hub = ent;
 
         ent.Comp.Extraction = portal;
         QueueDel(flare);
 
         _sparks.DoSparks(coordinates, 4, 4);
-        NotifyOwner(ent, Loc.GetString(PortalOpenedMessage), ent.Comp.ConfirmSound);
+        NotifyOwner(ent, Loc.GetString("contractor-extraction-message-portal-opened"), ent.Comp.ConfirmSound);
         UpdateUi(ent);
     }
 
@@ -269,8 +255,7 @@ public sealed partial class ContractorHubSystem
         {
             if (!TryComp<ContractorHubComponent>(portal.Hub, out var hub)
                 || hub.Extraction != uid
-                || !TryGetActiveContract((portal.Hub.Value, hub), out var contract)
-                || contract.Id != portal.ContractId)
+                || !TryGetActiveContract((portal.Hub.Value, hub), out var contract))
             {
                 QueueDel(uid);
                 continue;
@@ -325,7 +310,7 @@ public sealed partial class ContractorHubSystem
             LogImpact.High,
             $"{ToPrettyString(GetOwnerBody(ent)):player} extracted {ToPrettyString(target):target} ({(dead ? "dead" : "alive")}) from {coordinates} and earned {earned} telecrystals");
         NotifyOwner(ent,
-            Loc.GetString(dead ? CompletedDeadMessage : CompletedMessage,
+            Loc.GetString(dead ? "contractor-extraction-message-completed-dead" : "contractor-extraction-message-completed",
                 ("target", FormattedMessage.EscapeText(contract.TargetName)),
                 ("reward", earned)),
             ent.Comp.ConfirmSound);
@@ -343,7 +328,7 @@ public sealed partial class ContractorHubSystem
         // Reset first, so that the same telecrystals cannot be claimed twice.
         ent.Comp.UnclaimedTelecrystals = 0;
 
-        var stack = _stack.SpawnAtPosition(amount, ent.Comp.TelecrystalStack, Transform(user).Coordinates);
+        var stack = _stack.SpawnAtPosition(amount, TelecrystalStack, Transform(user).Coordinates);
         _hands.PickupOrDrop(user, stack);
         _audio.PlayEntity(ent.Comp.ClaimSound, user, ent);
         _adminLog.Add(LogType.Action,
@@ -366,6 +351,6 @@ public sealed partial class ContractorHubSystem
     private void NotifyOwner(Entity<ContractorHubComponent> ent, string message, SoundSpecifier sound)
     {
         if (GetOwnerBody(ent) is { } body)
-            _antag.SendBriefing(body, message, ent.Comp.MessageColor, sound);
+            _antag.SendBriefing(body, message, Color.Crimson, sound);
     }
 }

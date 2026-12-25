@@ -36,8 +36,8 @@ public sealed class ContractorHubBoundUserInterface(EntityUid owner, Enum uiKey)
             case ContractorHubUpdateMessage update:
                 _window?.UpdateContracts(update);
                 break;
-            case ContractorHubUnavailableMessage unavailable:
-                _window?.ShowNotice(Loc.GetString(unavailable.Reason));
+            case ContractorHubUnavailableMessage:
+                _window?.ShowNotice(Loc.GetString("contractor-hub-ui-access-denied"));
                 break;
         }
     }

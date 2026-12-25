@@ -35,23 +35,11 @@ public sealed partial class ContractorJailSystem
     /// </summary>
     private bool TryGetReturnCoordinates(Entity<ContractorJailComponent> ent, out EntityCoordinates coordinates)
     {
-        var zone = GetZoneTiles(ent, checkAir: true);
-        if (zone.Count > 0)
-        {
-            coordinates = _random.Pick(zone);
+        // An unsafe zone is better than leaving them in the jail forever.
+        if (TryPickZoneTile(ent, checkAir: true, out coordinates)
+            || TryGetStationCoordinates(ent, out coordinates)
+            || TryPickZoneTile(ent, checkAir: false, out coordinates))
             return true;
-        }
-
-        if (TryGetStationCoordinates(ent, out coordinates))
-            return true;
-
-        // Better than leaving them in the jail forever.
-        zone = GetZoneTiles(ent, checkAir: false);
-        if (zone.Count > 0)
-        {
-            coordinates = _random.Pick(zone);
-            return true;
-        }
 
         coordinates = ent.Comp.PortalCoordinates;
         return coordinates.IsValid(EntityManager)
@@ -60,19 +48,20 @@ public sealed partial class ContractorJailSystem
     }
 
     /// <summary>
-    /// Gets free tiles of the extraction zone that are not behind a wall from where the portal was.
+    /// Picks a free tile of the extraction zone that is not behind a wall from where the portal was.
     /// </summary>
-    private List<EntityCoordinates> GetZoneTiles(Entity<ContractorJailComponent> ent, bool checkAir)
+    private bool TryPickZoneTile(Entity<ContractorJailComponent> ent, bool checkAir, out EntityCoordinates coordinates)
     {
-        var tiles = new List<EntityCoordinates>();
+        coordinates = EntityCoordinates.Invalid;
         var zone = ent.Comp.ZoneCoordinates;
 
         // The grid could have been destroyed.
         if (!zone.IsValid(EntityManager)
             || !ent.Comp.PortalCoordinates.IsValid(EntityManager)
             || !TryComp<MapGridComponent>(zone.EntityId, out var grid))
-            return tiles;
+            return false;
 
+        var tiles = new List<EntityCoordinates>();
         var portal = _transform.ToMapCoordinates(ent.Comp.PortalCoordinates);
         var circle = new Circle(zone.Position, ent.Comp.ZoneRange);
 
@@ -91,7 +80,11 @@ public sealed partial class ContractorJailSystem
                 tiles.Add(center);
         }
 
-        return tiles;
+        if (tiles.Count == 0)
+            return false;
+
+        coordinates = _random.Pick(tiles);
+        return true;
     }
 
     /// <summary>
@@ -134,17 +127,12 @@ public sealed partial class ContractorJailSystem
 
     private bool IsNearExtraction(EntityCoordinates coordinates)
     {
-        var portals = EntityQueryEnumerator<ContractorPortalComponent, TransformComponent>();
-        while (portals.MoveNext(out _, out var xform))
+        // The hub may be paused, unlike its portal.
+        var query = AllEntityQuery<ContractorHubComponent>();
+        while (query.MoveNext(out var hub))
         {
-            if (_transform.InRange(coordinates, xform.Coordinates, PortalClearance))
-                return true;
-        }
-
-        var flares = EntityQueryEnumerator<ContractorFlareComponent, TransformComponent>();
-        while (flares.MoveNext(out _, out var xform))
-        {
-            if (_transform.InRange(coordinates, xform.Coordinates, PortalClearance))
+            if (TryComp(hub.Extraction, out TransformComponent? xform)
+                && _transform.InRange(coordinates, xform.Coordinates, PortalClearance))
                 return true;
         }
 
