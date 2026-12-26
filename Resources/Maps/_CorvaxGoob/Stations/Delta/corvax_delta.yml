@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 295.0.0
+  engineVersion: 297.0.4
   forkId: ""
   forkVersion: ""
-  time: 12/26/2026 13:51:04
-  entityCount: 38560
+  time: 12/26/2026 16:06:22
+  entityCount: 38551
 maps:
 - 1
 grids:
@@ -21253,7 +21253,7 @@ entities:
       pos: 22.5,3.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -93878.88
+      secondsUntilStateChange: -94077.86
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -22946,7 +22946,7 @@ entities:
       pos: -20.5,6.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -223520.84
+      secondsUntilStateChange: -223719.83
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -23012,7 +23012,7 @@ entities:
       pos: 0.5,-21.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -32502.477
+      secondsUntilStateChange: -32701.455
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -23338,7 +23338,7 @@ entities:
       pos: -28.5,-16.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -13132.395
+      secondsUntilStateChange: -13331.374
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -23424,7 +23424,7 @@ entities:
       pos: 16.5,71.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -13037.428
+      secondsUntilStateChange: -13236.407
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -23890,7 +23890,7 @@ entities:
       pos: 25.5,-32.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -19725.402
+      secondsUntilStateChange: -19924.38
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -100105,6 +100105,13 @@ entities:
     - type: Transform
       parent: 2
       pos: 84.805466,-0.436963
+- proto: Dinkystar
+  entities:
+  - uid: 38391
+    components:
+    - type: Transform
+      parent: 2
+      pos: 54.582592,27.161795
 - proto: DiseaseDiagnoser
   entities:
   - uid: 14546
@@ -187355,63 +187362,17 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 74.5,-51.5
-- proto: PoweredFloorTileLightRGB
+- proto: PoweredFloorLight
   entities:
-  - uid: 38391
-    components:
-    - type: Transform
-      parent: 2
-      pos: 49.5,24.5
   - uid: 38392
     components:
     - type: Transform
       parent: 2
-      pos: 49.5,25.5
-  - uid: 38393
-    components:
-    - type: Transform
-      parent: 2
-      pos: 49.5,26.5
-  - uid: 38394
-    components:
-    - type: Transform
-      parent: 2
-      pos: 52.5,24.5
-  - uid: 38395
-    components:
-    - type: Transform
-      parent: 2
-      pos: 51.5,24.5
-  - uid: 38396
-    components:
-    - type: Transform
-      parent: 2
-      pos: 52.5,22.5
-  - uid: 38397
-    components:
-    - type: Transform
-      parent: 2
-      pos: 51.5,22.5
-  - uid: 38398
-    components:
-    - type: Transform
-      parent: 2
-      pos: 57.5,24.5
-  - uid: 38399
-    components:
-    - type: Transform
-      parent: 2
-      pos: 56.5,24.5
-  - uid: 38400
-    components:
-    - type: Transform
-      parent: 2
-      pos: 57.5,22.5
-  - uid: 38401
-    components:
-    - type: Transform
-      parent: 2
-      pos: 56.5,22.5
+      pos: 54.5,24.5
+    - type: PointLight
+      radius: 8
+      energy: 0.5
+      color: '#52FF39FF'
 - proto: Poweredlight
   entities:
   - uid: 25998
