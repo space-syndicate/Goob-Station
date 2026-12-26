@@ -34,6 +34,8 @@
   id: Traitors
   name: guide-entry-traitors
   text: "/ServerInfo/Guidebook/Antagonist/Traitors.xml"
+  children: # CorvaxGoob-Contractor
+  - SyndicateContractors
 
 - type: guideEntry
   id: NuclearOperatives

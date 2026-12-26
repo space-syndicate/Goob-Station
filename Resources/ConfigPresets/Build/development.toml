@@ -69,3 +69,6 @@ ssd_sleep_time = 3600
 
 [voice]
 enabled = true
+
+[contractor] # CorvaxGoob-Contractor
+min_targets = 0

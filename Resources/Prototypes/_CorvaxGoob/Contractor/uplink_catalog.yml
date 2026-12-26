@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The kit is spawned by ContractorOfferSystem, because the contract uplink in it has to be bound to the buyer.
+# The price is replaced with the starting balance of the traitor.
+- type: listing
+  id: UplinkContractorKit
+  name: uplink-contractor-kit-name
+  description: uplink-contractor-kit-desc
+  icon: { sprite: /Textures/_Goobstation/Objects/Devices/contractoruplink.rsi, state: icon }
+  discountCategory: null
+  disableRefund: true
+  priority: -1
+  cost:
+    Telecrystal: 100
+  categories:
+  - UplinkJob
+  conditions:
+  - !type:ContractorOfferCondition
+  - !type:ListingLimitedStockCondition
+    stock: 1

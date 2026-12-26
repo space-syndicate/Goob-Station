@@ -201,6 +201,30 @@ public sealed class CCCVars
     public static readonly CVarDef<float> DecalSendInterval =
         CVarDef.Create("decals.send_interval", 0.2f, CVar.SERVERONLY);
 
+    /*
+     * Contractor
+     */
+
+    /// <summary>
+    ///     Сколько предателей за раунд могут стать контрактниками. 0 отключает предложение.
+    /// </summary>
+    public static readonly CVarDef<int> ContractorMaxPerRound =
+        CVarDef.Create("contractor.max_per_round", 2, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     Сколько подходящих целей должно быть в экипаже, чтобы предателю предложили стать контрактником.
+    ///     На все контракты нужно шесть целей, остальные - запас на замену.
+    /// </summary>
+    public static readonly CVarDef<int> ContractorMinTargets =
+        CVarDef.Create("contractor.min_targets", 10, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     Сколько секунд у предателя есть после получения предложения, чтобы стать контрактником.
+    ///     Потом оно переходит другому предателю, который ничего не купил.
+    /// </summary>
+    public static readonly CVarDef<float> ContractorOfferDuration =
+        CVarDef.Create("contractor.offer_duration", 600f, CVar.SERVERONLY);
+
     public static readonly CVarDef<bool> OldLobby =
         CVarDef.Create("lobby.old", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 }
