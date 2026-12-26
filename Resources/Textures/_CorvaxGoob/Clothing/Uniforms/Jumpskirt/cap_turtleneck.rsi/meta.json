@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "resprited from https://github.com/space-syndicate/space-station-14/commit/ea49d33ef6875a9cac4a328dc24d39771d61debd by Deenkaide (github)",
+  "copyright": "resprited from https://github.com/space-syndicate/space-station-14/commit/ea49d33ef6875a9cac4a328dc24d39771d61debd by Deenkaide (github), open sprites made by @bocka138",
   "size": {
     "x": 32,
     "y": 32
@@ -14,7 +14,11 @@
       "name": "equipped-INNERCLOTHING",
       "directions": 4
     },
-	{
+    {
+      "name": "folded-equipped-INNERCLOTHING",
+      "directions": 4
+    },
+	  {
       "name": "equipped-INNERCLOTHING-monkey",
       "directions": 4
     },
