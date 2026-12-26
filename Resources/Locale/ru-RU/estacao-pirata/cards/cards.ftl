@@ -11,19 +11,17 @@ card-verb-shuffle-success = Карты перемешаны
 cards-verb-draw = Вытянуть карту
 cards-verb-flip = Перевернуть карты
 card-verb-join = Соединить карты
-card-verb-organize-success =
-    Карты перевёрнуты лицевой стороной { $facedown ->
-        [true] вниз
-       *[false] вверх
-    }
+card-verb-organize-success = Карты перевёрнуты лицевой стороной { $facedown ->
+    [true] вниз
+    *[false] вверх
+}
 cards-verb-organize-up = Перевернуть карты лицом вверх
 cards-verb-organize-down = Перевернуть карты лицом вниз
 cards-verb-pickcard = Взять карту
-card-stack-examine =
-    { $count ->
-        [one] В этой стопке { $count } карта.
-       *[other] В этой стопке { $count } карт.
-    }
+card-stack-examine = { $count ->
+    [one] В этой стопке { $count } карта.
+    *[other] В этой стопке { $count } карт.
+}
 cards-stackquantitychange-added = Добавлена карта (Всего карт: { $quantity })
 cards-stackquantitychange-removed = Убрана карта (Всего карт: { $quantity })
 cards-stackquantitychange-joined = Стопки объединены (Всего карт: { $quantity })
@@ -31,8 +29,10 @@ cards-stackquantitychange-split = Стопка разделена (Всего к
 cards-stackquantitychange-unknown = Количество карт в стопке изменилось (Всего карт: { $quantity })
 cards-verb-convert-to-deck = Превратить в колоду
 cards-verb-split = Разделить пополам
+
 card-base-name = карта
 card-deck-name = колода карт
+
 card-sc-2-clubs = 2 крести
 card-sc-3-clubs = 3 крести
 card-sc-4-clubs = 4 крести
@@ -46,6 +46,7 @@ card-sc-ace-clubs = туз крести
 card-sc-jack-clubs = валет крести
 card-sc-king-clubs = король крести
 card-sc-queen-clubs = дама крести
+
 card-sc-2-diamonds = 2 бубен
 card-sc-3-diamonds = 3 бубен
 card-sc-4-diamonds = 4 бубен
@@ -59,6 +60,7 @@ card-sc-ace-diamonds = туз бубен
 card-sc-jack-diamonds = валет бубен
 card-sc-king-diamonds = король бубен
 card-sc-queen-diamonds = дама бубен
+
 card-sc-2-hearts = 2 черви
 card-sc-3-hearts = 3 черви
 card-sc-4-hearts = 4 черви
@@ -72,6 +74,7 @@ card-sc-ace-hearts = туз черви
 card-sc-jack-hearts = валет черви
 card-sc-king-hearts = король черви
 card-sc-queen-hearts = дама черви
+
 card-sc-2-spades = 2 пики
 card-sc-3-spades = 3 пики
 card-sc-4-spades = 4 пики
@@ -85,6 +88,9 @@ card-sc-ace-spades = туз пики
 card-sc-jack-spades = валет пики
 card-sc-king-spades = король пики
 card-sc-queen-spades = дама пики
+
 card-sc-joker = джокер
+
 container-sealed = На нём голографическая пломба. При открытии она рассеется.
 container-unsealed = Печать, наложенная на него, рассеивается.
+
