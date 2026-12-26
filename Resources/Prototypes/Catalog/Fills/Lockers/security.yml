@@ -57,6 +57,8 @@
       amount: 2 # CorvaxGoob: added amount, 1 > 2
     - id: SecurityMegaphone # goob - loudspeakers
     - id: SecApartmentTablet # CorvaxGoob-SecApartment
+    - id: EyeDroneRemote # Goobstation - EYE drone
+    - id: MobEyeDrone # Goobstation - EYE drone
 
 - type: entityTable
   id: FillLockerWardenHarduit
@@ -91,6 +93,7 @@
     - id: Flash
       prob: 0.5
     - id: ClothingEyesGlassesSecurity
+    - id: SecurityTicketPrinter # Goobstation
     # - id: ClothingHeadsetSecurity, Goob, over ear headsets
     - id: ClothingHandsGlovesColorBlack
     - id: ClothingShoesBootsJack
@@ -193,7 +196,8 @@
         #Goobend
     - id: FlippoEngravedLighter
     - id: FlashlightSeclite
-    # - id: ForensicScanner # CorvaxGoob
+    - id: FlashlightUV # Goob
+    #- id: ForensicScanner # CorvaxGoob
     - id: LogProbeCartridge
     # - id: BoxForensicPad # CorvaxGoob
     - id: DrinkDetFlask

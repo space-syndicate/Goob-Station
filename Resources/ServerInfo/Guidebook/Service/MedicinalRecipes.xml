@@ -8,6 +8,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Эти препараты обладают интересными медицинскими эффектами или являются прямыми лекарствами.
 
-<GuideMicrowaveGroupEmbed Group="Medicinal"/>
+<GuideMealGroupEmbed Group="Medicinal"/>
 
 </Document>

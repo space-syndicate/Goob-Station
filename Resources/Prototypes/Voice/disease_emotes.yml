@@ -77,6 +77,9 @@
     - зевок
     - зевает
     # CorvaxGoob-Localization-End
+  effects: # Goob
+  - !type:SpreadEmote
+    emote: Yawn
 
 - type: emote
   id: Snore

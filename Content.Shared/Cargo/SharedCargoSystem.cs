@@ -17,7 +17,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Cargo;
 
-public abstract class SharedCargoSystem : EntitySystem
+public abstract partial class SharedCargoSystem : EntitySystem // Goob
 {
     [Dependency] protected readonly IGameTiming Timing = default!;
 
@@ -205,7 +205,7 @@ public abstract class SharedCargoSystem : EntitySystem
         foreach (var (account, percent) in accountDistribution)
         {
             var accountBalancedAdded = (int) Math.Round(percent * balanceAdded);
-            ent.Comp.Accounts[account] += accountBalancedAdded;
+            ent.Comp.Accounts[GoobResolveAccount(ent.Comp, account)] += accountBalancedAdded; // Goob
         }
 
         var ev = new BankBalanceUpdatedEvent(ent, ent.Comp.Accounts);

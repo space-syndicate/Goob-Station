@@ -1,4 +1,4 @@
-ent-CucumbertSeeds = пакет семян (огурец)
+ent-CucumberSeeds = пакет семян (огурец)
     .desc = { ent-SeedBase.desc }
 ent-ShashambertSeeds = пакет семян (чтогурец)
     .desc = { ent-SeedBase.desc }

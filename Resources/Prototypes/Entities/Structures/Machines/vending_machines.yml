@@ -411,6 +411,8 @@
   name: ShadyCigs Deluxe
   description: If you want to get cancer, might as well do it in style.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: CigaretteMachineInventory
     dispenseOnHitChance: 0.25
@@ -447,6 +449,8 @@
   name: ClothesMate
   description: A vending machine for clothing.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: ClothesMateInventory
     offState: off
@@ -483,6 +487,8 @@
   name: WinterDrobe
   description: The best place to enjoy the cold!
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: WinterDrobeInventory
     offState: off
@@ -519,6 +525,8 @@
   name: Solar's Best Hot Drinks
   description: Served boiling so it stays hot all shift!
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: HotDrinksMachineInventory
     dispenseOnHitChance: 0.25
@@ -568,6 +576,8 @@
   name: Robust Softdrinks
   description: A softdrink vendor provided by Robust Industries, LLC.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: RobustSoftdrinksInventory
     dispenseOnHitChance: 0.25
@@ -657,6 +667,8 @@
   name: Space-Up! Vendor
   description: Indulge in an explosion of flavor.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: SpaceUpInventory
     offState: off
@@ -718,6 +730,8 @@
   name: Star-kist Vendor
   description: The taste of a star in liquid form.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: StarkistInventory
     offState: off
@@ -747,6 +761,8 @@
   name: Shambler's Juice Vendor
   description: ~Shake me up some of that Shambler's Juice!~
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: ShamblersJuiceInventory
     dispenseOnHitChance: 0.25
@@ -783,6 +799,8 @@
   name: Pwr Game Vendor
   description: You want it, we got it. Brought to you in partnership with Vlad's Salads.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: PwrGameInventory
     dispenseOnHitChance: 0.25
@@ -821,6 +839,8 @@
   name: Dr. Gibb Vendor
   description: Canned explosion of different flavors in this very vendor!
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: DrGibbInventory
     dispenseOnHitChance: 0.25
@@ -859,6 +879,8 @@
   name: Smite Vendor
   description: Popular with the administration.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/smite.rsi
     layers:
@@ -977,6 +999,8 @@
   name: Discount Dan's
   description: A vending machine containing discount snacks from the infamous 'Discount Dan' franchise.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: DiscountDansInventory
     dispenseOnHitChance: 0.25
@@ -1244,6 +1268,8 @@
   name: Getmore Chocolate Corp
   description: A snack machine courtesy of the Getmore Chocolate Corporation, based out of Mars.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: GetmoreChocolateCorpInventory
     dispenseOnHitChance: 0.25
@@ -1408,6 +1434,8 @@
   description: An old vending machine containing sweet water.
   suffix: VODA
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: BodaInventory
     dispenseOnHitChance: 0.25
@@ -1499,6 +1527,8 @@
   name: Vendomat
   description: Only the finest robust equipment in space!
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: VendomatInventory
     offState: off
@@ -1584,6 +1614,8 @@
   name: YouTool
   description: "A vending machine containing standard tools. A label reads: Tools for tools."
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: YouToolInventory
     offState: off
@@ -1623,6 +1655,8 @@
   name: Good Clean Fun
   description: Vends things that the Captain and Head of Personnel are probably not going to appreciate you fiddling with instead of your job...
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: GoodCleanFunInventory
     offState: off
@@ -1663,6 +1697,8 @@
   name: Mr. Chang
   description: A self-serving Chinese food machine, for all your Chinese food needs.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: ChangInventory
     dispenseOnHitChance: 0.25
@@ -1763,6 +1799,8 @@
   name: Monkin' Donuts
   description: A donut vendor provided by Robust Industries, LLC.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: DonutInventory
     dispenseOnHitChance: 0.25
@@ -2436,6 +2474,8 @@
   name: Pride-O-Mat
   description: A vending machine containing pride.
   components:
+  - type: VendingPrice # Goobstation
+  - type: CashCredit # Goobstation
   - type: VendingMachine
     pack: PrideDrobeInventory
     offState: off

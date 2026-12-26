@@ -27,11 +27,12 @@
   - Hydroponics
   - Bar
   special: # Goobstation - Martial Arts
-  - !type:AddComponentSpecial # Goobstation - Martial Arts
-    components: # Goobstation - Martial Arts
-      - type: GrantCqc # Goobstation - Martial Arts
-        startingStage: Hard # Goobstation - Martial Arts
-        isBlocked: true # Goobstation - Martial Arts
+  - !type:AddComponentSpecial
+    components:
+      - type: GrantCqc
+        startingStage: Hard
+        isBlocked: true
+      - type: ChefKiss # Goob
   - !type:AddImplantSpecial # Chefs speak space italian
     implants: [ SpaceItalianTranslatorImplant ]
 
