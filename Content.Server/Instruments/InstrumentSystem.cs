@@ -172,7 +172,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
         _admingLogSystem.Add(
             LogType.Instrument,
-            LogImpact.Extreme,
+            LogImpact.Low,
             $"{ToPrettyString(args.SenderSession.AttachedEntity)} set the midi channels for {ToPrettyString(uid)} to {tracksString}");
 
         activeInstrument.Tracks = msg.Tracks;
