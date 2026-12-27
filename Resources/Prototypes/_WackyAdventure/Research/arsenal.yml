@@ -1,6 +1,6 @@
 - type: technology
   id: WeaponProducing
-  name: Производство вооружения
+  name: research-technology-weapon-producing
   icon:
     sprite: _WackyAdventure/Structures/Machines/weaponlath.rsi
     state: icon
@@ -8,7 +8,7 @@
   tier: 3
   cost: 25000
   recipeUnlocks:
-  - Weaponlathe
+  - WeaponLatheCircuitboardRecipe
   technologyPrerequisites:
   - SmartWeaponry
   position: 5,2

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "made by Merfitch",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "ElectricMotorT5",
+      "delays": [
+        [
+          0.3,
+          0.3,
+          0.2,
+          0.2,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.08,
+          0.05,
+          0.08,
+          0.08,
+          0.08,
+          0.08,
+          0.08,
+          0.05,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "LaserT1"
+    },
+    {
+      "name": "LaserT2"
+    },
+    {
+      "name": "LaserT3"
+    },
+    {
+      "name": "ElectricCompT1"
+    },
+    {
+      "name": "ElectricCompT2"
+    },
+    {
+      "name": "ElectricCompT3"
+    },
+    {
+      "name": "ElectricCompT4",
+      "delays": [
+        [
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "ElectricCompT5"
+    },
+    {
+      "name": "ElectricMotorT1"
+    },
+    {
+      "name": "ElectricMotorT2",
+      "delays": [
+        [
+          0.05,
+          0.05
+        ]
+      ]
+    },
+    {
+      "name": "ElectricMotorT3"
+    },
+    {
+      "name": "ElectricMotorT4"
+    },
+    {
+      "name": "MechCompT1"
+    },
+    {
+      "name": "MechCompT2"
+    },
+    {
+      "name": "MechCompT3"
+    },
+    {
+      "name": "MechCompT4"
+    },
+    {
+      "name": "MechCompT5"
+    },
+    {
+      "name": "LightPlate"
+    },
+    {
+      "name": "MiddlePlate"
+    },
+    {
+      "name": "HardPlate"
+    },
+    {
+      "name": "UnStabilityCrystal",
+      "delays": [
+        [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ]
+      ]
+    },
+    {
+      "name": "BSPlate",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ]
+      ]
+    },
+    {
+      "name": "QuantumPlate",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    }
+  ]
+}

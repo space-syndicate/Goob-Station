@@ -1,197 +1,140 @@
-# Долбаёб, не забудь что для чертижей нужно несколько файлов, и прописать 1 тайп в прототипе предмета, salvage 1 из файлов
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintMaterialCloth3
-  name: Чертеж ткани
-  description: Чертеж который позволяет делать ткань.
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - MaterialCloth2
-
+#region ОРУЖИЕ И ПАТРОНЫ
 - type: entity
   parent: BaseBlueprint
   id: BlueprintMagazineBoxPistol
-  name: Чертеж коробки патронов .35
-  description: Чертеж который позволяет делать коробку патронов .35.
   components:
   - type: Blueprint
     providedRecipes:
-    - MagazineBoxPistol1
+    - MagazineBoxPistolRecipe
 
 - type: entity
   parent: BaseBlueprint
   id: BlueprintMagazinePistol
-  name: Чертеж магазина патронов .35
-  description: Чертеж который позволяет делать магазин патронов .35.
   components:
   - type: Blueprint
     providedRecipes:
-    - MagazinePistol1
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintClothingHandsGlovesCombat
-  name: Чертеж боевых перчаток
-  description: Чертеж который позволяет делать боевые перчатки.
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - ClothingHandsGlovesCombat1
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintSheetTitanium1
-  name: Чертеж титана
-  description: ну буквально чертеж титана.
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - Titanium12
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintSheetPlastitanium1
-  name: Чертеж пластитана
-  description: УРА! ПЛАСТИТАН! И БЕЗ РП ДЕЙСТВИЙ!
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - Plastitan12
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintPlasteel1
-  name: Чертеж пластали
-  description: Ну блять буквально чертеж пластали.
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - Plastal12
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintPlastic1
-  name: Чертеж пластика
-  description: Ну блять буквально чертеж пластика.
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - Plastic12
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintCircuitImprinterMachineCircuitboard
-  name: Чертеж платы принтера схем
-  description: Нихуя себе.
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - CircuitImprinterMachineCircuitboard12
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintClothingHandsGlovesColorYellow
-  name: Чертеж изолек
-  description: Нихуя себе.
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - ClothingHandsGlovesColorYellow
+    - MagazinePistolRecipe
 
 - type: entity
   parent: BaseBlueprint
   id: BlueprintWeaponPistolMk58
-  name: Чертеж МК58
-  description: Ого.
   components:
   - type: Blueprint
     providedRecipes:
-    - WeaponPistolMk58
+    - WeaponPistolMk58Recipe
+#endregion
+
+#region ПЛАТЫ СТАНКОВ
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintAdvancedMedicalBedCircuitboard
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - AdvancedMedicalBedCircuitboardRecipe
 
 - type: entity
   parent: BaseBlueprint
-  id: BlueprintResearchAndDevelopmentServerMachineCircuitboard1
-  name: Чертеж Сервера РнД
-  description: Ого.
+  id: BlueprintWeaponLatheCircuitboard
   components:
   - type: Blueprint
     providedRecipes:
-    - ResearchAndDevelopmentServerMachineCircuitboard
+    - WeaponLatheCircuitboardRecipe
 
 - type: entity
   parent: BaseBlueprint
-  id: BlueprintSecurityTechFabCircuitboard1
-  name: Чертеж Платы сбфаба
-  description: Ого.
+  id: BlueprintHardLatheMachineCircuitboard
   components:
   - type: Blueprint
     providedRecipes:
-    - SecurityTechFabCircuitboard
+    - HardLatheMachineCircuitboardRecipe
 
 - type: entity
   parent: BaseBlueprint
-  id: BlueprintMedicalTechFabCircuitboard1
-  name: Чертеж Платы медфаба
-  description: Ого.
+  id: BlueprintRedspaceForgeCircuitBoard
   components:
   - type: Blueprint
     providedRecipes:
-    - MedicalTechFabCircuitboard
+    - RedspaceForgeCircuitBoardRecipe
 
 - type: entity
   parent: BaseBlueprint
-  id: BlueprintOreProcessorMachineCircuitboard1
-  name: Чертеж Платы переработчика руды
-  description: Да ну нахуй...
+  id: BlueprintCircuitImprinterMachineCircuitboard
   components:
   - type: Blueprint
     providedRecipes:
-    - OreProcessorMachineCircuitboard11
+    - CircuitImprinterMachineCircuitboardRecipe
 
 - type: entity
   parent: BaseBlueprint
-  id: BlueprintT2ComponentsModule
-  name: Модуль улучшения протолата mk1
-  description: Специальный модуль, разработанный великим Александром Шишкановым для улучшения точности протолата. Позволяет производить улучшенные компоненты
+  id: BlueprintResearchAndDevelopmentServerMachineCircuitboard
   components:
   - type: Blueprint
     providedRecipes:
-    - AdvMechanicalComponent
-    - AdvElectricComponent
-    - ElectricMotor
+    - ResearchAndDevelopmentServerMachineCircuitboardRecipe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintMedicalTechFabCircuitboard
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - MedicalTechFabCircuitboardRecipe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintSecurityTechFabCircuitboard
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - SecurityTechFabCircuitboardRecipe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintOreProcessorMachineCircuitboard
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - OreProcessorMachineCircuitboardRecipe
+#endregion
+
+#region СНАРЯЖЕНИЕ И ПЕРЧАТКИ
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintClothingHandsGlovesCombat
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - ClothingHandsGlovesCombatRecipe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintClothingHandsGlovesColorYellow
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - ClothingHandsGlovesColorYellowRecipe
+#endregion
+
+#region СКАФАНДРЫ (HARDLATHE)
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintOuterHardsuitExperimentalNanorep
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - ClothingOuterHardsuitExperimentalNanorep
   - type: Tag
     tags:
-    - BlueprintProtolathe
+    - BlueprintHardLathe
 
 - type: entity
   parent: BaseBlueprint
-  id: BlueprintT3ComponentsModule
-  name: Модуль улучшения протолата mk2
-  description: Суперсложный модуль, позволяющий протолату производить суперкомпоненты
+  id: BlueprintOuterHardsuitCombatStandard
   components:
   - type: Blueprint
     providedRecipes:
-    - SuperMechanicalComponent
-    - SuperElectricComponent
-    - AdvElectricMotor
-    - SupElectricMotor
-    - Laser
-    - AdvLaser
-  - type: Tag
-    tags:
-    - BlueprintProtolathe
-
-- type: entity
-  parent: BaseBlueprint
-  id: BlueprintHardsuitSyndieElite
-  name: Чертёж элитного скафандра синдиката
-  description: Абсолютно разные технологии по сравнению с НТ! Например у НТ используется дюраткань, а у нас смесь ткани и пластика
-  components:
-  - type: Blueprint
-    providedRecipes:
-    - ClothingOuterHardsuitSyndieElite
+    - ClothingOuterHardsuitCombatStandart
   - type: Tag
     tags:
     - BlueprintHardLathe
@@ -199,8 +142,6 @@
 - type: entity
   parent: BaseBlueprint
   id: BlueprintOuterHardsuitMaxim
-  name: Чертёж максимального утилизаторского скафандра
-  description: Абсолютно разные технологии по сравнению с Синдикатом! Например у синдиката используется смесь пластика и ткани, а у нас дюраткань
   components:
   - type: Blueprint
     providedRecipes:
@@ -211,9 +152,18 @@
 
 - type: entity
   parent: BaseBlueprint
+  id: BlueprintHardsuitSyndieElite
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - ClothingOuterHardsuitSyndieElite
+  - type: Tag
+    tags:
+    - BlueprintHardLathe
+
+- type: entity
+  parent: BaseBlueprint
   id: BlueprintOuterHardsuitEngineeringWhite
-  name: Чертёж скафандра Старшего Инженера
-  description: Мало кто знает, но единственная причина повышенной защиты от радиации в скафандре старшего инженера - белая краска
   components:
   - type: Blueprint
     providedRecipes:
@@ -225,8 +175,6 @@
 - type: entity
   parent: BaseBlueprint
   id: BlueprintOuterHardsuitCybersunStealth
-  name: Чертёж стелс костюма синдиката
-  description: На чертеже логотип клана паука зачёркнут маркером
   components:
   - type: Blueprint
     providedRecipes:
@@ -237,10 +185,60 @@
 
 - type: entity
   parent: BaseBlueprint
-  id: WeaponShotgunEnforcer13
-  name: Чертеж силовика
-  description: Оу май гад.
+  id: BlueprintOuterHardsuitEngineering
   components:
   - type: Blueprint
     providedRecipes:
-    - WeaponShotgunEnforcer12
+    - ClothingOuterHardsuitEngineering
+  - type: Tag
+    tags:
+    - BlueprintHardLathe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintOuterHardsuitCombatMedical
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - ClothingOuterHardsuitCombatMedical
+  - type: Tag
+    tags:
+    - BlueprintHardLathe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintOuterHardsuitCombatRiot
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - ClothingOuterHardsuitCombatRiot
+  - type: Tag
+    tags:
+    - BlueprintHardLathe
+#endregion
+
+#region МАТЕРИАЛЫ
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintMaterialCloth
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - MaterialClothRecipe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintPlasteel
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - PlasteelRecipe
+
+- type: entity
+  parent: BaseBlueprint
+  id: BlueprintPlastic
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - PlasticRecipe
+#endregion

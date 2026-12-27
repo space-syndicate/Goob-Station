@@ -1,0 +1,10 @@
+- type: entity
+  id: SpawnPointCentcommRepresentative
+  parent: SpawnPointJobBase
+  components:
+  - type: SpawnPoint
+    job_id: CentralCommandRepresentative
+  - type: Sprite
+    layers:
+      - state: green
+      - state: centcom

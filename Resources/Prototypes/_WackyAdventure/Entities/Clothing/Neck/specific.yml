@@ -11,9 +11,6 @@
 - type: entity
   parent: ClothingNeckBase
   id: ClothingNeckAdminArbuseAmulet
-  name: квантовый амулет
-  description: Амулет, дающий способность слать нахуй проджектайлы
-  suffix: AdminBuse
   components:
     - type: Sprite
       sprite: Clothing/Neck/Scarfs/red.rsi

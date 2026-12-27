@@ -1,0 +1,150 @@
+- type: entity
+  parent: [ SimpleSpaceMobBase, FlyingMobBase ]
+  id: MobTumper
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 500
+      behaviors:
+      - !type:GibBehavior
+  - type: NpcFactionMember
+    factions:
+    - Passive
+  - type: CombatMode
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 6
+    weightlessModifier: 1.5
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _WackyAdventure/Mobs/Demons/tumper.rsi
+    noRot: true
+    scale: 0.9,0.9
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: tumper
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: tumper
+      Dead:
+        Base: tumper1
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.40
+        density: 100
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 0.75
+  - type: Damageable
+    damageContainer: FlimsyMetallic
+  - type: MeleeWeapon
+    hidden: true
+    altDisarm: false
+    autoAttack: false
+    range: 2.2 # Goob
+    attackRate: 0.8
+    damage:
+      types:
+        Piercing: 0
+        Structural: 100
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    animation: WeaponArcFist
+  - type: Examiner
+  - type: Pullable
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepThud
+  - type: Flammable
+    damage:
+      types: {}
+  - type: Temperature
+    damageCap: 0 # immune to temperature damage
+  - type: MindContainer
+  - type: Actions
+  - type: LocustHeartEater
+  - type: Speech
+    speechVerb: LargeMob
+  - type: MeleeChemicalInjector
+    transferAmount: 5
+    solution: Paralizator
+
+- type: entity
+  parent: MobTumper
+  id: MobTumperAgressive
+  components:
+  - type: NpcFactionMember
+    factions:
+    - AllHostile
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Damageable
+    damageContainer: Biological
+
+- type: entity
+  id: MobLocustShadow
+  components:
+  - type: Transform
+  - type: MetaData
+  - type: Sprite
+    drawdepth: Ghosts
+    sprite: _WackyAdventure/Mobs/VHS/tumper.rsi
+    state: tumper
+  - type: Visibility
+    layer: 2
+  - type: LocustPossess
+    entity: MobTumper
+    possessDelay: 60
+    spawnOffset: 0.7
+  - type: Actions
+  - type: MindContainer
+  - type: Physics
+    bodyType: KinematicController
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 5
+    weightlessModifier: 1.5
+  - type: InputMover
+  - type: MobMover
+  - type: MobState
+    allowedStates: [ Alive ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.40
+        density: 50
+        mask: []
+        layer:
+        - FlyingMobLayer
+  - type: Eye
+    drawFov: false
+  - type: ContentEye
+  - type: Targeting
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: ghost-role-locust-name
+    description: ghost-role-locust-desc
+    rules: ghost-role-locust-rules
+    raffle:
+      settings: default
+  - type: GhostTakeoverAvailable

@@ -17,7 +17,7 @@
     state: power6
   - sprite: /Textures/Interface/Alerts/ninja_power.rsi
     state: power7
-  name: Стабильность квантового поля
-  description: Отображает заряд квантовой матрицы. При падении до нуля броня перестаёт пропускать снаряды, увеличивает получаемый урон в 1.5 раза и облучает при попытке снятия.
+  name: quantum-charge-name
+  description: quantum-charge-desc
   minSeverity: 0
   maxSeverity: 7

@@ -642,6 +642,9 @@
     - type: Penetratable # Goobstation - Better snipers
       penetrateDamage: 200
       damagePenalty: 0.5
+    - type: Construction
+      graph: girder
+      node: plastitaniumWall
 
 - type: entity
   parent: WallDiagonalBase

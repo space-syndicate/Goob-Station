@@ -1,8 +1,6 @@
 - type: entity
   parent: ClothingOuterArmorBase
   id: ClothingOuterQuantumArmor
-  name: квантовая броня
-  description: Экспериментальный экзо-каркас с фазовым смещением. Пропускает пули и лазеры сквозь носителя, пока стабильность матрицы не упадёт до нуля.
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/Armor/bulletproof.rsi

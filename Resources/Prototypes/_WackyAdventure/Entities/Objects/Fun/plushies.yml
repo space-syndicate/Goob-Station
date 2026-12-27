@@ -1,8 +1,6 @@
 - type: entity
   parent: BasePlushie
   id: PlushieSpamton
-  name: spamton plushie
-  description: A cute stuffed toy that resembles a hamster. Its face looks squished.
   components:
   - type: Sprite
     sprite: _WackyAdventure/Objects/Fun/Plushies/spamton.rsi

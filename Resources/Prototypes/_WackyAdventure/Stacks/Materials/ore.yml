@@ -1,6 +1,6 @@
 - type: stack
   id: OreTitanium
-  name: титановая руда
+  name: stack-ore-titanium
   icon: { sprite: /Textures/_WackyAdventure/Objects/Materials/ore.rsi, state: titanium }
   spawn: OreTitanium1
   maxCount: 30

@@ -1,7 +1,7 @@
 - type: entity
   id: ActionLocustPossess
-  name: Вселиться в консоль
-  description: Вселиться в консоль и вылезти через 60 секунд.
+  name: action-locust-console-interrupt-name
+  description: action-locust-console-interrupt-desc
   components:
   - type: Action
     icon:
@@ -15,8 +15,8 @@
 
 - type: entity
   id: ActionLocustExtractHeart
-  name: Поглотить сердце
-  description: Извлечь и поглотить сердце у спящей или обездвиженной жертвы, не оставляя внешних следов.
+  name: action-locust-heart-extract-name
+  description: action-locust-heart-extract-desc
   components:
   - type: Action
     icon:

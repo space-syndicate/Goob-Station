@@ -1,8 +1,6 @@
 - type: entity
   id: MobVentHand
   parent: SimpleMobBase
-  name: бледная рука
-  description: Огромная когтистая кисть, тянущаяся из глубины биомассы.
   components:
     - type: Sprite
       sprite: _WackyAdventure/Objects/Fun/Plushies/spamton.rsi

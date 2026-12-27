@@ -1,5 +1,5 @@
 - type: latheRecipe
-  id: SheetTitanium1
+  id: SheetTitaniumRecipe1
   result: SheetTitanium1
   completetime: 0
   materials:
@@ -7,7 +7,7 @@
     Coal: 100
 
 - type: latheRecipe
-  id: SheetTitanium30
+  id: SheetTitaniumRecipe30
   result: SheetTitanium
   completetime: 2
   materials:
@@ -15,19 +15,47 @@
     Coal: 3000
 
 - type: latheRecipe
-  id: SheetPlastitanium1
+  id: SheetPlastitaniumRecipe1
   result: SheetPlastitanium1
   completetime: 0
   materials:
     RawPlasma: 100
-    RawTitanium: 200 #Twice as durable as steel, Twice the material cost
+    RawTitanium: 200 
     Coal: 30
 
 - type: latheRecipe
-  id: SheetPlastitanium30
+  id: SheetPlastitaniumRecipe30
   result: SheetPlastitanium
   completetime: 5
   materials:
     RawPlasma: 3000
-    RawTitanium: 6000 #Twice as durable as steel, Twice the material cost
+    RawTitanium: 6000 
     Coal: 1000
+
+- type: latheRecipe
+  id: MaterialClothRecipe
+  result: MaterialCloth1
+  categories:
+  - Materials
+  completetime: 0
+  materials:
+    Wood: 500
+
+- type: latheRecipe
+  id: PlasteelRecipe
+  result: SheetPlasteel1
+  categories:
+  - Materials
+  completetime: 0
+  materials:
+    Steel: 100
+    Plasma: 100
+
+- type: latheRecipe
+  id: PlasticRecipe
+  result: SheetPlastic1
+  categories:
+  - Materials
+  completetime: 0
+  materials:
+    Plasma: 50

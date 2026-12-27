@@ -1,41 +1,5 @@
 - type: entity
   parent: BaseFlatpack
-  id: NuclearShieldingFlatpack
-  name: упакованное экранирование реактора
-  description: Упакованное экранирование реактора, можно открыть при помощи мультитула.
-  components:
-  - type: Sprite
-    layers:
-    - state: ame-part
-  - type: Flatpack
-    entity: NuclearReactorShielding
-  - type: StaticPrice
-    price: 500
-  - type: GuideHelp
-    guides:
-    - AME
-    - Power
-
-- type: entity
-  parent: BaseFlatpack
-  id: NuclearControllerFlatpack
-  name: упакованный компьютер реактора
-  description: Упакованный компьютер реактора, можно открыть при помощи мультитула.
-  components:
-  - type: Sprite
-    layers:
-    - state: ame-part
-  - type: Flatpack
-    entity: NuclearReactorConsole
-  - type: StaticPrice
-    price: 500
-  - type: GuideHelp
-    guides:
-    - AME
-    - Power
-
-- type: entity
-  parent: BaseFlatpack
   id: NTTurretFlatpack
   name: упакованная турель
   description: Упакованная турель стандарта НТ.

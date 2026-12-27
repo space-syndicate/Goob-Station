@@ -1,6 +1,6 @@
 - type: technology
   id: BluespaceComponents
-  name: Блюспейс компоненты
+  name: research-technology-bluespace-components
   icon:
     sprite: Objects/Materials/Sheets/metal.rsi
     state: BSPlate
@@ -21,7 +21,7 @@
 
 - type: technology
   id: CrystalDestabilishment
-  name: Дестабилизация блюспейса
+  name: research-technology-crystal-destabilishment
   icon:
     sprite: _WackyAdventure/Objects/Materials/materials.rsi
     state: UnStabilityCrystal
@@ -29,7 +29,7 @@
   tier: 3
   cost: 50000
   recipeUnlocks:
-  - RedspaceForgeCircuitBoard
+  - RedspaceForgeCircuitBoardRecipe
   # Goobstation R&D Console rework start
   position: -7,-2
   technologyPrerequisites:
@@ -38,7 +38,7 @@
 
 - type: technology
   id: QuantumComponents
-  name: Квантовые компоненты
+  name: research-technology-quantum-components
   icon:
     sprite: Objects/Materials/Sheets/metal.rsi
     state: ElectricMotorT5
@@ -54,10 +54,11 @@
   position: -8,-2
   technologyPrerequisites:
     - CrystalDestabilishment
-  
+  # Goobstation R&D Console rework end
+
 - type: technology
   id: HardsuitsProducing
-  name: Производство скафандров
+  name: research-technology-hardsuits-producing
   icon:
     sprite: _WackyAdventure/Structures/Machines/HardLathe.rsi
     state: icon
@@ -65,7 +66,7 @@
   tier: 2
   cost: 10000
   recipeUnlocks:
-  - HardLatheMachineCircuitboard
+  - HardLatheMachineCircuitboardRecipe
   position: -1,-1
   technologyPrerequisites:
     - BasicRobotics

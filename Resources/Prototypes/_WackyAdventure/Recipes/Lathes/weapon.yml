@@ -1,0 +1,29 @@
+- type: latheRecipe
+  id: MagazineBoxPistolRecipe
+  result: MagazineBoxPistol
+  categories:
+  - Weapons
+  completetime: 4
+  materials:
+    Steel: 600
+
+- type: latheRecipe
+  id: MagazinePistolRecipe
+  result: MagazinePistol
+  categories:
+  - Weapons
+  completetime: 4
+  materials:
+    Steel: 150
+
+- type: latheRecipe
+  id: WeaponPistolMk58Recipe
+  result: WeaponPistolMk58
+  categories:
+  - Weapons
+  completetime: 5
+  materials:
+    SheetTrigger: 200
+    Steel: 1500
+    Titanium: 200
+    Plastic: 500

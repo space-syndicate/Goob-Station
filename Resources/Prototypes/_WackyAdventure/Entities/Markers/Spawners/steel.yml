@@ -1,8 +1,6 @@
 - type: entity
   id: SpawnerSheetSteel1
-  name: Спавнер Стали
   parent: BaseERTSpawner
-  suffix: 1
   components:
   - type: Sprite
     layers:

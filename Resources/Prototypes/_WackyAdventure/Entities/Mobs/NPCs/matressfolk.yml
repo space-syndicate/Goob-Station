@@ -1,0 +1,83 @@
+- type: entity
+  parent: Bed
+  id: MedicalBedMattressfolk
+  components:
+  - type: Sprite
+    sprite: _WackyAdventure/Mobs/Demons/mattressfolk.rsi
+    state: bedMattressfolk-MED
+  - type: DoAfter
+  - type: Actions
+  - type: BedInjector
+    reagent: Paralizator
+    amount: 2.1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:GibBehavior
+  - type: CombatMode
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.40
+        density: 100
+        mask:
+        - FlyingMobMask
+        layer:
+        - FlyingMobLayer
+  - type: Damageable
+    damageContainer: Biological
+  - type: SolutionContainerManager
+  - type: Devourer
+    foodPreferenceWhitelist:
+      components:
+      - HumanoidAppearance
+    stomachStorageWhitelist:
+      components:
+    healRate: 0
+    chemical: Ichor
+    whitelist:
+      components:
+      - MobState
+      - Door
+      tags:
+      - Wall
+  - type: Examiner
+  - type: Pullable
+  - type: Flammable
+    damage:
+      types: {}
+  - type: Temperature
+    damageCap: 0 # immune to temperature damage
+
+- type: entity
+  parent: MedicalBedMattressfolk
+  id: MattressMattressfolk
+  components:
+  - type: Sprite
+    sprite: _WackyAdventure/Mobs/Demons/mattressfolk.rsi
+    state: mattressMattressfolk
+
+- type: entity
+  parent: MedicalBedMattressfolk
+  id: PsychBedMattressfolk
+  components:
+  - type: Sprite
+    sprite: _WackyAdventure/Mobs/Demons/mattressfolk.rsi
+    state: psychbedMattressfolk
+
+- type: entity
+  parent: MedicalBedMattressfolk
+  id: BedMattressfolk
+  components:
+  - type: Sprite
+    sprite: _WackyAdventure/Mobs/Demons/mattressfolk.rsi
+    state: bedMattressfolk

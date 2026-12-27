@@ -8,7 +8,7 @@
   tier: 3
   cost: 25000
   recipeUnlocks:
-  - BluespaceBeaker
+  - AdvancedMedicalBedCircuitboardRecipe
   position: 4,4
   technologyPrerequisites:
   - BluespaceChemistry

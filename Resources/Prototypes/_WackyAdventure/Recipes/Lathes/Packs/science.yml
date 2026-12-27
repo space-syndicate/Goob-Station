@@ -6,7 +6,7 @@
 - type: latheRecipePack
   id: WeaponLathe
   recipes:
-  - Weaponlathe
+  - WeaponLatheCircuitboardRecipe
 
 - type: latheRecipePack
   id: HardLathe

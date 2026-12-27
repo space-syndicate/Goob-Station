@@ -1,5 +1,5 @@
 - type: latheRecipe
-  id: AdvancedmedicalBedCirciutBoard
+  id: AdvancedMedicalBedCircuitboardRecipe
   result: AdvancedMedicalBedMachineCircuitboard
   categories:
   - Circuitry
@@ -10,7 +10,7 @@
     Gold: 100
 
 - type: latheRecipe
-  id: Weaponlathe
+  id: WeaponLatheCircuitboardRecipe
   result: WeaponLatheMachineCircuitboard
   categories:
   - Circuitry
@@ -21,7 +21,7 @@
     Gold: 100
 
 - type: latheRecipe
-  id: HardLatheMachineCircuitboard
+  id: HardLatheMachineCircuitboardRecipe
   result: HardLatheMachineCircuitboard
   categories:
   - Circuitry
@@ -32,7 +32,7 @@
     Gold: 100
 
 - type: latheRecipe
-  id: RedspaceForgeCircuitBoard
+  id: RedspaceForgeCircuitBoardRecipe
   result: RedspaceForgeCircuitBoard
   categories:
   - Circuitry
@@ -40,4 +40,69 @@
   materials:
     Glass: 500
     Steel: 100
+    Gold: 100
+
+- type: latheRecipe
+  id: CircuitImprinterMachineCircuitboardRecipe
+  result: CircuitImprinterMachineCircuitboard
+  categories:
+  - Circuitry
+  completetime: 3
+  materials:
+    Plasma: 500
+    Steel: 1000
+    Plastic: 300
+    Titanium: 100
+    Gold: 300
+    Silver: 200
+
+- type: latheRecipe
+  id: ResearchAndDevelopmentServerMachineCircuitboardRecipe
+  result: ResearchAndDevelopmentServerMachineCircuitboard
+  categories:
+  - Circuitry
+  completetime: 5
+  materials:
+    Steel: 1500
+    Titanium: 200
+    Plastic: 500
+    Gold: 300
+    Silver: 500
+    Uranium: 1000
+
+- type: latheRecipe
+  id: MedicalTechFabCircuitboardRecipe
+  result: MedicalTechFabCircuitboard
+  categories:
+  - Circuitry
+  completetime: 3
+  materials:
+    Steel: 1500
+    Plastic: 500
+    Silver: 500
+    Gold: 300
+    Titanium: 500
+
+- type: latheRecipe
+  id: SecurityTechFabCircuitboardRecipe
+  result: SecurityTechFabCircuitboard
+  categories:
+  - Circuitry
+  completetime: 3
+  materials:
+    Steel: 1500
+    Plastic: 500
+    Silver: 500
+    Gold: 300
+    Plastitanium: 500
+
+- type: latheRecipe
+  id: OreProcessorMachineCircuitboardRecipe
+  result: OreProcessorMachineCircuitboard
+  categories:
+  - Circuitry
+  completetime: 3
+  materials:
+    Steel: 500
+    Silver: 200
     Gold: 100

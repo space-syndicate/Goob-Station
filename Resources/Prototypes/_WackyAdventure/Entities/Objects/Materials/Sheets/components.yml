@@ -1,29 +1,16 @@
 - type: entity
   parent: SheetOtherBase
-  id: ElectricMotorT5
-  name: квантовый мотор
-  description: Он не определился в какой руке находится.
-  suffix: Full
+  id: WackyComponentSheetBase
+  abstract: true
   components:
   - type: Material
-  - type: PhysicalComposition
-    materialComposition:
-      ElectricMotorT5: 100
-  - type: Stack
-    stackType: ElectricMotorT5
-    baseLayer: base
   - type: Sprite
     sprite: Objects/Materials/Sheets/metal.rsi
-    state: ElectricMotorT5
-    layers:
-    - state: ElectricMotorT5
-      map: ["base"]
   - type: Item
     sprite: Objects/Materials/Sheets/metal.rsi
-    heldPrefix: ElectricMotorT5
   - type: Appearance
   - type: Extractable
-    grindableSolutionName: ElectricMotorT5
+    grindableSolutionName: steel
   - type: SolutionContainerManager
     solutions:
       steel:
@@ -34,46 +21,16 @@
           Quantity: 2
         - ReagentId: Lead
           Quantity: 1
-  - type: Tag # Goobstation
+  - type: Tag
     tags:
     - Sheet
     - Metal
-    - ElectricMotorT5
 
+#region НЕСТАБИЛЬНЫЙ КРИСТАЛЛ
 - type: entity
-  parent: ElectricMotorT5
-  id: ElectricMotorT510
-  name: квантовый мотор
-  description: Он не определился в какой руке находится.
-  suffix: 10
-  components:
-  - type: Sprite
-    state: ElectricMotorT5
-  - type: Stack
-    stackType: ElectricMotorT5
-    count: 10
-
-- type: entity
-  parent: ElectricMotorT5
-  id: ElectricMotorT51
-  name: квантовый мотор
-  description: Он не определился в какой руке находится.
-  suffix: Single
-  components:
-  - type: Sprite
-    state: ElectricMotorT5
-  - type: Stack
-    stackType: ElectricMotorT5
-    count: 1
-
-- type: entity
-  parent: SheetOtherBase
+  parent: WackyComponentSheetBase
   id: UnStabilityCrystal
-  name: Нестабильный кристалл
-  description: Он странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       UnStabilityCrystal: 100
@@ -81,67 +38,33 @@
     stackType: UnStabilityCrystal
     baseLayer: base
   - type: Sprite
-    sprite: Objects/Materials/Sheets/metal.rsi
     state: UnStabilityCrystal
     layers:
     - state: UnStabilityCrystal
       map: ["base"]
   - type: Item
-    sprite: Objects/Materials/Sheets/metal.rsi
     heldPrefix: UnStabilityCrystal
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: UnStabilityCrystal
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - UnStabilityCrystal
 
 - type: entity
   parent: UnStabilityCrystal
   id: UnStabilityCrystal10
-  name: Нестабильный кристалл
-  description: Он странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: UnStabilityCrystal
   - type: Stack
-    stackType: UnStabilityCrystal
     count: 10
 
 - type: entity
   parent: UnStabilityCrystal
   id: UnStabilityCrystal1
-  name: Нестабильный кристалл
-  description: Он странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: UnStabilityCrystal
   - type: Stack
-    stackType: UnStabilityCrystal
     count: 1
+#endregion
 
+#region ЭЛЕКТРОННЫЕ КОМПОНЕНТЫ T1-T5
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: ElectricCompT1
-  name: Электронный компонент
-  description: Плата.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricCompT1: 100
@@ -155,59 +78,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: ElectricCompT1
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricCompT1
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricCompT1
 
 - type: entity
   parent: ElectricCompT1
   id: ElectricCompT110
-  name: Электронный компонент
-  description: Плата.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricCompT1
   - type: Stack
-    stackType: ElectricCompT1
     count: 10
 
 - type: entity
   parent: ElectricCompT1
   id: ElectricCompT11
-  name: Электронный компонент
-  description: Плата.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricCompT1
   - type: Stack
-    stackType: ElectricCompT1
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: ElectricCompT2
-  name: Улучшенный электронный компонент
-  description: Прикольная плата.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricCompT2: 100
@@ -221,59 +110,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: ElectricCompT2
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricCompT2
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricCompT2
 
 - type: entity
   parent: ElectricCompT2
   id: ElectricCompT210
-  name: Улучшенный электронный компонент
-  description: Прикольная плата.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricCompT2
   - type: Stack
-    stackType: ElectricCompT2
     count: 10
 
 - type: entity
   parent: ElectricCompT2
   id: ElectricCompT21
-  name: Улучшенный электронный компонент
-  description: Прикольная плата.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricCompT2
   - type: Stack
-    stackType: ElectricCompT2
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: ElectricCompT3
-  name: Продвинутый электронный компонент
-  description: Прикольная сложная плата.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricCompT3: 100
@@ -287,59 +142,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: ElectricCompT3
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricCompT3
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricCompT3
 
 - type: entity
   parent: ElectricCompT3
   id: ElectricCompT310
-  name: Продвинутый электронный компонент
-  description: Прикольная сложная плата.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricCompT3
   - type: Stack
-    stackType: ElectricCompT3
     count: 10
 
 - type: entity
   parent: ElectricCompT3
   id: ElectricCompT31
-  name: Продвинутый электронный компонент
-  description: Прикольная сложная плата.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricCompT3
   - type: Stack
-    stackType: ElectricCompT3
     count: 1
 
 - type: entity
-  parent: SheetOtherBase
+  parent: WackyComponentSheetBase
   id: ElectricCompT4
-  name: Блюспейс электронный компонент
-  description: Он странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricCompT4: 100
@@ -347,67 +168,31 @@
     stackType: ElectricCompT4
     baseLayer: base
   - type: Sprite
-    sprite: Objects/Materials/Sheets/metal.rsi
     state: ElectricCompT4
     layers:
     - state: ElectricCompT4
       map: ["base"]
   - type: Item
-    sprite: Objects/Materials/Sheets/metal.rsi
     heldPrefix: ElectricCompT4
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricCompT2
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricCompT2
 
 - type: entity
   parent: ElectricCompT4
   id: ElectricCompT410
-  name: Блюспейс электронный компонент
-  description: Он странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricCompT4
   - type: Stack
-    stackType: ElectricCompT4
     count: 10
 
 - type: entity
   parent: ElectricCompT4
   id: ElectricCompT41
-  name: Блюспейс электронный компонент
-  description: Он странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricCompT4
   - type: Stack
-    stackType: ElectricCompT4
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: ElectricCompT5
-  name: Квантовый электронный компонент
-  description: Он странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricCompT5: 100
@@ -421,59 +206,27 @@
       map: ["base"]
   - type: Item
     heldPrefix: ElectricCompT5
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricCompT5
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricCompT5
 
 - type: entity
   parent: ElectricCompT5
   id: ElectricCompT510
-  name: Квантовый электронный компонент
-  description: Он странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricCompT5
   - type: Stack
-    stackType: ElectricCompT5
     count: 10
 
 - type: entity
   parent: ElectricCompT5
   id: ElectricCompT51
-  name: Квантовый электронный компонент
-  description: Он странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricCompT5
   - type: Stack
-    stackType: ElectricCompT5
     count: 1
+#endregion
 
+#region МЕХАНИЧЕСКИЕ КОМПОНЕНТЫ T1-T5
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: MechCompT1
-  name: Механический компонент
-  description: Простой механический компанент
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       MechCompT1: 100
@@ -487,59 +240,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: MechCompT1
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: MechCompT1
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - MechCompT1
 
 - type: entity
   parent: MechCompT1
   id: MechCompT110
-  name: Механический компонент
-  description: Простой механический компанент
-  suffix: 10
   components:
-  - type: Sprite
-    state: MechCompT1
   - type: Stack
-    stackType: MechCompT1
     count: 10
 
 - type: entity
   parent: MechCompT1
   id: MechCompT11
-  name: Механический компонент
-  description: Простой механический компанент
-  suffix: Single
   components:
-  - type: Sprite
-    state: MechCompT1
   - type: Stack
-    stackType: MechCompT1
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: MechCompT2
-  name: Улучшенный механический компонент
-  description: Улучшенный механический компанент.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       MechCompT2: 100
@@ -553,59 +272,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: MechCompT2
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: MechCompT2
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - MechCompT2
 
 - type: entity
   parent: MechCompT2
   id: MechCompT210
-  name: Улучшенный механический компонент
-  description: Улучшенный механический компанент.
-  suffix: 10
   components:
-  - type: Sprite
-    state: MechCompT2
   - type: Stack
-    stackType: MechCompT2
     count: 10
 
 - type: entity
   parent: MechCompT2
   id: MechCompT21
-  name: Улучшенный механический компонент
-  description: Улучшенный механический компанент.
-  suffix: Single
   components:
-  - type: Sprite
-    state: MechCompT2
   - type: Stack
-    stackType: MechCompT2
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: MechCompT3
-  name: Продвинутый механический компонент
-  description: Продвинутый механический компанент, ура!
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       MechCompT3: 100
@@ -619,59 +304,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: MechCompT3
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: MechCompT3
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - MechCompT3
 
 - type: entity
   parent: MechCompT3
   id: MechCompT310
-  name: Продвинутый механический компонент
-  description: Продвинутый механический компанент, ура!
-  suffix: 10
   components:
-  - type: Sprite
-    state: MechCompT3
   - type: Stack
-    stackType: MechCompT3
     count: 10
 
 - type: entity
   parent: MechCompT3
   id: MechCompT31
-  name: Продвинутый механический компонент
-  description: Продвинутый механический компанент, ура!
-  suffix: Single
   components:
-  - type: Sprite
-    state: MechCompT3
   - type: Stack
-    stackType: MechCompT3
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: MechCompT4
-  name: Блюспейс механический компонент
-  description: Он странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       MechCompT4: 100
@@ -685,59 +336,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: MechCompT4
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: MechCompT4
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - MechCompT4
 
 - type: entity
   parent: MechCompT4
   id: MechCompT410
-  name: Блюспейс механический компонент
-  description: Он странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: MechCompT4
   - type: Stack
-    stackType: MechCompT4
     count: 10
 
 - type: entity
   parent: MechCompT4
   id: MechCompT41
-  name: Блюспейс механический компонент
-  description: Он странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: MechCompT4
   - type: Stack
-    stackType: MechCompT4
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: MechCompT5
-  name: Квантовый механический компонент
-  description: Он странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       MechCompT5: 100
@@ -751,59 +368,27 @@
       map: ["base"]
   - type: Item
     heldPrefix: MechCompT5
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: MechCompT5
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - MechCompT5
 
 - type: entity
   parent: MechCompT5
   id: MechCompT510
-  name: Квантовый механический компонент
-  description: Он странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: MechCompT5
   - type: Stack
-    stackType: MechCompT5
     count: 10
 
 - type: entity
   parent: MechCompT5
   id: MechCompT51
-  name: Квантовый механический компонент
-  description: Он странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: MechCompT5
   - type: Stack
-    stackType: MechCompT5
     count: 1
+#endregion
 
+#region ЛАЗЕРЫ T1-T3
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: LaserT1
-  name: Лазер
-  description: Прикольный мощный лазер.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       LaserT1: 100
@@ -817,59 +402,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: LaserT1
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: LaserT1
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - LaserT1
 
 - type: entity
   parent: LaserT1
   id: LaserT110
-  name: Лазер
-  description: Прикольный мощный лазер.
-  suffix: 10
   components:
-  - type: Sprite
-    state: LaserT1
   - type: Stack
-    stackType: LaserT1
     count: 10
 
 - type: entity
   parent: LaserT1
   id: LaserT11
-  name: Лазер
-  description: Прикольный мощный лазер.
-  suffix: Single
   components:
-  - type: Sprite
-    state: LaserT1
   - type: Stack
-    stackType: LaserT1
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: LaserT2
-  name: Улучшенный лазер
-  description: Прикольный мощный лазер.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       LaserT2: 100
@@ -883,59 +434,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: LaserT2
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: LaserT2
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - LaserT2
 
 - type: entity
   parent: LaserT2
   id: LaserT210
-  name: Улучшенный лазер
-  description: Прикольный мощный лазер.
-  suffix: 10
   components:
-  - type: Sprite
-    state: LaserT2
   - type: Stack
-    stackType: LaserT2
     count: 10
 
 - type: entity
   parent: LaserT2
   id: LaserT21
-  name: Улучшенный лазер
-  description: Прикольный мощный лазер.
-  suffix: Single
   components:
-  - type: Sprite
-    state: LaserT2
   - type: Stack
-    stackType: LaserT2
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: LaserT3
-  name: Продвинутый лазер
-  description: Прикольный мощный лазер.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       LaserT3: 100
@@ -949,59 +466,27 @@
       map: ["base"]
   - type: Item
     heldPrefix: LaserT3
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: LaserT3
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - LaserT3
 
 - type: entity
   parent: LaserT3
   id: LaserT310
-  name: Продвинутый лазер
-  description: Прикольный мощный лазер.
-  suffix: 10
   components:
-  - type: Sprite
-    state: LaserT3
   - type: Stack
-    stackType: LaserT3
     count: 10
 
 - type: entity
   parent: LaserT3
   id: LaserT31
-  name: Продвинутый лазер
-  description: Прикольный мощный лазер.
-  suffix: Single
   components:
-  - type: Sprite
-    state: LaserT3
   - type: Stack
-    stackType: LaserT3
     count: 1
+#endregion
 
+#region ЭЛЕКТРОДВИГАТЕЛИ T1-T5
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: ElectricMotorT1
-  name: Электрический мотор
-  description: Мотор, мужх мжух.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricMotorT1: 100
@@ -1015,59 +500,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: ElectricMotorT1
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricMotorT1
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricMotorT1
 
 - type: entity
   parent: ElectricMotorT1
   id: ElectricMotorT110
-  name: Электрический мотор
-  description: Мотор, мужх мжух.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricMotorT1
   - type: Stack
-    stackType: ElectricMotorT1
     count: 10
 
 - type: entity
   parent: ElectricMotorT1
   id: ElectricMotorT11
-  name: Электрический мотор
-  description: Мотор, мужх мжух.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricMotorT1
   - type: Stack
-    stackType: ElectricMotorT1
     count: 1
 
 - type: entity
-  parent: SheetOtherBase
+  parent: WackyComponentSheetBase
   id: ElectricMotorT2
-  name: Улучшенный электрический мотор
-  description: Улучшенный мотор, мужх мжух.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricMotorT2: 100
@@ -1075,67 +526,31 @@
     stackType: ElectricMotorT2
     baseLayer: base
   - type: Sprite
-    sprite: Objects/Materials/Sheets/metal.rsi
     state: ElectricMotorT2
     layers:
     - state: ElectricMotorT2
       map: ["base"]
   - type: Item
-    sprite: Objects/Materials/Sheets/metal.rsi
     heldPrefix: ElectricMotorT2
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricMotorT2
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricMotorT2
 
 - type: entity
   parent: ElectricMotorT2
   id: ElectricMotorT210
-  name: Улучшенный электрический мотор
-  description: Улучшенный мотор, мужх мжух.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricMotorT2
   - type: Stack
-    stackType: ElectricMotorT2
     count: 10
 
 - type: entity
   parent: ElectricMotorT2
   id: ElectricMotorT21
-  name: Улучшенный электрический мотор
-  description: Улучшенный мотор, мужх мжух.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricMotorT2
   - type: Stack
-    stackType: ElectricMotorT2
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: ElectricMotorT3
-  name: Продвинутый электрический мотор
-  description: Продвинутый мотор, мужх мжух.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricMotorT3: 100
@@ -1149,59 +564,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: ElectricMotorT3
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricMotorT3
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricMotorT3
 
 - type: entity
   parent: ElectricMotorT3
   id: ElectricMotorT310
-  name: Продвинутый электрический мотор
-  description: Продвинутый мотор, мужх мжух.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricMotorT3
   - type: Stack
-    stackType: ElectricMotorT3
     count: 10
 
 - type: entity
   parent: ElectricMotorT3
   id: ElectricMotorT31
-  name: Продвинутый электрический мотор
-  description: Продвинутый мотор, мужх мжух.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricMotorT3
   - type: Stack
-    stackType: ElectricMotorT3
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: ElectricMotorT4
-  name: Блюспейс электрический мотор
-  description: Он странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       ElectricMotorT4: 100
@@ -1215,59 +596,59 @@
       map: ["base"]
   - type: Item
     heldPrefix: ElectricMotorT4
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: ElectricMotorT4
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - ElectricMotorT4
 
 - type: entity
   parent: ElectricMotorT4
   id: ElectricMotorT410
-  name: Блюспейс электрический мотор
-  description: Он странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: ElectricMotorT4
   - type: Stack
-    stackType: ElectricMotorT4
     count: 10
 
 - type: entity
   parent: ElectricMotorT4
   id: ElectricMotorT41
-  name: Блюспейс электрический мотор
-  description: Он странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: ElectricMotorT4
   - type: Stack
-    stackType: ElectricMotorT4
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
-  id: LightPlate
-  name: Легкая броне-пластина
-  description: Она выглядит прочно.
-  suffix: Full
+  parent: WackyComponentSheetBase
+  id: ElectricMotorT5
   components:
-  - type: Material
+  - type: PhysicalComposition
+    materialComposition:
+      ElectricMotorT5: 100
+  - type: Stack
+    stackType: ElectricMotorT5
+    baseLayer: base
+  - type: Sprite
+    state: ElectricMotorT5
+    layers:
+    - state: ElectricMotorT5
+      map: ["base"]
+  - type: Item
+    heldPrefix: ElectricMotorT5
+
+- type: entity
+  parent: ElectricMotorT5
+  id: ElectricMotorT510
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: ElectricMotorT5
+  id: ElectricMotorT51
+  components:
+  - type: Stack
+    count: 1
+#endregion
+
+#region БРОНЕПЛАСТИНЫ
+- type: entity
+  parent: WackyComponentSheetBase
+  id: LightPlate
+  components:
   - type: PhysicalComposition
     materialComposition:
       LightPlate: 100
@@ -1281,59 +662,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: LightPlate
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: LightPlate
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - LightPlate
 
 - type: entity
   parent: LightPlate
   id: LightPlate10
-  name: Легкая броне-пластина
-  description: Она выглядит прочно.
-  suffix: 10
   components:
-  - type: Sprite
-    state: LightPlate
   - type: Stack
-    stackType: LightPlate
     count: 10
 
 - type: entity
   parent: LightPlate
   id: LightPlate1
-  name: Легкая броне-пластина
-  description: Она выглядит прочно.
-  suffix: Single
   components:
-  - type: Sprite
-    state: LightPlate
   - type: Stack
-    stackType: LightPlate
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: MiddlePlate
-  name: Средняя броне-пластина
-  description: Она выглядит прочно.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       MiddlePlate: 100
@@ -1347,59 +694,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: MiddlePlate
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: MiddlePlate
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - MiddlePlate
 
 - type: entity
   parent: MiddlePlate
   id: MiddlePlate10
-  name: Средняя броне-пластина
-  description: Она выглядит прочно.
-  suffix: 10
   components:
-  - type: Sprite
-    state: MiddlePlate
   - type: Stack
-    stackType: MiddlePlate
     count: 10
 
 - type: entity
   parent: MiddlePlate
   id: MiddlePlate1
-  name: Средняя броне-пластина
-  description: Она выглядит прочно.
-  suffix: Single
   components:
-  - type: Sprite
-    state: MiddlePlate
   - type: Stack
-    stackType: MiddlePlate
     count: 1
 
 - type: entity
-  parent: SheetMetalBase
+  parent: WackyComponentSheetBase
   id: HardPlate
-  name: Тяжелая броне-пластина
-  description: Она выглядит прочно.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       HardPlate: 100
@@ -1413,59 +726,25 @@
       map: ["base"]
   - type: Item
     heldPrefix: HardPlate
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: HardPlate
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - HardPlate
 
 - type: entity
   parent: HardPlate
   id: HardPlate10
-  name: Тяжелая броне-пластина
-  description: Она выглядит прочно.
-  suffix: 10
   components:
-  - type: Sprite
-    state: HardPlate
   - type: Stack
-    stackType: HardPlate
     count: 10
 
 - type: entity
   parent: HardPlate
   id: HardPlate1
-  name: Тяжелая броне-пластина
-  description: Она выглядит прочно.
-  suffix: Single
   components:
-  - type: Sprite
-    state: HardPlate
   - type: Stack
-    stackType: HardPlate
     count: 1
 
 - type: entity
-  parent: SheetOtherBase
+  parent: WackyComponentSheetBase
   id: BSPlate
-  name: Блюспейс броне-пластина
-  description: Она странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       BSPlate: 100
@@ -1473,124 +752,56 @@
     stackType: BSPlate
     baseLayer: base
   - type: Sprite
-    sprite: Objects/Materials/Sheets/metal.rsi
     state: BSPlate
     layers:
     - state: BSPlate
       map: ["base"]
   - type: Item
-    sprite: Objects/Materials/Sheets/metal.rsi
     heldPrefix: BSPlate
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: BSPlate
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - BSPlate
 
 - type: entity
   parent: BSPlate
   id: BSPlate10
-  name: Блюспейс броне-пластина
-  description: Она странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: BSPlate
   - type: Stack
-    stackType: BSPlate
     count: 10
 
 - type: entity
   parent: BSPlate
   id: BSPlate1
-  name: Блюспейс броне-пластина
-  description: Она странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: BSPlate
   - type: Stack
-    stackType: BSPlate
     count: 1
 
 - type: entity
-  parent: SheetOtherBase
+  parent: WackyComponentSheetBase
   id: QuantumPlate
-  name: Квантовая броне-пластина
-  description: Она странный.
-  suffix: Full
   components:
-  - type: Material
   - type: PhysicalComposition
     materialComposition:
       QuantumPlate: 100
   - type: Stack
-    sprite: Objects/Materials/Sheets/metal.rsi
     stackType: QuantumPlate
     baseLayer: base
   - type: Sprite
-    sprite: Objects/Materials/Sheets/metal.rsi
     state: QuantumPlate
     layers:
     - state: QuantumPlate
       map: ["base"]
   - type: Item
     heldPrefix: QuantumPlate
-  - type: Appearance
-  - type: Extractable
-    grindableSolutionName: QuantumPlate
-  - type: SolutionContainerManager
-    solutions:
-      steel:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 7
-        - ReagentId: Carbon
-          Quantity: 2
-        - ReagentId: Lead
-          Quantity: 1
-  - type: Tag # Goobstation
-    tags:
-    - Sheet
-    - Metal
-    - QuantumPlate
 
 - type: entity
   parent: QuantumPlate
   id: QuantumPlate10
-  name: Квантовая броне-пластина
-  description: Она странный.
-  suffix: 10
   components:
-  - type: Sprite
-    state: QuantumPlate
   - type: Stack
-    stackType: QuantumPlate
     count: 10
 
 - type: entity
   parent: QuantumPlate
   id: QuantumPlate1
-  name: Квантовая броне-пластина
-  description: Она странный.
-  suffix: Single
   components:
-  - type: Sprite
-    state: QuantumPlate
   - type: Stack
-    stackType: QuantumPlate
     count: 1
-
+#endregion

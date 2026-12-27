@@ -1,0 +1,18 @@
+- type: latheRecipe
+  id: ClothingHandsGlovesCombatRecipe
+  result: ClothingHandsGlovesCombat
+  categories:
+  - Clothing
+  completetime: 4
+  materials:
+    Durathread: 500
+    Steel: 100
+
+- type: latheRecipe
+  id: ClothingHandsGlovesColorYellowRecipe
+  result: ClothingHandsGlovesColorYellow
+  categories:
+  - Clothing
+  completetime: 3
+  materials:
+    Durathread: 300

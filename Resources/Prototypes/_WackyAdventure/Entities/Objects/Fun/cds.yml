@@ -1,6 +1,5 @@
 - type: entity
   parent: BaseCdDisk
-  name: CD "Вареный"
   id: CdDiskVarenyi
   components:
   - type: Vinyl
@@ -9,7 +8,6 @@
 
 - type: entity
   parent: BaseCdDisk
-  name: CD "CYPERHOCOK - Не вздумай работать на НТ"
   id: CdDiskNTWork
   components:
   - type: Vinyl
@@ -18,7 +16,6 @@
 
 - type: entity
   parent: BaseCdDisk
-  name: CD "CYPERHOCOK - Кадет vs ЯО"
   id: CdDiskCadetVSNO
   components:
   - type: Vinyl
@@ -27,7 +24,6 @@
 
 - type: entity
   parent: BaseCdDisk
-  name: CD "CYPERHOCOK - РДМ"
   id: CdDiskRDM
   components:
   - type: Vinyl
@@ -36,7 +32,6 @@
 
 - type: entity
   parent: BaseCdDisk
-  name: CD "MERFITCH - Эскадрон Смерти"
   id: CdDiskDeathSquad
   components:
   - type: Vinyl
@@ -45,7 +40,6 @@
 
 - type: entity
   parent: BaseCdDisk
-  name: CD "В краю магнолий"
   id: CdDiskCargo
   components:
   - type: Vinyl
@@ -54,25 +48,22 @@
 
 - type: entity
   parent: BaseCdDisk
-  name: CD "Лукашенко - МАЛЬЧИК НА ИСТРЕБИТЕЛЕ"
   id: CdDiskLukashenko
   components:
   - type: Vinyl
     song:
       path: /Audio/_WackyAdventure/cds/Lukashenko.ogg
-      
+
 - type: entity
   parent: BaseCdDisk
-  name: CD "ПОШЛАЯ МОЛЛИ - ХАННАМОНТАНА"
   id: CdDiskHannamontana
   components:
   - type: Vinyl
     song:
       path: /Audio/_WackyAdventure/cds/Hannamontana.ogg
-      
+
 - type: entity
   parent: BaseCdDisk
-  name: CD "Крохи прячут ножи - ПЛЭЙБОЙ"
   id: CdDiskPlayboy
   components:
   - type: Vinyl

@@ -1,9 +1,6 @@
 - type: entity
   parent: [ ClothingOuterBaseLarge, GeigerCounterClothing, AllowSuitStorageClothing, ClothingOuterBaseToggleable ]
   id: ClothingOuterSuitRadFullDefense
-  name: противорадиационный костюм
-  suffix: "100%"
-  description: "Костюм защищающий на 100% от радиации"
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/Suits/rad.rsi
@@ -36,9 +33,6 @@
 - type: entity
   parent: ClothingOuterSuitRadFullDefense
   id: ClothingOuterSuitRadHalfDefense
-  name: противорадиационный костюм
-  suffix: "50%"
-  description: "Костюм защищающий на 50% от радиации"
   components:
   - type: Armor
     modifiers:
@@ -49,9 +43,6 @@
 - type: entity
   parent: ClothingOuterSuitRadFullDefense
   id: ClothingOuterSuitRadThreeQuatersDefense
-  name: противорадиационный костюм
-  suffix: "75%"
-  description: "Костюм защищающий на 75% от радиации"
   components:
   - type: Armor
     modifiers:
@@ -62,9 +53,6 @@
 - type: entity
   parent: ClothingOuterSuitRadFullDefense
   id: ClothingOuterSuitRadArmorFullDefense
-  name: усиленный противорадиационный костюм
-  suffix: "100%"
-  description: "Костюм защищающий на 100% от радиации"
   components:
   - type: Sprite
     sprite: _WackyAdventure/Clothing/OuterClothing/Armor/Rad.rsi
@@ -84,11 +72,8 @@
       head: ClothingHardSuitHatRad
 
 - type: entity
-  parent: ClothingOuterSuitRadFullDefense
+  parent: ClothingOuterSuitRadArmorFullDefense
   id: ClothingHardSuitRadArmorFullDefense
-  name: противорадиационный броне скафандр
-  suffix: "100%"
-  description: "Костюм защищающий на 100% от радиации и от давления"
   components:
   - type: Sprite
     sprite: _WackyAdventure/Clothing/OuterClothing/Hardsuits/Rad.rsi
@@ -97,24 +82,34 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
-  - type: Armor
-    modifiers:
-      coefficients:
-        Heat: 0.85
-        Radiation: 0
-        Blunt: 0.6
-        Slash: 0.6
-        Piercing: 0.65
-        Caustic: 0.6
   - type: ToggleableClothing # Goobstation - Modsuits change
     clothingPrototypes:
       head: ClothingHardHatRad
 
 - type: entity
   parent: ClothingHeadBase
+  id: ClothingHeadHatRadBase
+  abstract: true
+  components:
+  - type: Armor
+    coverage:
+    - Head
+    modifiers:
+      coefficients:
+        Heat: 0.85
+        Radiation: 0
+  - type: IdentityBlocker
+  - type: BreathMask
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - Snout
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: ClothingHeadHatRadBase
   id: ClothingHardHatRad
-  name: капюшон противорадиационного скафандра
-  description: A hood of the hazmat suit, designed for protection from high radioactivity.
   components:
   - type: PressureProtection
     highPressureMultiplier: 0.08
@@ -123,44 +118,12 @@
     sprite: _WackyAdventure/Clothing/Head/Hardhats/Rad.rsi
   - type: Clothing
     sprite: _WackyAdventure/Clothing/Head/Hardhats/Rad.rsi
-  - type: Armor
-    coverage:
-    - Head
-    modifiers:
-      coefficients:
-        Heat: 0.85
-        Radiation: 0
-  - type: IdentityBlocker
-  - type: BreathMask
-  - type: HideLayerClothing
-    slots:
-    - Hair
-    - Snout
-    - HeadTop
-    - HeadSide
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadHatRadBase
   id: ClothingHardSuitHatRad
-  name: капюшон усиленного противорадиационного костюма
-  description: A hood of the hazmat suit, designed for protection from high radioactivity.
   components:
   - type: Sprite
     sprite: _WackyAdventure/Clothing/Head/Helmets/Rad.rsi
   - type: Clothing
     sprite: _WackyAdventure/Clothing/Head/Helmets/Rad.rsi
-  - type: Armor
-    coverage:
-    - Head
-    modifiers:
-      coefficients:
-        Heat: 0.85
-        Radiation: 0
-  - type: IdentityBlocker
-  - type: BreathMask
-  - type: HideLayerClothing
-    slots:
-    - Hair
-    - Snout
-    - HeadTop
-    - HeadSide
