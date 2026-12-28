@@ -30,7 +30,7 @@ slasher-kit-cannibal-desc = Ужин почти готов, остался по�
 slasher-kit-clown = Клоун
 slasher-kit-clown-desc = Экипажу станции явно не стоило злить Хокноматерь. Хонк!
 
-slasher-kit-glutton = Кожанный человек
+slasher-kit-glutton = Кожаный человек
 slasher-kit-glutton-desc = По коридорам рыщет нечто голодное. Оно носит чужую шкуру и никогда не насыщается.
 
 slasher-kit-hockey = Хокейная маска
