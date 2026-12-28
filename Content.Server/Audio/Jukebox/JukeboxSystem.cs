@@ -59,6 +59,12 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
 
             component.AudioStream = Audio.PlayPvs(jukeboxProto.Path, uid, AudioParams.Default.WithMaxDistance(10f).WithVolume(-6f))?.Entity; // Goobstation - the jukebox doesn't break your ears anymore
             Dirty(uid, component);
+
+
+            //Corvax-Goob-Client-Music-Start
+            var ev = new JukeboxStartPlaying(GetNetEntity(component.AudioStream!.Value));
+            RaiseNetworkEvent(ev);
+            //Corvax-Goob-Client-Music-End
         }
     }
 

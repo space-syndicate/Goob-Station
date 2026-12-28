@@ -90,6 +90,10 @@ public sealed partial class AudioTab : Control
             SliderHighlightVolume,
             scale: 1f);
 
+        //CorvaxGoob-CombatMode-Sound-Start
+        Control.AddOptionPercentSlider(CCCVars.EntityMusicVolume, SliderVolumeEntityMusic);
+        //CorvaxGoob-CombatMode-Sound-End
+
         Control.AddOptionSlider(
             CCVars.MaxAmbientSources,
             SliderMaxAmbienceSounds,

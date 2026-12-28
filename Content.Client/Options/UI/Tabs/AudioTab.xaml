@@ -23,6 +23,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 <ui:OptionSlider Name="SliderVolumeAmbience" Title="{Loc 'ui-options-ambience-volume'}" />
                 <ui:OptionSlider Name="SliderVolumeLobby" Title="{Loc 'ui-options-lobby-volume'}" />
                 <ui:OptionSlider Name="SliderVolumeInterface" Title="{Loc 'ui-options-interface-volume'}" />
+                <!-- CorvaxGoob-Client-Music-Start -->
+                <ui:OptionSlider Name="SliderVolumeEntityMusic" Title="{Loc 'ui-options-entity-music-volume'}" />
+                <!-- CorvaxGoob-Client-Music-End -->
                 <!-- Deleted by CorvaxGoob
                 <ui:OptionSlider Name="SliderVolumeVoiceChat" Title="{Loc 'ui-options-voice-chat-volume'}" />
                 -->
