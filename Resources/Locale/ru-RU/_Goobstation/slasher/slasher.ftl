@@ -34,7 +34,7 @@ slasher-kit-glutton = Кожанный человек
 slasher-kit-glutton-desc = По коридорам рыщет нечто голодное. Оно носит чужую шкуру и никогда не насыщается.
 
 slasher-kit-hockey = Хокейная маска
-slasher-kit-hockey-desc = Хокейная маска и мачетте. На что бы это могла быть отсылка, хммм....
+slasher-kit-hockey-desc = Хоккейная маска и мачете. На что же могла быть эта отсылка, хммм...
 
 slasher-machete-no-hands = У вас нет рук!
 slasher-machete-hands-full = Ваши руки заняты!
