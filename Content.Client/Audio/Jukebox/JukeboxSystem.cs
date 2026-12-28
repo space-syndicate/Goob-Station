@@ -163,6 +163,7 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
     [Dependency] private IConfigurationManager _configManager = default!;
 
     private readonly HashSet<EntityUid> _audio = new();
+
     private float _volume;
 
     private void AudioInitialize()
@@ -170,15 +171,18 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         Subs.CVar(_configManager, CCCVars.EntityMusicVolume, MusicCVarChanged, true);
 
         _volume = _configManager.GetCVar(CCCVars.EntityMusicVolume);
+
+
+        SubscribeLocalEvent<AudioComponent, ComponentRemove>(OnRemove);
+        SubscribeLocalEvent<JukeboxComponent, ComponentStartup>(OnJukeboxStartup);
+        SubscribeNetworkEvent<JukeboxStartPlaying>(OnJukeboxStartPlaying);
     }
 
-    [SubscribeLocalEvent]
     private void OnRemove(Entity<AudioComponent> ent, ref ComponentRemove args)
     {
         _audio.Remove(ent);
     }
 
-    [SubscribeLocalEvent]
     private void OnJukeboxStartup(Entity<JukeboxComponent> ent, ref ComponentStartup args)
     {
         if (ent.Comp.AudioStream != null)
@@ -187,7 +191,6 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         }
     }
 
-    [SubscribeNetworkEvent]
     private void OnJukeboxStartPlaying(JukeboxStartPlaying args)
     {
         var ent = GetEntity(args.AudioSource);
