@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/21/2026 11:54:39
-  entityCount: 44097
+  entityCount: 44095
 maps:
 - 1
 grids:
@@ -210579,13 +210579,6 @@ entities:
       pos: -37.5,-65.5
     - type: OreSilo
       range: 900
-- proto: MagazineBoxLargeCaliber
-  entities:
-  - uid: 29747
-    components:
-    - type: Transform
-      parent: 2
-      pos: 62.50797,-17.479189
 - proto: MagazineBoxLightRifleBig
   entities:
   - uid: 29748
@@ -299064,13 +299057,6 @@ entities:
       parent: 5
     - type: Physics
       canCollide: False
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 42588
-    components:
-    - type: Transform
-      parent: 2
-      pos: 62.50797,-17.463564
 - proto: WeaponSprayNozzle
   entities:
   - uid: 42589

@@ -5,7 +5,7 @@ meta:
   forkId: syndicate-goob
   forkVersion: f184fdc3d8579676de78f8577b1ca3a998e055d1
   time: 07/20/2026 19:20:30
-  entityCount: 58657
+  entityCount: 58656
 maps:
 - 1
 grids:
@@ -11391,7 +11391,6 @@ entities:
             color: '#B3B3B3FF'
             id: GrayConcreteTrimLineE
           decals:
-            41479: 70,-40
             41480: 70,-41
             41481: 70,-42
             41482: 70,-43
@@ -395875,15 +395874,6 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 41479
-    components:
-    - type: Transform
-      pos: -45.512188,-6.4235
-      parent: 2
-    - type: Gun
-      burstCooldownModified: 0.25
 - proto: WeaponSprayNozzle
   entities:
   - uid: 41480

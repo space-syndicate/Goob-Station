@@ -1153,3 +1153,12 @@ MailAllAccessSpam: MailSpamLetter
 MailCentcommRetributionSpam: MailSpamLetter
 MailEvilLizardSpam: MailSpamLetter
 MailParentsNeedMoneySpam: MailSpamLetter
+
+# 2026-12-29 Corvax Goob - Remove Uncle Styopa and its ammunition
+WeaponSniperUncleStyopa: null
+BaseMagazineLargeCaliber: null
+MagazineLargeCaliber: null
+MagazineLargeCaliberEmpty: null
+MagazineBoxLargeCaliber: null
+CartridgeLargeCaliber: null
+BulletLargeCaliber: null

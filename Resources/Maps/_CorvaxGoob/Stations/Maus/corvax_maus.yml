@@ -5,7 +5,7 @@ meta:
   forkId: syndicate-goob
   forkVersion: 93bb041bcb8270c31556cb89d429c878a38f7a4e
   time: 09/06/2026 14:31:52
-  entityCount: 20079
+  entityCount: 20077
 maps:
 - 1
 grids:
@@ -94293,13 +94293,6 @@ entities:
     - type: Transform
       pos: -44.5,-66.5
       parent: 2
-- proto: MagazineLargeCaliber
-  entities:
-  - uid: 16796
-    components:
-    - type: Transform
-      pos: -14.31643,-3.494054
-      parent: 2
 - proto: MagazinePistolSubMachineGun
   entities:
   - uid: 11408
@@ -136082,13 +136075,6 @@ entities:
     components:
     - type: Transform
       pos: -12.669572,-1.101347
-      parent: 2
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 5613
-    components:
-    - type: Transform
-      pos: -14.557762,-3.323841
       parent: 2
 - proto: WeaponSubMachineGunDrozd
   entities:

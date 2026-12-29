@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/21/2026 11:20:17
-  entityCount: 51703
+  entityCount: 51701
 maps:
 - 1
 grids:
@@ -256215,13 +256215,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 117.930725,154.69363
-- proto: MagazineLargeCaliber
-  entities:
-  - uid: 36810
-    components:
-    - type: Transform
-      parent: 2
-      pos: 146.78532,117.53066
 - proto: MagazineNailgun
   entities:
   - uid: 36811
@@ -359211,13 +359204,6 @@ entities:
     - BallisticAmmoProvider
     - Gun
     - AmmoCounter
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 51266
-    components:
-    - type: Transform
-      parent: 2
-      pos: 146.54738,117.60499
 - proto: WeaponTemperatureGun
   entities:
   - uid: 51267
