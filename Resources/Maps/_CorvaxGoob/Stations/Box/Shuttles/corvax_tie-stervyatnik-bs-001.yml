@@ -1925,6 +1925,8 @@ entities:
 - proto: ShuttleGunPerforator
   entities:
   - uid: 281
+    missingComponents:
+    - PowerCellSlot
     components:
     - type: MetaData
       desc: Мофицицированая стационарная лазерная установка LSE-1200c, в простанародии "Перфоратор". Эта версия намертво встроена в шаттл службы безопасности. Для стрельбы встроенную батарею с самозарядкой и обладает высокой мощностью выстрела, способной пробивать даже бронированные цели.
@@ -1946,8 +1948,7 @@ entities:
     - type: ExaminableBattery
     - type: BatterySelfRecharger
       autoRechargeRate: 5
-      autoRecharge: True
-    - type: HitscanBatteryAmmoProvider
+    - type: BatteryAmmoProvider
       fireCost: 50
       proto: RedHeavyLaser
     - type: ShipGunType
@@ -1960,6 +1961,8 @@ entities:
 - proto: ShuttleGunSvalinnMachineGun
   entities:
   - uid: 273
+    missingComponents:
+    - MagazineAmmoProvider
     components:
     - type: MetaData
       desc: Мофицицированая стационарная лазерная установка LSE-400c, в простанародии "Пулемёт Свалинн". Эта версия намертво встроена в шаттл службы безопасности. Для стрельбы встроенную батарею с самозарядкой и обладает чрезвычайно высокой скорострельностью.
@@ -1981,8 +1984,7 @@ entities:
     - type: ExaminableBattery
     - type: BatterySelfRecharger
       autoRechargeRate: 20
-      autoRecharge: True
-    - type: HitscanBatteryAmmoProvider
+    - type: BatteryAmmoProvider
       fireCost: 50
       proto: RedLightLaser
     - type: ShipGunType
