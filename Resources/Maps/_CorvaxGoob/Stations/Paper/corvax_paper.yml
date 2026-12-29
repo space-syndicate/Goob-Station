@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 04/29/2026 12:39:49
-  entityCount: 19899
+  entityCount: 19898
 maps:
 - 1
 grids:
@@ -135750,13 +135750,6 @@ entities:
       fibers: []
       fingerprints: []
     - type: InsideEntityStorage
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 80
-    components:
-    - type: Transform
-      pos: 61.514893,31.524101
-      parent: 2
 - proto: WeaponTurretSyndicateBroken
   entities:
   - uid: 17908

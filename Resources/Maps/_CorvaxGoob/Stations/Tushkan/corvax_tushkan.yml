@@ -5,7 +5,7 @@ meta:
   forkId: syndicate-goob
   forkVersion: 41bbd702b1d93f0021d296b9dc3512835e314aa0
   time: 02/19/2026 04:47:56
-  entityCount: 11373
+  entityCount: 11372
 maps:
 - 1
 grids:
@@ -80892,13 +80892,6 @@ entities:
     components:
     - type: Transform
       pos: -41.499012,20.808199
-      parent: 2
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 8036
-    components:
-    - type: Transform
-      pos: -37.73844,20.52245
       parent: 2
 - proto: WelderIndustrialAdvanced
   entities:

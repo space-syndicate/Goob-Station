@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/26/2026 16:06:22
-  entityCount: 38551
+  entityCount: 38549
 maps:
 - 1
 grids:
@@ -180432,13 +180432,6 @@ entities:
       ports: []
       linkedPorts: {}
       lastSignals: {}
-- proto: MagazineBoxLargeCaliber
-  entities:
-  - uid: 25066
-    components:
-    - type: Transform
-      parent: 2
-      pos: 68.5,8.5
 - proto: MagazineBoxMagnum
   entities:
   - uid: 24970
@@ -252454,13 +252447,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 86.714584,-16.403355
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 36670
-    components:
-    - type: Transform
-      parent: 2
-      pos: 68.5,10.5
 - proto: WeaponSubMachineGunDrozd
   entities:
   - uid: 36671

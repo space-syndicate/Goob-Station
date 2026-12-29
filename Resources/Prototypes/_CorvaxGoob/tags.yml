@@ -40,9 +40,6 @@
   id: CarcTile
 
 - type: Tag
-  id: CartridgeLargeCaliber
-
-- type: Tag
   id: Cautery
 
 - type: Tag
@@ -95,9 +92,6 @@
 
 - type: Tag
   id: LocatorWide
-
-- type: Tag
-  id: MagazineLargeCaliber
 
 - type: Tag
   id: MineralScanner

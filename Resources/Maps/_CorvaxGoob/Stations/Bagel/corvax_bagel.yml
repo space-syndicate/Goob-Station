@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/14/2026 11:54:13
-  entityCount: 27260
+  entityCount: 27257
 maps:
 - 1
 grids:
@@ -3759,7 +3759,6 @@ entities:
             6785: -27,-31
             6786: -27,-35
             6787: -28,-35
-            6795: 30,20
             6796: 32,20
             6926: 32,-9
             7103: -50,-17
@@ -7170,7 +7169,6 @@ entities:
             786: -29,18
             787: -29,19
             788: -29,20
-            789: -29,21
             793: -6,-5
             807: 11,19
             810: -42,8
@@ -121534,18 +121532,6 @@ entities:
       parent: 2
     - type: OreSilo
       range: 55
-- proto: MagazineLargeCaliber
-  entities:
-  - uid: 789
-    components:
-    - type: Transform
-      pos: -30.309107,2.613045
-      parent: 2
-  - uid: 6795
-    components:
-    - type: Transform
-      pos: -30.309107,2.7102668
-      parent: 2
 - proto: MagistrateGavel
   entities:
   - uid: 18677
@@ -173431,15 +173417,6 @@ entities:
     - type: Transform
       pos: -26.488945,1.7609515
       parent: 2
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 26322
-    components:
-    - type: Transform
-      pos: -30.527258,2.621009
-      parent: 2
-    - type: Gun
-      burstCooldownModified: 0.25
 - proto: WeaponSubMachineGunDrozd
   entities:
   - uid: 257

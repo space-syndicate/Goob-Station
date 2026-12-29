@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/12/2026 15:20:42
-  entityCount: 21302
+  entityCount: 21301
 maps:
 - 1
 grids:
@@ -145558,13 +145558,6 @@ entities:
     components:
     - type: Transform
       pos: -58.531128,-26.566456
-      parent: 2
-- proto: WeaponSniperUncleStyopa
-  entities:
-  - uid: 21164
-    components:
-    - type: Transform
-      pos: -53.742237,-19.493906
       parent: 2
 - proto: WeaponSubMachineGunDrozd
   entities:
