@@ -3,6 +3,7 @@
 using System.Numerics;
 using Content.Shared.CCVar;
 using Content.Shared.Humanoid;
+using Content.Shared.Sprite;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.Configuration;
@@ -16,6 +17,7 @@ public sealed class HeightAdjustSystem : EntitySystem
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedContentEyeSystem _eye = default!;
     [Dependency] private readonly SharedHumanoidAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedScaleVisualsSystem _scaleVisuals = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
 
 
@@ -53,7 +55,10 @@ public sealed class HeightAdjustSystem : EntitySystem
             succeeded = false;
 
         if (EntityManager.HasComponent<HumanoidAppearanceComponent>(uid))
+        {
             _appearance.SetScale(uid, scale);
+            _scaleVisuals.SetSpriteScale(uid, scale);
+        }
         else
             succeeded = false;
 

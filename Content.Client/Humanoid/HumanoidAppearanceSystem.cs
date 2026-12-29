@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.Client.DisplacementMap;
 using Content.Shared.CCVar;
 using Content.Shared.Humanoid;
+using Content.Shared.Sprite;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
@@ -71,7 +72,9 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
         humanoidAppearance.Height = height;
         humanoidAppearance.Width = width;
 
-        _sprite.SetScale((entity, sprite), Vector2.One); // TODO: undo when engine PR gets merged to fix shimmering
+        // Let ScaleVisualsSystem manage scale when present so equipping masks/helmets does not reset Dwarf scale or jitter during movement
+        if (!HasComp<ScaleVisualsComponent>(entity.Owner))
+            _sprite.SetScale((entity, sprite), Vector2.One);
         // end Goobstation: port EE height/width sliders
 
         sprite[_sprite.LayerMapReserve((entity.Owner, sprite), HumanoidVisualLayers.Eyes)].Color = humanoidAppearance.EyeColor;
