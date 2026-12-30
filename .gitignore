@@ -323,3 +323,5 @@ Resources/Locale/ru-RU/_Goobstation/join-queue/queue-screen.ftl
 
 config.json
 .github/workflows/update-prs.yaml
+
+safe_db_backup/

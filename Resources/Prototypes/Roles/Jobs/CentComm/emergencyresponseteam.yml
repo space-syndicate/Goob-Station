@@ -191,7 +191,6 @@
     mask: ClothingMaskGasERT
     outerClothing: ClothingOuterHardsuitERTChaplain
     shoes: ClothingShoesBootsMagAdv
-
 # Engineer
 - type: job
   id: ERTEngineer
@@ -355,8 +354,8 @@
     #- Handcuffs
     #- Handcuffs
     #- CrowbarRed
-    #- WeaponPistolMk58
-    #- MagazinePistol
+    #- WeaponPistolN1984
+    #- MagazineMagnum
     #- EmergencyMedipen
 
 - type: startingGear
@@ -415,8 +414,8 @@
     #- Handcuffs
     #- Handcuffs
     #- CrowbarRed
-    #- WeaponPistolMk58
-    #- MagazinePistol
+    #- WeaponPistolN1984
+    #- MagazineMagnum
     #- EmergencyMedipen
 
 - type: startingGear
@@ -444,8 +443,8 @@
     #- Handcuffs
     #- Handcuffs
     #- CrowbarRed
-    #- WeaponPistolMk58
-    #- MagazinePistol
+    #- WeaponPistolN1984
+    #- MagazineMagnum
     #- EmergencyMedipen
 
 - type: startingGear
@@ -470,8 +469,8 @@
     #- Handcuffs
     #- Handcuffs
     #- CrowbarRed
-    #- WeaponPistolMk58
-    #- MagazinePistol
+    #- WeaponPistolN1984
+    #- MagazineMagnum
     #- EmergencyMedipen
 
 - type: chameleonOutfit
@@ -481,7 +480,6 @@
   equipment:
     head: ClothingHeadHelmetHardsuitERTSecurity
     neck: ClothingNeckSecuritymedal
-
 # Medical
 - type: job
   id: ERTMedical

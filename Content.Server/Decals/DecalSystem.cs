@@ -110,14 +110,18 @@ namespace Content.Server.Decals
             if (!TryComp(ev.OldGrid, out DecalGridComponent? oldComp))
                 return;
 
-            if (!TryComp(ev.Grid, out DecalGridComponent? newComp))
-                return;
+            // CorvaxGoob-Start
+            var newComp = EnsureComp<DecalGridComponent>(ev.Grid);
+            // CorvaxGoob-End
 
             // Transfer decals over to the new grid.
             var enumerator = _mapSystem.GetAllTilesEnumerator(ev.Grid, Comp<MapGridComponent>(ev.Grid));
 
             var oldChunkCollection = oldComp.ChunkCollection.ChunkCollection;
             var chunkCollection = newComp.ChunkCollection.ChunkCollection;
+            // CorvaxGoob-Start
+            var transferredAny = false;
+            // CorvaxGoob-End
 
             while (enumerator.MoveNext(out var tile))
             {
@@ -142,6 +146,13 @@ namespace Content.Server.Decals
                     toRemove.Add(oldDecalId);
                 }
 
+                // CorvaxGoob-Start
+                if (toRemove.List is not { Count: > 0 })
+                    continue;
+
+                transferredAny = true;
+                // CorvaxGoob-End
+
                 foreach (var oldDecalId in toRemove)
                 {
                     oldChunk.Decals.Remove(oldDecalId);
@@ -153,9 +164,16 @@ namespace Content.Server.Decals
                 if (oldChunk.Decals.Count == 0)
                     oldChunkCollection.Remove(chunkIndices);
 
-                if (toRemove.List?.Count > 0)
-                    DirtyChunk(ev.OldGrid, chunkIndices, oldChunk);
+                DirtyChunk(ev.OldGrid, chunkIndices, oldChunk);
             }
+
+            // CorvaxGoob-Start
+            if (transferredAny)
+            {
+                Dirty(ev.OldGrid, oldComp);
+                Dirty(ev.Grid, newComp);
+            }
+            // CorvaxGoob-End
         }
 
         public override void Shutdown()

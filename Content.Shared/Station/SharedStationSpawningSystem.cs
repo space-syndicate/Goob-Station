@@ -141,6 +141,11 @@ public abstract class SharedStationSpawningSystem : EntitySystem
                         QueueDel(equipmentEntity);
                         continue;
                     }
+                    // CorvaxGoob-Start
+                    if (InventorySystem.TryUnequip(entity, slot.Name, out var unequipped, silent: true, force: true) && unequipped != null)
+                        QueueDel(unequipped);
+                    // CorvaxGoob-End
+
                     InventorySystem.TryEquip(entity, equipmentEntity, slot.Name, silent: true, force: true);
                 }
             }

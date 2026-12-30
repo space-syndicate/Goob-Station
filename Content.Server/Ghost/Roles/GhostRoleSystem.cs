@@ -665,6 +665,13 @@ public sealed class GhostRoleSystem : EntitySystem
         _mindSystem.TransferTo(newMind, mob);
 
         _roleSystem.MindAddRoles(newMind.Owner, role.MindRoles, newMind.Comp);
+        // CorvaxGoob-Start
+        if (role.JobProto != null)
+            _roleSystem.MindAddJobRole(newMind, newMind, silent: false, role.JobProto);
+
+        if (role.Skills.Count > 0)
+            _skillsSystem.GrantSkill(mob, role.Skills, true);
+        // CorvaxGoob-End
     }
 
     /// <summary>

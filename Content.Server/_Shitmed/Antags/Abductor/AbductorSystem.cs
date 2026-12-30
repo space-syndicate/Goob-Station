@@ -1,11 +1,24 @@
+using Content.Shared.Roles;
+using Robust.Shared.Prototypes;
+using Content.Shared.Objectives.Components;
+using Content.Shared.Whitelist;
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Actions;
+// CorvaxGoob-Start
+using Content.Server.Antag.Components;
+using Content.Server.GameTicking.Rules.Components;
+// CorvaxGoob-End
 using Content.Server.DoAfter;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Shitmed.Antags.Abductor;
 using Content.Shared.Eye;
+// CorvaxGoob-Start
+using Content.Shared.GameTicking.Components;
+using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
+// CorvaxGoob-End
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Pinpointer;
@@ -19,11 +32,16 @@ using Content.Shared.Station.Components;
 using Robust.Server.GameObjects;
 using Content.Shared.Tag;
 using Robust.Server.Containers;
+using System.Linq; // CorvaxGoob
 
 namespace Content.Server._Shitmed.Antags.Abductor;
 
 public sealed partial class AbductorSystem : SharedAbductorSystem
 {
+    // CorvaxGoob-Start
+    private static readonly EntProtoId<ObjectiveComponent> AbductObjectiveId = "AbductObjective";
+    private EntityWhitelist _abductObjectiveWhitelist = default!;
+    // CorvaxGoob-End
     [Dependency] private readonly StationSystem _stationSystem = default!;
     [Dependency] private readonly EntityManager _entityManager = default!;
     [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
@@ -43,6 +61,11 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         SubscribeLocalEvent<AbductorHumanObservationConsoleComponent, BeforeActivatableUIOpenEvent>(OnBeforeActivatableUIOpen);
         SubscribeLocalEvent<AbductorHumanObservationConsoleComponent, ActivatableUIOpenAttemptEvent>(OnActivatableUIOpenAttempt);
         Subs.BuiEvents<AbductorHumanObservationConsoleComponent>(AbductorCameraConsoleUIKey.Key, subs => subs.Event<AbductorBeaconChosenBuiMsg>(OnAbductorBeaconChosenBuiMsg));
+        // CorvaxGoob-Start
+        _abductObjectiveWhitelist = new() { Components = [EntityManager.ComponentFactory.GetComponentName<AbductConditionComponent>()] };
+        SubscribeLocalEvent<AbductorComponent, MindAddedMessage>(OnAbductorMindAdded);
+        SubscribeLocalEvent<MindComponent, RoleAddedEvent>(OnAbductorRoleAdded);
+        // CorvaxGoob-End
         InitializeActions();
         InitializeGizmo();
         InitializeConsole();
@@ -51,6 +74,90 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         InitializePolymorph();
         base.Initialize();
     }
+
+    // CorvaxGoob-Start
+    private void OnAbductorMindAdded(Entity<AbductorComponent> ent, ref MindAddedMessage args)
+    {
+        TryAssignAbductorRuleAndObjective(ent.Owner, args.Mind.Owner, args.Mind.Comp);
+    }
+
+    private void OnAbductorRoleAdded(Entity<MindComponent> ent, ref RoleAddedEvent args)
+    {
+        if (ent.Comp.OwnedEntity is { } owned && HasComp<AbductorComponent>(owned))
+            TryAssignAbductorRuleAndObjective(owned, ent.Owner, ent.Comp);
+    }
+
+    private void TryAssignAbductorRuleAndObjective(EntityUid ent, EntityUid mindId, MindComponent mind)
+    {
+        var gridUid = Transform(ent).GridUid;
+
+        Entity<AntagSelectionComponent, AntagObjectivesComponent>? matchedRule = null;
+
+        var query = EntityQueryEnumerator<AntagSelectionComponent, AntagObjectivesComponent, GameRuleComponent>();
+        while (query.MoveNext(out var ruleUid, out var selection, out var objectives, out _))
+        {
+            var hasAbductObj = false;
+            foreach (var obj in objectives.Objectives)
+            {
+                if (obj == AbductObjectiveId)
+                {
+                    hasAbductObj = true;
+                    break;
+                }
+            }
+            if (!hasAbductObj)
+                continue;
+
+            if (gridUid != null && TryComp<RuleGridsComponent>(ruleUid, out var ruleGrids))
+            {
+                var onRuleGrid = false;
+                foreach (var g in ruleGrids.MapGrids)
+                {
+                    if (g == gridUid.Value)
+                    {
+                        onRuleGrid = true;
+                        break;
+                    }
+                }
+
+                if (onRuleGrid)
+                {
+                    matchedRule = (ruleUid, selection, objectives);
+                    break;
+                }
+            }
+
+            if (matchedRule == null || selection.AssignedMinds.Count < matchedRule.Value.Comp1.AssignedMinds.Count || (selection.AssignedMinds.Count == matchedRule.Value.Comp1.AssignedMinds.Count && ruleUid.Id < matchedRule.Value.Owner.Id))
+                matchedRule = (ruleUid, selection, objectives);
+        }
+
+        if (matchedRule is not { } rule)
+            return;
+
+        if (!rule.Comp1.AssignedMinds.Any(x => x.Item1 == mindId))
+            rule.Comp1.AssignedMinds.Add((mindId, MetaData(ent).EntityName));
+
+        if (mind.Objectives.Any(HasComp<AbductConditionComponent>))
+            return;
+
+        foreach (var (partnerMindId, _) in rule.Comp1.AssignedMinds)
+        {
+            if (partnerMindId == mindId || !TryComp<MindComponent>(partnerMindId, out var partnerMind))
+                continue;
+
+            if (partnerMind.Objectives.Any(HasComp<AbductConditionComponent>))
+            {
+                _mind.CopyObjectives(partnerMindId, (mindId, mind), _abductObjectiveWhitelist);
+                return;
+            }
+        }
+
+        foreach (var objProto in rule.Comp2.Objectives)
+        {
+            _mind.TryAddObjective(mindId, mind, objProto);
+        }
+    }
+    // CorvaxGoob-End
 
     private void OnAbductorBeaconChosenBuiMsg(Entity<AbductorHumanObservationConsoleComponent> ent, ref AbductorBeaconChosenBuiMsg args)
     {
