@@ -158,17 +158,24 @@
     belt: ClothingBeltMilitaryWebbingERT
     pocket1: WeaponPulsePistol # Goobstation Literally described as "Favored sidearm of NT ERT operatives".
     pocket2: CombatKnife
+    suitstorage: WeaponRifleLecter # CorvaxGoob - heretic rebalance
   storage:
     back:
-    - BoxCandle
+    # - BoxCandle # CorvaxGoob - heretic rebalance
     - BodyBagFolded
     - BodyBagFolded
     - JugWater
-    - JugBlood # End of first row
-    - FoodBakedBunHotX
-    - FoodBakedBunHotX
-    - FoodBakedBunHotX
-    - FoodBakedBunHotX
+    - MedkitCombatFilled
+    # CorvaxGoob - heretic rebalance start
+    # - JugBlood # End of first row
+    # - FoodBakedBunHotX
+    # - FoodBakedBunHotX
+    # - FoodBakedBunHotX
+    # - FoodBakedBunHotX
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    # CorvaxGoob - heretic rebalance end
     - ChaplainUndeterminedBible # Goobstation
     - Nullrod # Goobstation
     - ExecutiveIDCard # Goobstation - Executive Access!

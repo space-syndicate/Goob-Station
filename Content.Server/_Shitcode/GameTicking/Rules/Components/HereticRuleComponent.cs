@@ -31,4 +31,11 @@ public sealed partial class HereticRuleComponent : Component
         "HereticPathCosmos",
         "HereticPathSide",
     };
+// CorvaxGoob - heretic rebalance start
+    [DataField]
+    public bool HasAHereticAscended;
+
+    [DataField]
+    public EntProtoId ERTEvent = "SpawnERTChaplain";
+// CorvaxGoob - heretic rebalance end
 }
