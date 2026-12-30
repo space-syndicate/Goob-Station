@@ -43,6 +43,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Server.Hands.Systems;
+using Content.Server.GameTicking.Rules;
 
 namespace Content.Server.Heretic.EntitySystems;
 
@@ -67,6 +68,7 @@ public sealed partial class HereticSystem : SharedHereticSystem
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IChatManager _chatMan = default!;
     [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private HereticRuleSystem _rule = default!; // CorvaxGoob - heretic rebalance
 
     private float _timer;
     private const float PassivePointCooldown = 20f * 60f;
@@ -492,6 +494,8 @@ public sealed partial class HereticSystem : SharedHereticSystem
             true,
             ascendSound,
             Color.Pink);
+
+        _rule.SpawnERTOnAscension(); // CorvaxGoob - heretic rebalance
     }
 
     #endregion
