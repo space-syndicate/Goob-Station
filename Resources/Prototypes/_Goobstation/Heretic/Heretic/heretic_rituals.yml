@@ -435,6 +435,7 @@
     CableCoil: 15
   output:
     MobGhoulRustWalker: 1
+  limit: 10 # CorvaxGoob - heretic rebalance
 
 - type: hereticRitual
   id: CarvingKnife
