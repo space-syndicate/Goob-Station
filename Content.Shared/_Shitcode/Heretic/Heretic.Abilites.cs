@@ -126,7 +126,7 @@ public sealed partial class EventHereticAshenShift : InstantActionEvent
 public sealed partial class EventHereticVolcanoBlast : InstantActionEvent
 {
     [DataField]
-    public float Radius = 5;
+    public float Radius = 8; // CorvaxGoob - heretic rebalance 5 => 8
 }
 
 public sealed partial class EventHereticNightwatcherRebirth : InstantActionEvent
@@ -139,7 +139,7 @@ public sealed partial class EventHereticNightwatcherRebirth : InstantActionEvent
     {
         DamageDict =
         {
-            { "Heat", 20 },
+            { "Heat", 35 }, // CorvaxGoob - heretic rebalance 20 => 35
         },
     };
 
@@ -147,10 +147,10 @@ public sealed partial class EventHereticNightwatcherRebirth : InstantActionEvent
     public float FireStacks = 3f;
 
     [DataField]
-    public float FireProtectionPenetration = 0.5f;
+    public float FireProtectionPenetration = 0.2f; // CorvaxGoob - heretic rebalance 0.5 => 0.2
 
     [DataField]
-    public float HealAmount = -10f;
+    public float HealAmount = -25f; // CorvaxGoob - heretic rebalance 10 => 25
 }
 public sealed partial class EventHereticFlames : InstantActionEvent { }
 public sealed partial class EventHereticCascade : InstantActionEvent { }
@@ -176,7 +176,7 @@ public sealed partial class HereticVoidBlinkEvent : WorldTargetActionEvent
     {
         DamageDict =
         {
-            {"Cold", 20},
+            {"Cold", 15}, // CorvaxGoob - heretic rebalance 20 => 15
         },
     };
 
@@ -197,7 +197,7 @@ public sealed partial class HereticVoidPullEvent : InstantActionEvent
     {
         DamageDict =
         {
-            {"Cold", 30},
+            {"Cold", 25}, // CorvaxGoob - heretic rebalance 30 => 25
         },
     };
 
