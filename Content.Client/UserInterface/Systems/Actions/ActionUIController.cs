@@ -75,6 +75,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     private ActionsWindow? _window;
 
     private readonly Dictionary<EntityUid, List<EntityUid?>> _savedActions = new(); // Goobstation
+    // CorvaxGoob-Start
+    private readonly Dictionary<(string ActionProto, string? ContainerProto), int> _preferredSlots = new();
+    private readonly Dictionary<string, int> _preferredFallbackSlots = new();
+    // CorvaxGoob-End
     private ISawmill _sawmill = default!; // Goobstation
 
     private ActionsBar? ActionsBar => UIManager.GetActiveUIWidgetOrNull<ActionsBar>();
@@ -168,7 +172,6 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
                 .BindBefore(EngineKeyFunctions.UIRightClick, new PointerInputCmdHandler(TargetingCancel, outsidePrediction: true))
             .Register<ActionUIController>();
     }
-
     private bool TargetingCancel(in PointerInputCmdArgs args)
     {
         if (!_timing.IsFirstTimePredicted)
@@ -332,6 +335,90 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         return true;
     }
+        // CorvaxGoob-Start
+    private (string ActionProto, string? ContainerProto)? GetActionKey(EntityUid actionId)
+    {
+        if (!EntityManager.TryGetComponent<MetaDataComponent>(actionId, out var meta) ||
+            meta.EntityPrototype?.ID is not { } actionProto)
+            return null;
+
+        string? containerProto = null;
+        if (EntityManager.TryGetComponent<ActionComponent>(actionId, out var actionComp) &&
+            actionComp.Container is { } container &&
+            container != _playerManager.LocalEntity &&
+            EntityManager.TryGetComponent<MetaDataComponent>(container, out var containerMeta))
+        {
+            containerProto = containerMeta.EntityPrototype?.ID;
+        }
+
+        return (actionProto, containerProto);
+    }
+
+    private void RecordPreferredSlots()
+    {
+        for (var i = 0; i < _actions.Count; i++)
+        {
+            if (_actions[i] is not { } actionId)
+                continue;
+
+            if (GetActionKey(actionId) is not { } key)
+                continue;
+
+            _preferredSlots[key] = i;
+            if (key.ContainerProto == null)
+                _preferredFallbackSlots[key.ActionProto] = i;
+        }
+    }
+
+    private int? GetPreferredSlot(EntityUid actionId)
+    {
+        if (GetActionKey(actionId) is not { } key)
+            return null;
+
+        if (_preferredSlots.TryGetValue(key, out var slot))
+            return slot;
+
+        if (_preferredFallbackSlots.TryGetValue(key.ActionProto, out var fallbackSlot))
+            return fallbackSlot;
+
+        return null;
+    }
+
+    private void InsertAtPreferredSlot(EntityUid actionId)
+    {
+        if (GetPreferredSlot(actionId) is not { } targetIndex || targetIndex < 0)
+        {
+            _actions.Add(actionId);
+            RecordPreferredSlots();
+            return;
+        }
+
+        while (_actions.Count <= targetIndex)
+        {
+            _actions.Add(null);
+        }
+
+        if (_actions[targetIndex] == null)
+        {
+            _actions[targetIndex] = actionId;
+        }
+        else
+        {
+            var emptyIdx = _actions.IndexOf(null);
+            if (emptyIdx >= 0)
+                _actions[emptyIdx] = actionId;
+            else
+                _actions.Add(actionId);
+        }
+
+        while (_actions.Count > 0 && _actions[^1] == null)
+        {
+            _actions.RemoveAt(_actions.Count - 1);
+        }
+
+        RecordPreferredSlots();
+    }
+    // CorvaxGoob-End
 
     private void OnActionsSaved(EntityUid entity)
     {
@@ -341,6 +428,9 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         if (_actions.Count == 0)
             return;
 
+        // CorvaxGoob-Start
+        RecordPreferredSlots();
+        // CorvaxGoob-End
         _savedActions[entity] = new(_actions);
         _sawmill.Debug($"Saved actions for entity {entity}");
     }
@@ -381,8 +471,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             // Goobstation start
             if (a.Value == b.Value)
                 return true;
-            if (entity == localEntity) // Action EntityUids are not equal but this is the same entity
-                return false;
+            // CorvaxGoob: allow prototype/container matching even when entity == localEntity (e.g. re-equipping items)
             // Goobstation end
             if (!metaQuery.TryGetComponent(a.Value, out var metaA) ||
                 !metaQuery.TryGetComponent(b.Value, out var metaB))
@@ -401,20 +490,60 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
                 return false;
             if (containerA == containerB)
                 return true;
+            // CorvaxGoob-Start
+            if (containerA != null && containerB != null &&
+                metaQuery.TryGetComponent(containerA.Value, out var contMetaA) &&
+                metaQuery.TryGetComponent(containerB.Value, out var contMetaB) &&
+                contMetaA.EntityPrototype?.ID == contMetaB.EntityPrototype?.ID)
+            {
+                return true;
+            }
+            // CorvaxGoob-End
             // Container for entity before ling polymorph is null for some reason
-            return containerA == localEntity && containerB == null || containerA == null && containerB == localEntity;
+            return containerA == localEntity && containerB == null || containerA == null && containerB == localEntity ||
+                   containerA == entity && containerB == null || containerA == null && containerB == entity; // CorvaxGoob
         }
 
-        List<EntityUid?> newActions = new();
+        // CorvaxGoob-Start
+        var remaining = new List<EntityUid>(_actions.Where(x => x != null).Select(x => x!.Value));
+        List<EntityUid?> newActions = new(savedActions.Count);
         foreach (var savedAction in savedActions)
         {
-            if (_actions.FirstOrDefault(x => IdsEqual(x, savedAction)) is { } action)
+            if (savedAction == null)
             {
-                newActions.Add(action);
+                newActions.Add(null);
+                continue;
+            }
+
+            var matchIdx = remaining.FindIndex(x => IdsEqual(x, savedAction));
+            if (matchIdx >= 0)
+            {
+                newActions.Add(remaining[matchIdx]);
+                remaining.RemoveAt(matchIdx);
+            }
+            else
+            {
+                newActions.Add(null);
             }
         }
-        var addedActions = _actions.Except(newActions);
-        _actions = newActions.Concat(addedActions).ToList();
+
+        foreach (var extra in remaining)
+        {
+            var emptyIdx = newActions.IndexOf(null);
+            if (emptyIdx >= 0)
+                newActions[emptyIdx] = extra;
+            else
+                newActions.Add(extra);
+        }
+
+        while (newActions.Count > 0 && newActions[^1] == null)
+        {
+            newActions.RemoveAt(newActions.Count - 1);
+        }
+
+        _actions = newActions;
+        RecordPreferredSlots();
+        // CorvaxGoob-End
         OnActionsUpdated();
         _savedActions.Remove(entity);
         _sawmill.Debug($"Loaded actions for entity {entity}");
@@ -434,7 +563,9 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         if (_actions.Contains(action))
             return;
 
-        _actions.Add(action);
+        // CorvaxGoob-Start
+        InsertAtPreferredSlot(action);
+        // CorvaxGoob-End
     }
 
     private void OnActionRemoved(EntityUid actionId)
@@ -445,9 +576,20 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         if (actionId == SelectingTargetFor)
             StopTargeting();
 
-        _actions.RemoveAll(x => x == actionId);
-    }
+        // CorvaxGoob-Start
+        RecordPreferredSlots();
+        for (var i = 0; i < _actions.Count; i++)
+        {
+            if (_actions[i] == actionId)
+                _actions[i] = null;
+        }
 
+        while (_actions.Count > 0 && _actions[^1] == null)
+        {
+            _actions.RemoveAt(_actions.Count - 1);
+        }
+        // CorvaxGoob-End
+    }
     private void OnActionsUpdated()
     {
         QueueWindowUpdate();
@@ -623,6 +765,12 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         {
             if (position >= _actions.Count)
             {
+                // CorvaxGoob-Start
+                while (_actions.Count < position)
+                {
+                    _actions.Add(null);
+                }
+                // CorvaxGoob-End
                 _actions.Add(actionId);
             }
             else
@@ -631,10 +779,13 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             }
         }
 
+        // CorvaxGoob-Start
+        RecordPreferredSlots();
+        // CorvaxGoob-End
+
         if (updateSlots)
             _container?.SetActionData(_actionsSystem, _actions.ToArray());
     }
-
     private void DragAction()
     {
         if (_menuDragHelper.Dragged is not {Action: {} action} dragged)
@@ -653,6 +804,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         if (dragged.Parent is ActionButtonContainer)
             SetAction(dragged, swapAction, false);
+
+        // CorvaxGoob-Start
+        RecordPreferredSlots();
+        // CorvaxGoob-End
 
         if (_actionsSystem != null)
             _container?.SetActionData(_actionsSystem, _actions.ToArray());
@@ -833,7 +988,6 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             _window = null;
         }
     }
-
     private void LoadGui()
     {
         UnloadGui();
@@ -884,6 +1038,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         {
             _actions.Add(assign.ActionId);
         }
+
+        // CorvaxGoob-Start
+        RecordPreferredSlots();
+        // CorvaxGoob-End
 
         _container?.SetActionData(_actionsSystem, _actions.ToArray());
     }
@@ -986,11 +1144,13 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         actions.Sort(ActionComparer);
 
         _actions.Clear();
+        // CorvaxGoob-Start
         foreach (var (action, _) in actions)
         {
             if (!_actions.Contains(action))
-                _actions.Add(action);
+                InsertAtPreferredSlot(action);
         }
+        // CorvaxGoob-End
     }
 
     /// <summary>

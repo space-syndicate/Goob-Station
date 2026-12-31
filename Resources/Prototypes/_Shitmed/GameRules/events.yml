@@ -26,6 +26,7 @@
   - type: AntagLoadProfileRule
     speciesHardOverride: Abductor
   - type: AntagSelection
+    agentName: abductor-roundend-name # CorvaxGoob
     definitions:
     - spawnerPrototype: LoneAbductorSpawner
       min: 1
@@ -125,6 +126,7 @@
   - type: AntagLoadProfileRule
     speciesHardOverride: Abductor
   - type: AntagSelection
+    agentName: abductor-roundend-name # CorvaxGoob
     definitions:
     - spawnerPrototype: AbductorScientistSpawner
       min: 1

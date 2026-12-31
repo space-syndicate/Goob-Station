@@ -618,7 +618,7 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
     /// <param name="targetSolution">entity holding targetSolution</param>
     /// <param name="toAdd">solution being added</param>
     /// <returns>If the solution could be added.</returns>
-    public bool TryAddSolution(Entity<SolutionComponent> soln, Solution toAdd)
+    public bool TryAddSolution(Entity<SolutionComponent> soln, Solution toAdd, bool reactAtIncomingTemperature = false) // CorvaxGoob
     {
         var (uid, comp) = soln;
         var solution = comp.Solution;
@@ -628,7 +628,7 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         if (toAdd.Volume > solution.AvailableVolume)
             return false;
 
-        ForceAddSolution(soln, toAdd);
+        ForceAddSolution(soln, toAdd, reactAtIncomingTemperature);
         return true;
     }
 
@@ -668,14 +668,28 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
     /// <param name="targetSolution">The solution being added to.</param>
     /// <param name="toAdd">The solution being added to <paramref cref="targetSolution"/>. This solution is not modified.</param>
     /// <returns>Whether any reagents were added to the solution.</returns>
-    public bool ForceAddSolution(Entity<SolutionComponent> soln, Solution toAdd)
+    public bool ForceAddSolution(Entity<SolutionComponent> soln, Solution toAdd, bool reactAtIncomingTemperature = false) // CorvaxGoob
     {
         var solution = soln.Comp.Solution;
 
         if (toAdd.Volume == FixedPoint2.Zero)
             return false;
 
+        // CorvaxGoob-Start
+        var incomingTemp = toAdd.Temperature;
+        var tempDiffers = reactAtIncomingTemperature && solution.Volume > FixedPoint2.Zero && !MathHelper.CloseTo(incomingTemp, solution.Temperature);
+
         solution.AddSolution(toAdd, PrototypeManager);
+
+        if (tempDiffers && solution.CanReact)
+        {
+            var mixedTemp = solution.Temperature;
+            solution.Temperature = incomingTemp;
+            ChemicalReactionSystem.FullyReactSolution(soln);
+            solution.Temperature = mixedTemp;
+        }
+        // CorvaxGoob-End
+
         UpdateChemicals(soln);
         return true;
     }

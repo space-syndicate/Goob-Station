@@ -33,6 +33,7 @@
       - !type:SpawnEntity
         entity: XenoExtractChronofieldSpawner
         number: 1
+        dropToWorld: true # CorvaxGoob - spawn on ground
     - reagents: [ Blood ]
       methods: [ Touch, Injection ]
       effects:

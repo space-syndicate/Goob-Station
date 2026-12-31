@@ -2,6 +2,11 @@ using System.Numerics;
 using Content.Goobstation.Shared.MouseSwarm;
 using Content.Server.Destructible;
 using Content.Server.Popups;
+// CorvaxGoob-Start
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
+using Content.Shared.Chemistry.EntitySystems;
+// CorvaxGoob-End
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
@@ -28,6 +33,9 @@ public sealed partial class MouseSwarmSystem : EntitySystem
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    // CorvaxGoob-Start
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    // CorvaxGoob-End
 
     private readonly List<(EntProtoId Proto, EntityUid Host, MapCoordinates Coords)> _pendingDrops = new();
 
@@ -86,7 +94,23 @@ public sealed partial class MouseSwarmSystem : EntitySystem
         }
 
         if (!overflow)
+        {
             _damageable.SetAllDamage((ent, args.Damageable), 0);
+
+            // CorvaxGoob-Start
+            if (TryComp<BloodstreamComponent>(ent, out var bloodstream))
+            {
+                if (_solution.ResolveSolution(ent.Owner, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution))
+                    _solution.RemoveAllSolution(bloodstream.BloodSolution.Value);
+
+                if (_solution.ResolveSolution(ent.Owner, bloodstream.BloodTemporarySolutionName, ref bloodstream.TemporarySolution))
+                    _solution.RemoveAllSolution(bloodstream.TemporarySolution.Value);
+
+                RemComp<BloodstreamComponent>(ent);
+                EnsureComp<BloodstreamComponent>(ent);
+            }
+            // CorvaxGoob-End
+        }
 
         _popup.PopupEntity(Loc.GetString("mouse-swarm-lost"), ent, ent);
     }

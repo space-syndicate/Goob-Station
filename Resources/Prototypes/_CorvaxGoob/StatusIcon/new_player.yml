@@ -6,5 +6,7 @@
     state: new_player_icon
   locationPreference: Right
   visibleToOwner: false
+  # Hide icon when inside lockers/containers
+  hideInContainer: true
 #  offsetHorizontal: 11 # оно не нужно, всё делает locationPreference (при раскоменичвании удалить)
   isShaded: true

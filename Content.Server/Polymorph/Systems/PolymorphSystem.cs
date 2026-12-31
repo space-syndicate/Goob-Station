@@ -1,3 +1,6 @@
+using Content.Shared.Body.Events; // CorvaxGoob
+using Content.Goobstation.Shared.Sandevistan; // CorvaxGoob
+using Content.Shared._Shitmed.Cybernetics; // CorvaxGoob
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Actions;
@@ -75,6 +78,7 @@ public sealed partial class PolymorphSystem : EntitySystem
     [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly TagSystem _tag = default!; // goob edit
     [Dependency] private readonly SharedPhysicsSystem _physics = default!; // Goobstation
+    [Dependency] private readonly SandevistanSystem _sandevistan = default!; // CorvaxGoob
 
     // Shitmed Deps
     [Dependency] private readonly SharedBodySystem _body = default!;
@@ -93,6 +97,7 @@ public sealed partial class PolymorphSystem : EntitySystem
         SubscribeLocalEvent<PolymorphedEntityComponent, BeforeFullySlicedEvent>(OnBeforeFullySliced);
         SubscribeLocalEvent<PolymorphedEntityComponent, DestructionEventArgs>(OnDestruction);
         SubscribeLocalEvent<PolymorphedEntityComponent, EntityTerminatingEvent>(OnPolymorphedTerminating);
+        SubscribeLocalEvent<BodyComponent, BeingGibbedEvent>(OnBodyBeingGibbed); // CorvaxGoob
 
         InitializeMap();
     }
@@ -186,6 +191,26 @@ public sealed partial class PolymorphSystem : EntitySystem
         Revert((ent, ent));
     }
 
+    // CorvaxGoob-Start
+    private void OnBodyBeingGibbed(Entity<BodyComponent> ent, ref BeingGibbedEvent args)
+    {
+        DropCyberneticOrgans(ent.Owner, ent.Comp, Transform(ent).Coordinates);
+    }
+
+    private void DropCyberneticOrgans(EntityUid body, BodyComponent bodyComp, EntityCoordinates dropCoords)
+    {
+        foreach (var organ in _body.GetBodyOrgans(body, bodyComp))
+        {
+            if (!HasComp<CyberneticsComponent>(organ.Id))
+                continue;
+
+            _body.RemoveOrgan(organ.Id, organ.Component);
+            _transform.SetCoordinates(organ.Id, dropCoords);
+            _transform.AttachToGridOrMap(organ.Id);
+        }
+    }
+    // CorvaxGoob-End
+
     private void OnPolymorphedTerminating(Entity<PolymorphedEntityComponent> ent, ref EntityTerminatingEvent args)
     {
         if (ent.Comp.Reverted)
@@ -193,6 +218,16 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         if (ent.Comp.Configuration.RevertOnDelete)
             Revert(ent.AsNullable());
+
+        // CorvaxGoob-Start
+        if (!ent.Comp.Reverted
+            && ent.Comp.Parent is { } parent
+            && Exists(parent)
+            && TryComp<BodyComponent>(parent, out var parentBody))
+        {
+            DropCyberneticOrgans(parent, parentBody, Transform(ent).Coordinates);
+        }
+        // CorvaxGoob-End
 
         // Remove our original entity too
         // Note that Revert will set Parent to null, so reverted entities will not be deleted
@@ -441,6 +476,11 @@ public sealed partial class PolymorphSystem : EntitySystem
             }
         }
         // CorvaxGoob edit end
+
+        // CorvaxGoob-Start
+        if (TryComp<SandevistanUserComponent>(uid, out var sandevUser))
+            _sandevistan.Disable(uid, sandevUser);
+        // CorvaxGoob-End
 
         //Ensures a map to banish the entity to
         EnsurePausedMap();

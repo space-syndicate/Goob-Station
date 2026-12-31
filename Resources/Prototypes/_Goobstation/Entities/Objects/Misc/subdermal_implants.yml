@@ -156,6 +156,13 @@
   - type: RadioImplant
     radioChannels:
     - Binary
+  # CorvaxGoob-Start
+  - type: TranslatorImplant
+    spoken:
+    - RobotTalk
+    understood:
+    - RobotTalk
+  # CorvaxGoob-End
 
 - type: entity
   parent: BaseSubdermalImplant

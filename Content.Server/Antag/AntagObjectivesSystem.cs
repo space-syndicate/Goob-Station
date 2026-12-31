@@ -1,3 +1,4 @@
+using System.Linq;
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Antag.Components;
@@ -29,6 +30,10 @@ public sealed class AntagObjectivesSystem : EntitySystem
 
         foreach (var id in ent.Comp.Objectives)
         {
+            // CorvaxGoob-Start
+            if (mind.Objectives.Any(o => MetaData(o).EntityPrototype?.ID == id.Id))
+                continue;
+            // CorvaxGoob-End
             _mind.TryAddObjective(mindId, mind, id);
         }
     }

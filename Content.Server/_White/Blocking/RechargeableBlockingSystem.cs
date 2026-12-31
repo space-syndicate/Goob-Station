@@ -29,6 +29,12 @@ public sealed class RechargeableBlockingSystem : EntitySystem
         SubscribeLocalEvent<RechargeableBlockingComponent, ItemToggleActivateAttemptEvent>(AttemptToggle);
         SubscribeLocalEvent<RechargeableBlockingComponent, ChargeChangedEvent>(OnChargeChanged);
         SubscribeLocalEvent<RechargeableBlockingComponent, PowerCellChangedEvent>(OnPowerCellChanged);
+        SubscribeLocalEvent<RechargeableBlockingComponent, MapInitEvent>(OnMapInit); // CorvaxGoob
+    }
+
+    private void OnMapInit(Entity<RechargeableBlockingComponent> ent, ref MapInitEvent args)
+    {
+        CheckCharge(ent, ent.Comp); // CorvaxGoob - sync initial recharge rate
     }
 
     private void OnExamined(Entity<RechargeableBlockingComponent> ent, ref ExaminedEvent args)
@@ -64,6 +70,7 @@ public sealed class RechargeableBlockingSystem : EntitySystem
 
     private void AttemptToggle(EntityUid uid, RechargeableBlockingComponent component, ref ItemToggleActivateAttemptEvent args)
     {
+        CheckCharge(uid, component); // CorvaxGoob - recover if already recharged
         if (!component.Discharged)
             return;
 
@@ -74,6 +81,7 @@ public sealed class RechargeableBlockingSystem : EntitySystem
 
         args.Cancelled = true;
     }
+
     private void OnChargeChanged(EntityUid uid, RechargeableBlockingComponent component, ChargeChangedEvent args)
     {
         CheckCharge(uid, component);
@@ -86,14 +94,18 @@ public sealed class RechargeableBlockingSystem : EntitySystem
 
     private void CheckCharge(EntityUid uid, RechargeableBlockingComponent component)
     {
-        if (!_battery.TryGetBatteryComponent(uid, out var battery, out _))
+        if (!_battery.TryGetBatteryComponent(uid, out var battery, out var batteryUid))
             return;
 
         BatterySelfRechargerComponent? recharger;
         if (battery.LastCharge < 1)
         {
-            if (TryComp(uid, out recharger))
+            if (TryComp(batteryUid, out recharger))
+            {
                 recharger.AutoRechargeRate = component.DischargedRechargeRate;
+                Dirty(batteryUid.Value, recharger); // CorvaxGoob
+                _battery.RefreshChargeRate((batteryUid.Value, battery)); // CorvaxGoob - restart battery recharge
+            }
 
             component.Discharged = true;
             _itemToggle.TryDeactivate(uid, predicted: false);
@@ -104,7 +116,11 @@ public sealed class RechargeableBlockingSystem : EntitySystem
             return;
 
         component.Discharged = false;
-        if (TryComp(uid, out recharger))
+        if (TryComp(batteryUid, out recharger))
+        {
             recharger.AutoRechargeRate = component.ChargedRechargeRate;
+            Dirty(batteryUid.Value, recharger); // CorvaxGoob
+            _battery.RefreshChargeRate((batteryUid.Value, battery)); // CorvaxGoob - update active charge rate
+        }
     }
 }

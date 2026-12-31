@@ -10,28 +10,40 @@ namespace Content.Shared.EntityEffects.Effects.EntitySpawning;
 public sealed partial class SpawnEntityEntityEffectSystem : EntityEffectSystem<TransformComponent, SpawnEntity>
 {
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!; // CorvaxGoob
 
     protected override void Effect(Entity<TransformComponent> entity, ref EntityEffectEvent<SpawnEntity> args)
     {
         var quantity = args.Effect.ShouldScale ? args.Effect.Number * (int) Math.Floor(args.Scale) : args.Effect.Number; // Goobstation - Added ShouldSCale
         var proto = args.Effect.Entity;
+        var coords = _transform.GetMapCoordinates(entity, entity.Comp); // CorvaxGoob
 
         if (args.Effect.Predicted)
         {
-            for (var i = 0; i < quantity; i++)
+            while (quantity-- > 0)
             {
-                PredictedSpawnNextToOrDrop(proto, entity, entity.Comp);
+                if (args.Effect.DropToWorld)
+                    PredictedSpawn(proto, coords); // CorvaxGoob
+                else
+                    PredictedSpawnNextToOrDrop(proto, entity, entity.Comp);
             }
         }
         else if (_net.IsServer)
         {
-            for (var i = 0; i < quantity; i++)
+            while (quantity-- > 0)
             {
-                SpawnNextToOrDrop(proto, entity, entity.Comp);
+                if (args.Effect.DropToWorld)
+                    Spawn(proto, coords); // CorvaxGoob
+                else
+                    SpawnNextToOrDrop(proto, entity, entity.Comp);
             }
         }
     }
 }
 
 /// <inheritdoc cref="BaseSpawnEntityEntityEffect{T}"/>
-public sealed partial class SpawnEntity : BaseSpawnEntityEntityEffect<SpawnEntity>;
+public sealed partial class SpawnEntity : BaseSpawnEntityEntityEffect<SpawnEntity>
+{
+    [DataField]
+    public bool DropToWorld; // CorvaxGoob - bypass container insert
+}

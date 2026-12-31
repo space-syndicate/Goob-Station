@@ -7,6 +7,7 @@ using Content.Shared.Examine;
 using Content.Shared.NodeContainer;
 using Content.Shared.NodeContainer.NodeGroups;
 using JetBrains.Annotations;
+using Robust.Shared.Map; // CorvaxGoob
 
 namespace Content.Server.NodeContainer.EntitySystems
 {
@@ -30,9 +31,31 @@ namespace Content.Server.NodeContainer.EntitySystems
             SubscribeLocalEvent<NodeContainerComponent, AnchorStateChangedEvent>(OnAnchorStateChanged);
             SubscribeLocalEvent<NodeContainerComponent, MoveEvent>(OnMoveEvent);
             SubscribeLocalEvent<NodeContainerComponent, ExaminedEvent>(OnExamine);
+            // CorvaxGoob-Start
+            SubscribeLocalEvent<PostGridSplitEvent>(OnGridSplit);
+            // CorvaxGoob-End
 
             _query = GetEntityQuery<NodeContainerComponent>();
         }
+
+        // CorvaxGoob-Start
+        private void OnGridSplit(ref PostGridSplitEvent args)
+        {
+            var affected = new HashSet<EntityUid> { args.OldGrid, args.Grid };
+            var query = EntityQueryEnumerator<NodeContainerComponent, TransformComponent>();
+
+            while (query.MoveNext(out _, out var container, out var xform))
+            {
+                if (xform.GridUid is not { } gridUid || !affected.Contains(gridUid))
+                    continue;
+
+                foreach (var node in container.Nodes.Values)
+                {
+                    _nodeGroupSystem.QueueReflood(node);
+                }
+            }
+        }
+        // CorvaxGoob-End
 
         public bool TryGetNode<T>(NodeContainerComponent component, string? identifier, [NotNullWhen(true)] out T? node) where T : Node
         {
@@ -65,7 +88,6 @@ namespace Content.Server.NodeContainer.EntitySystems
             node = null;
             return false;
         }
-
         public bool TryGetNodes<T1, T2>(
             Entity<NodeContainerComponent?> ent,
             string id1,
