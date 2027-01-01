@@ -51,6 +51,12 @@ public sealed partial class ClientStationRadioReceiverSystem : EntitySystem
         _volume = volume;
         foreach (var item in _audio)
         {
+            if (TerminatingOrDeleted(item))
+            {
+                _audio.Remove(item);
+                continue;
+            }
+
             ChangeGain(item, volume);
         }
     }

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using Content.Shared._CorvaxGoob.CCCVars;
+using Content.Shared._CorvaxGoob.CCCVars; //Corvax-Goob-Client-Music
 using Content.Shared.Audio.Jukebox;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
-using Robust.Shared.Audio.Components;
-using Robust.Shared.Configuration;
+using Robust.Shared.Audio.Components; //Corvax-Goob-Client-Music
+using Robust.Shared.Configuration; //Corvax-Goob-Client-Music
+using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Audio.Jukebox;
@@ -172,15 +173,8 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
 
         _volume = _configManager.GetCVar(CCCVars.EntityMusicVolume);
 
-
-        SubscribeLocalEvent<AudioComponent, ComponentRemove>(OnRemove);
         SubscribeLocalEvent<JukeboxComponent, ComponentStartup>(OnJukeboxStartup);
         SubscribeNetworkEvent<JukeboxStartPlaying>(OnJukeboxStartPlaying);
-    }
-
-    private void OnRemove(Entity<AudioComponent> ent, ref ComponentRemove args)
-    {
-        _audio.Remove(ent);
     }
 
     private void OnJukeboxStartup(Entity<JukeboxComponent> ent, ref ComponentStartup args)
@@ -203,6 +197,12 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         _volume = volume;
         foreach (var item in _audio)
         {
+            if (TerminatingOrDeleted(item))
+            {
+                _audio.Remove(item);
+                continue;
+            }
+
             ChangeGain(item, volume);
         }
     }
@@ -216,6 +216,7 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
 
     private void ChangeGain(EntityUid entity, float volume)
     {
+
         if (!TryComp<AudioComponent>(entity, out var audioComp))
             return;
 
