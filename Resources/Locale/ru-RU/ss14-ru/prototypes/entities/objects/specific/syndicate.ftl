@@ -35,7 +35,7 @@ ent-BaseUplinkRadio350TC = { ent-BaseUplinkRadio }
 ent-BaseUplinkRadioDebug = { ent-BaseUplinkRadio }
     .desc = { ent-BaseUplinkRadio.desc }
     .suffix = DEBUG, Аплинк Синдиката
-ent-BaseUplinkContractor = аплинк Наёмника
+ent-BaseUplinkContractor = аплинк контрактника
     .desc = Карманный терминал, дающий доступ к Гильдийскому магазину и доске заказов.
     .suffix = Пустой
 

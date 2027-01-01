@@ -5,5 +5,5 @@ ent-SuitStorageDetective = { ent-SuitStorageBase }
     .suffix = Детектив
     .desc = { ent-SuitStorageBase.desc }
 ent-SuitStorageHardsuitContractor = { ent-SuitStorageBase }
-    .suffix = Скафандр наёмника
+    .suffix = Скафандр контрактника
     .desc = { ent-SuitStorageBase.desc }

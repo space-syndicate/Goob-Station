@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Only starts on request of a contractor. The weight and the amount of players keep it away from event schedulers.
+- type: entity
+  parent: BaseGameRule
+  id: ContractorCommsBlackout
+  components:
+  - type: StationEvent
+    weight: 0
+    minimumPlayers: 10000
+    startAnnouncement: station-event-solar-flare-start-announcement
+    endAnnouncement: station-event-solar-flare-end-announcement
+    startAudio:
+      path: /Audio/_CorvaxGoob/Announcements/comms_blackout.ogg
+    announcersStartAudio:
+      Intern:
+        path: /Audio/_CorvaxGoob/Announcements/Announcers/Intern/comms_blackout.ogg
+    duration: 180
+    maxDuration: 300
+    eventType: Interference
+  - type: SolarFlareRule
+    affectedChannels:
+    - Common
+    - Command
+    - Engineering
+    - Medical
+    - Science
+    - Security
+    - Service
+    - Supply
+    - Legal

@@ -22,5 +22,5 @@ ent-ClothingOuterHardsuitVoxRaiderStealth = пустотный скафандр 
     .desc = Гладкий, чёрный костюм. Кажется, он очень тяжёлый, и у него есть хвост.
 ent-ClothingOuterHardsuitDetective = скафандр детектива
     .desc = Скафандр, изготовленный на заказ для Детектива. Смердит алкоголем и сигаретами.
-ent-ClothingOuterHardsuitContractor = скафандр Наёмника
+ent-ClothingOuterHardsuitContractor = скафандр контрактника
     .desc = Лёгкий скафандр со встроенными бронепластинами, обеспечивающий достойную защиту при сохранении мобильности.

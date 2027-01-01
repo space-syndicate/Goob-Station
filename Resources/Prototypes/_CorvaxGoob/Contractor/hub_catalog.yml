@@ -1,0 +1,233 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Goods for the reputation that contractors earn with completed contracts.
+
+# Sabotage
+
+- type: listing
+  id: ContractorHubReroll
+  name: contractor-shop-reroll-name
+  description: contractor-shop-reroll-desc
+  icon: { sprite: /Textures/_Goobstation/Objects/Devices/contractoruplink.rsi, state: icon }
+  productEvent: !type:ContractorRerollEvent
+  categories:
+  - ContractorSabotage
+  discountCategory: null
+  disableRefund: true
+  priority: 0
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 2
+
+- type: listing
+  id: ContractorHubBlackout
+  name: contractor-shop-blackout-name
+  description: contractor-shop-blackout-desc
+  icon: { sprite: /Textures/Structures/Power/apc.rsi, state: base }
+  productEvent: !type:ContractorSupportEvent
+    rule: PowerGridCheck
+    cooldown: 900
+  categories:
+  - ContractorSabotage
+  discountCategory: null
+  disableRefund: true
+  priority: 1
+  cost:
+    ContractorReputation: 2
+
+- type: listing
+  id: ContractorHubCommsBlackout
+  name: contractor-shop-comms-name
+  description: contractor-shop-comms-desc
+  icon: { sprite: /Textures/Objects/Devices/communication.rsi, state: radio }
+  productEvent: !type:ContractorSupportEvent
+    rule: ContractorCommsBlackout
+    cooldown: 600
+  categories:
+  - ContractorSabotage
+  discountCategory: null
+  disableRefund: true
+  priority: 2
+  cost:
+    ContractorReputation: 1
+
+# Equipment
+
+- type: listing
+  id: ContractorHubPartner
+  name: contractor-shop-partner-name
+  description: contractor-shop-partner-desc
+  productEntity: ContractorPartnerBeacon
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 3
+  cost:
+    ContractorReputation: 3
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ContractorHubPinpointer
+  name: contractor-shop-pinpointer-name
+  description: contractor-shop-pinpointer-desc
+  productEntity: ContractorPinpointer
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 4
+  cost:
+    ContractorReputation: 1
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 2
+
+- type: listing
+  id: ContractorHubFulton
+  name: contractor-shop-fulton-name
+  description: contractor-shop-fulton-desc
+  productEntity: BoxContractorFulton
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 5
+  cost:
+    ContractorReputation: 1
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ContractorHubModsuit
+  name: contractor-shop-modsuit-name
+  description: contractor-shop-modsuit-desc
+  productEntity: ClothingModsuitContractor
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 6
+  cost:
+    ContractorReputation: 4
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ContractorHubBaton
+  name: contractor-shop-baton-name
+  description: contractor-shop-baton-desc
+  productEntity: ContractorBaton
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 7
+  cost:
+    ContractorReputation: 2
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 2
+
+- type: listing
+  id: ContractorHubBatonCuffs
+  name: contractor-shop-baton-cuffs-name
+  description: contractor-shop-baton-cuffs-desc
+  productEntity: ContractorBatonUpgradeCuffs
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 8
+  cost:
+    ContractorReputation: 1
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ContractorHubBatonMute
+  name: contractor-shop-baton-mute-name
+  description: contractor-shop-baton-mute-desc
+  productEntity: ContractorBatonUpgradeMute
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 9
+  cost:
+    ContractorReputation: 2
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ContractorHubBatonFocus
+  name: contractor-shop-baton-focus-name
+  description: contractor-shop-baton-focus-desc
+  productEntity: ContractorBatonUpgradeFocus
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 10
+  cost:
+    ContractorReputation: 1
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ContractorHubBatonAntidrop
+  name: contractor-shop-baton-antidrop-name
+  description: contractor-shop-baton-antidrop-desc
+  productEntity: ContractorBatonUpgradeAntidrop
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 11
+  cost:
+    ContractorReputation: 1
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+# Souvenirs
+
+- type: listing
+  id: ContractorHubFlippo
+  name: contractor-shop-flippo-name
+  description: contractor-shop-flippo-desc
+  productEntity: ContractorFlippo
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 12
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:ContractorCompletedCondition
+
+- type: listing
+  id: ContractorHubBalloon
+  name: contractor-shop-balloon-name
+  description: contractor-shop-balloon-desc
+  productEntity: BalloonContractor
+  categories:
+  - ContractorEquipment
+  discountCategory: null
+  disableRefund: true
+  priority: 13
+  cost:
+    ContractorReputation: 12
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:ContractorCompletedCondition
+    difficulty: ContractorHard

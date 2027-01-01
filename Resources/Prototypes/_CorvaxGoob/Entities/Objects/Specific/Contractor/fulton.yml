@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: stack
+  id: ContractorFulton
+  name: stack-contractor-fulton
+  icon:
+    sprite: /Textures/_CorvaxGoob/Objects/Specific/Contractor/fulton.rsi
+    state: icon
+  spawn: ContractorFulton1
+  maxCount: 3
+
+- type: entity
+  parent: [ Fulton, BaseSyndicateContraband ]
+  id: ContractorFulton
+  name: black fulton
+  description: An extraction pack that works even indoors and can lift people. Has to be linked to a beacon first.
+  suffix: Full
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Specific/Contractor/fulton.rsi
+    state: icon
+  - type: Stack
+    stackType: ContractorFulton
+    count: 3
+  - type: Fulton
+    whitelist:
+      components:
+      - Item
+      - Anchorable
+      - MobState
+
+- type: entity
+  parent: ContractorFulton
+  id: ContractorFulton1
+  suffix: One
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: [ BoxCardboard, BaseSyndicateContraband ]
+  id: BoxContractorFulton
+  name: contractor extraction kit
+  description: A box with black fultons and a beacon for them.
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Specific/Contractor/extraction_kit.rsi
+    layers:
+    - state: icon
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ContractorFulton
+        - id: FultonBeacon

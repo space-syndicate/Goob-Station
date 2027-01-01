@@ -203,7 +203,7 @@ ghost-role-information-sentientanimal-rules = Вы — [color={ role-type-sentie
                                               Вам разрешено помнить общие знания об игре. Например, как готовить, использовать предметы и т.п.
                                               Вам категорически [color=red]ЗАПРЕЩЕНО[/color] помнить имя, внешний вид, и прочее своего прошлого персонажа.
 
-ghost-role-information-contractor-name = Наёмник Синдиката
-ghost-role-information-contractor-token = Наёмник Синдиката (Токен)
+ghost-role-information-contractor-name = Контрактник Синдиката
+ghost-role-information-contractor-token = Контрактник Синдиката (Токен)
 ghost-role-information-contractor-description = Берите... пассажира?..
-contractor-role-greeting = Вы — [color=#611b2b]Наёмник Синдиката[/color], охотник за головами. Вам необходимо похитить цель со станции, живой или мёртвой.
+contractor-role-greeting = Вы — [color=#611b2b]Контрактник Синдиката[/color], охотник за головами. Вам необходимо похитить цель со станции, живой или мёртвой.

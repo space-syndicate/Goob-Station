@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: [ PinpointerBase, BaseSyndicateContraband ]
+  id: ContractorPinpointer
+  name: contract pinpointer
+  description: A tracking device that points at the target of your active contract. Obeys only its owner and is not very accurate.
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Devices/contractorpinpointer.rsi
+    layers:
+    - state: pinpointer-contractor
+      map: ["enum.PinpointerLayers.Base"]
+    - state: pinonnull
+      map: ["enum.PinpointerLayers.Screen"]
+      shader: unshaded
+      visible: false
+  - type: Icon
+    sprite: _Goobstation/Objects/Devices/contractorpinpointer.rsi
+    state: pinpointer-contractor
+  - type: Item
+    sprite: _Goobstation/Objects/Devices/contractorpinpointer.rsi
+  - type: Pinpointer
+    canEmag: false
+    precision: 0.4
+    reachedDistance: 4
+  - type: ContractorPinpointer

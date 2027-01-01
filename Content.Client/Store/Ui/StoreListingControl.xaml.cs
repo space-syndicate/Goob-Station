@@ -24,6 +24,7 @@ public sealed partial class StoreListingControl : Control
     private readonly bool _hasBalance;
     private readonly string _price;
     private readonly string _discount;
+    private string? _name; // CorvaxGoob-Contractor
     public StoreListingControl(ListingDataWithCostModifiers data, string price, string discount, bool hasBalance, Texture? texture = null)
     {
         IoCManager.InjectDependencies(this);
@@ -36,7 +37,7 @@ public sealed partial class StoreListingControl : Control
         _price = price;
         _discount = discount;
 
-        StoreItemName.Text = ListingLocalisationHelpers.GetLocalisedNameOrEntityName(_data, _prototype);
+        UpdateName(); // CorvaxGoob-Contractor
         StoreItemDescription.SetMessage(ListingLocalisationHelpers.GetLocalisedDescriptionOrEntityDescription(_data, _prototype));
 
         UpdateBuyButtonText();
@@ -82,7 +83,13 @@ public sealed partial class StoreListingControl : Control
             name += Loc.GetString("store-ui-button-out-of-stock");
         }
 
-        StoreItemName.Text = name;
+        // CorvaxGoob-Contractor-Start: setting the message makes the label measure itself again
+        if (_name == name)
+            return;
+
+        _name = name;
+        StoreItemName.SetMessage(name);
+        // CorvaxGoob-Contractor-End
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
