@@ -2,7 +2,7 @@
 
 - type: marking
   id: CatEars
-  bodyPart: Special
+  bodyPart: HeadTop # CorvaxGoob: no body has the Special layer
   markingCategory: Special
   speciesRestriction: [Human, Dwarf] # CorvaxGoob-Sponsors
   sponsorOnly: true # CorvaxGoob-Sponsors
