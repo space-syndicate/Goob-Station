@@ -6,7 +6,6 @@ using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Shared.Audio.Components; //Corvax-Goob-Client-Music
 using Robust.Shared.Configuration; //Corvax-Goob-Client-Music
-using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Audio.Jukebox;
