@@ -1,13 +1,23 @@
+# SPDX-FileCopyrightText: 2021 20kdc <asdd2808@gmail.com>
+# SPDX-FileCopyrightText: 2021 DrSmugleaf <DrSmugleaf@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2021 Galactic Chimp <63882831+GalacticChimp@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2022 EmoGarbage404 <98561806+EmoGarbage404@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2022 Morb <14136326+Morb0@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2023 Vera Aguilera Puerto <6766154+Zumorica@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2025 Aiden <28298836+Aidenkrz@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2025 Aiden <aiden@djkraz.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # InstrumentComponent
 instrument-component-finger-cramps-light-message = Ваши пальцы начинает немного сводить судорогой!
 instrument-component-finger-cramps-serious-message = Ваши пальцы свело судорогой!
 instrument-component-finger-cramps-max-message = Ваши пальцы сводит судорогой от игры!
-instruments-component-menu-no-midi-support =
-    Поддержка MIDI в настоящее время
-    не доступна в вашей системе.
-    Если вы на Linux, вам может потребоваться установить
-    FluidSynth или пакет разработки
-    для FluidSynth.
+instruments-component-menu-no-midi-support = Поддержка MIDI в настоящее время
+                                             не доступна в вашей системе.
+                                             Если вы на Linux, вам может потребоваться установить
+                                             FluidSynth или пакет разработки
+                                             для FluidSynth.
 instruments-component-menu-input-button = MIDI-ввод
 instruments-component-menu-band-button = Присоединиться к группе
 instruments-component-menu-play-button = Воспроизвести MIDI-файл
@@ -20,12 +30,14 @@ instruments-component-channels-menu = Выбор MIDI-канала
 instrument-component-channel-name = MIDI-канал { $number }
 instruments-component-channels-all-button = Все
 instruments-component-channels-clear-button = Очистить
-# SwappableInstrumentComponent
 instruments-component-channels-track-names-toggle = Показать название трека
 instruments-component-channels-single = { $channel } { $name }
 instruments-component-channels-multi = { $channel } { $name } ({ $other })
+
+
 # SwappableInstrumentComponent
 swappable-instrument-component-style-set = Установить стиль "{ $style }"
+
 instruments-component-menu-midi-channel-acoustic-grand-piano = Акустический рояль
 instruments-component-menu-midi-channel-bright-acoustic-piano = Яркое акустическое фортепиано
 instruments-component-menu-midi-channel-electric-grand-piano = Электрический рояль
