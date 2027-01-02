@@ -16,11 +16,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <GuideEntityEmbed Entity="ClothingMaskBreathMedical" Caption="любое дыхательное устройство"/>
 </Box>
 
-Также необходимо надевать защитное снаряжение — маску и перчатки, чтобы предотвратить заражение пациента.
+Dirty hands, tools and rooms give your patients infections. Wear a fresh mask and gloves, use sterile tools, and read [textlink="Infection Control" link="InfectionControl"] before your first operation.
 
 <Box>
-<GuideEntityEmbed Entity="ClothingMaskSterile" Caption="любая маска"/>
-<GuideEntityEmbed Entity="ClothingHandsGlovesNitrile" Caption="любые перчатки"/>
+<GuideEntityEmbed Entity="ClothingMaskSterile" Caption="any mask"/>
+<GuideEntityEmbed Entity="ClothingHandsGlovesNitrile" Caption="any gloves"/>
 </Box>
 
 ## Начало работы

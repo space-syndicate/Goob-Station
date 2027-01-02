@@ -3,6 +3,7 @@
 using Content.Server.Fluids.Components;
 using Content.Shared._Funkystation.WallStains; // Goob
 using Content.Server.Spreader;
+using Content.Goobstation.Shared.Splatter; // Goob
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
@@ -444,6 +445,12 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         if (solution.Volume == 0)
             return false;
 
+        var splashEv = new SplashSpillEvent(entity, coordinates, solution); // Goob
+        RaiseLocalEvent(ref splashEv); // Goob
+
+        if (solution.Volume == 0) // Goob
+            return false; // Goob
+
         var spilled = solution.SplitSolution(solution.Volume);
         var targets = new List<EntityUid>();
         var reactive = new HashSet<Entity<ReactiveComponent>>();
@@ -559,6 +566,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         var anchored = _map.GetAnchoredEntitiesEnumerator(gridId, mapGrid, tileRef.GridIndices);
         var puddleQuery = GetEntityQuery<PuddleComponent>();
         var sparklesQuery = GetEntityQuery<EvaporationSparkleComponent>();
+        var splatterQuery = GetEntityQuery<SplatterComponent>(); // Goob
 
         while (anchored.MoveNext(out var ent))
         {
@@ -571,6 +579,11 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
             if (!puddleQuery.TryGetComponent(ent, out var puddle))
                 continue;
+
+            // Corvax-Next-Footprints-Start
+            if (splatterQuery.HasComp(ent)) // Goob
+                continue;
+            // Corvax-Next-Footprints-End
 
             if (TryAddSolution(ent.Value, solution.SplitSolution(solution.Volume), sound, puddleComponent: puddle)) // goobstation
             {
@@ -606,11 +619,17 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         var anc = _map.GetAnchoredEntitiesEnumerator(tile.GridUid, grid, tile.GridIndices);
         var puddleQuery = GetEntityQuery<PuddleComponent>();
+        var splatterQuery = GetEntityQuery<SplatterComponent>(); // Goob
 
         while (anc.MoveNext(out var ent))
         {
             if (!puddleQuery.HasComponent(ent.Value))
                 continue;
+
+            // Corvax-Next-Footprints-Start
+            if (splatterQuery.HasComponent(ent.Value)) // Goob
+                continue;
+            // Corvax-Next-Footprints-End
 
             puddleUid = ent.Value;
             return true;

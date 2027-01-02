@@ -8,6 +8,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Продемонстрируйте свежесть своих ингредиентов, подавая их с подходящими заправками и приправами, чтобы раскрыть их вкус в полной мере.
 
-<GuideMicrowaveGroupEmbed Group="Salad"/>
+<GuideMealGroupEmbed Group="Salad"/>
 
 </Document>

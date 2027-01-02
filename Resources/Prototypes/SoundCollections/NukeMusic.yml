@@ -6,16 +6,19 @@
     - /Audio/StationEvents/running_out.ogg
     - /Audio/StationEvents/countdown.ogg
     - /Audio/StationEvents/sound_station_14.ogg
-    
+
     # Goobstation
     - /Audio/StationEvents/blatantly_nuclear.ogg
-    - /Audio/StationEvents/last_call.ogg
-    - /Audio/StationEvents/tansume.ogg
-    - /Audio/StationEvents/sponsored-by-syndicate.ogg
-    - /Audio/StationEvents/EphedrineOverdose.ogg
+    - /Audio/_Goobstation/StationEvents/last_call.ogg
+    - /Audio/_Goobstation/StationEvents/tansume.ogg
+    - /Audio/_Goobstation/StationEvents/sponsored-by-syndicate.ogg
+    - /Audio/_Goobstation/StationEvents/EphedrineOverdose.ogg
 
-   # CorvaxGoob
+    # CorvaxGoob
     - /Audio/_CorvaxGoob/StationEvents/level.ogg # CorvaxGoob-NukeMusic
     - /Audio/_CorvaxGoob/StationEvents/nuclearoperations.ogg
     - /Audio/_CorvaxGoob/StationEvents/nuclearremake_infil.ogg
     - /Audio/_CorvaxGoob/StationEvents/nuclearremake_def.ogg
+
+    # Goobmas
+    - /Audio/_Goobstation/StationEvents/nukemass.ogg

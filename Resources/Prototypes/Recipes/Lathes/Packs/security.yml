@@ -20,6 +20,9 @@
   - BoxShotgunPractice
   - BoxShotgunFlare #CorvaxGoob: add box
   # - MagazineBoxLightRiflePractice # Goobstation - remove light rifle
+  - MagazineShotgun
+  - MagazineShotgunEmpty
+  - MagazineShotgunSlug
   - MagazineBoxMagnumPractice
   - MagazineBoxPistolPractice
   - MagazineBoxRiflePractice

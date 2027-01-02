@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using Content.Client.Cargo.UI;
+using Content.Goobstation.Shared.Economy; // Goob
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
@@ -11,6 +12,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using static Content.Shared.Cargo.SharedCargoSystem; // CorvaxGoob
 using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.Cargo.BUI
@@ -125,6 +127,15 @@ namespace Content.Client.Cargo.BUI
                 }
             };
 
+            _orderMenu.PrepayButton.Visible = !EntMan.HasComponent<PersonalOrderConsoleComponent>(Owner) // Goob
+                && EntMan.TryGetComponent<CargoOrderConsoleComponent>(Owner, out var console) // CorvaxGoob
+                && console.Mode != CargoOrderConsoleMode.PrintSlip;
+            _orderMenu.PrepayButton.OnPressed += _ => // Goob
+            {
+                if (AddOrder(true))
+                    _orderMenu.Close();
+            };
+
             _menu.OnAccountAction += (account, amount) =>
             {
                 SendMessage(new CargoConsoleWithdrawFundsMessage(account, amount));
@@ -174,7 +185,9 @@ namespace Content.Client.Cargo.BUI
 
             OrderCapacity = cState.Capacity;
             OrderCount = cState.Count;
-            BankBalance = _cargoSystem.GetBalanceFromAccount(station, orderConsole.Account);
+            BankBalance = EntMan.TryGetComponent<StationBankAccountComponent>(station, out var bank) // CorvaxGoob-Edit
+                ? _cargoSystem.GetBalanceFromAccount((station, bank), GoobResolveAccount(bank, orderConsole.Account))
+                : 0;
 
             AccountName = cState.Name;
 
@@ -185,6 +198,12 @@ namespace Content.Client.Cargo.BUI
 
             _menu?.UpdateStation(station);
             Populate(cState.Orders);
+        }
+
+        protected override void ReceiveMessage(BoundUserInterfaceMessage message) // Goob
+        {
+            if (message is PersonalOrderBalanceMessage balance)
+                _menu?.GoobSetPersonalBalance(balance);
         }
 
         protected override void Dispose(bool disposing)
@@ -198,7 +217,7 @@ namespace Content.Client.Cargo.BUI
             _orderMenu?.Dispose();
         }
 
-        private bool AddOrder()
+        private bool AddOrder(bool goobPrepay = false) // Goob
         {
             // CorvaxGoob-CargoFeatures
             if (!EntMan.TryGetComponent<CargoOrderConsoleComponent>(Owner, out var orderConsole))
@@ -216,7 +235,7 @@ namespace Content.Client.Cargo.BUI
                 _orderMenu?.Note.Text == "" ? null : _orderMenu?.Note.Text, // CorvaxGoob-CargoFeatures
                 _product?.ID ?? "",
                 orderAmt,
-                _orderMenu?.ToggleDepartmentSecureCrate.Pressed ?? false)); // CorvaxGoob-CargoFeatures
+                _orderMenu?.ToggleDepartmentSecureCrate.Pressed ?? false) { GoobPrepay = goobPrepay }); // CorvaxGoob-CargoFeatures
 
             return true;
         }

@@ -1,7 +1,7 @@
-ent-FoodPizzaCrust = корочка пиццы
+ent-FoodPizzaCrustCorvax = корочка пиццы
     .desc = Пицца без начинки — просто тесто с амбициями.
 ent-FoodCottonPizzaCrust = хлопковая корочка пиццы
-    .desc = { ent-FoodPizzaCrust }
+    .desc = { ent-FoodPizzaCrustCorvax }
 ent-FoodPizzaPyrotton = пирохлопковая пицца
     .desc = Плоское хлопковое тесто с пирохлопковой начинкой. Невероятно.
 ent-FoodPizzaPyrottonSlice = кусок пирохлопковой пиццы

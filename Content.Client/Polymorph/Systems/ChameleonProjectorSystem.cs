@@ -64,6 +64,7 @@ public sealed class ChameleonProjectorSystem : SharedChameleonProjectorSystem
 
         var dest = EnsureComp<SpriteComponent>(ent);
         _sprite.CopySprite(src, (ent.Owner, dest));
+        _sprite.ClearPostShaders(dest); // Goob
     }
 
     private void OnShutdown(Entity<ChameleonDisguisedComponent> ent, ref ComponentShutdown args)

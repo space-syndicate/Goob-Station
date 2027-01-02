@@ -89,6 +89,7 @@
       - NanoTaskCartridge
       - NewsReaderCartridge
       - NanoChatCartridge # DeltaV
+      - BankCartridge # Goobstation
     cartridgeSlot:
       priority: -1
       name: device-pda-slot-component-slot-name-cartridge
@@ -172,6 +173,7 @@
     - NewsReaderCartridge
     - WantedListCartridge
     - NanoChatCartridge # DeltaV
+    - BankCartridge # Goobstation
 
 - type: entity
   parent: BasePDA
@@ -187,6 +189,7 @@
       - NewsReaderCartridge
       - MedTekCartridge
       - NanoChatCartridge # DeltaV
+      - BankCartridge # Goobstation
 
 - type: entity
   parent: BasePDA
@@ -503,6 +506,7 @@
     - NewsReaderCartridge
     - AstroNavCartridge
     - NanoChatCartridge # DeltaV
+    - BankCartridge # Goobstation
 
 - type: entity
   parent: BasePDA
@@ -549,6 +553,7 @@
       - NewsReaderCartridge
       - AstroNavCartridge
       - NanoChatCartridge # DeltaV
+      - BankCartridge # Goobstation
 
 - type: entity
   parent: BasePDA
@@ -646,6 +651,15 @@
   components:
   - type: Pda
     id: JanitorIDCard
+  - type: CartridgeLoader # Goobstation edit
+    preinstalled:
+    - CrewManifestCartridge
+    - NotekeeperCartridge
+    - NanoTaskCartridge
+    - NewsReaderCartridge
+    - NanoChatCartridge
+    - BankCartridge # Goob
+    - JanitorMapCartridge # Goobstation janitor map cartridge
   - type: Appearance
     appearanceDataInit:
      enum.PdaVisuals.PdaType:
@@ -900,6 +914,7 @@
     - WantedListCartridge
     - LogProbeCartridge
     - NanoChatCartridge # DeltaV
+    - BankCartridge # Goobstation
 
 - type: entity
   parent: BaseSecurityPDA
@@ -963,6 +978,7 @@
     state: pda-centcom
   - type: CartridgeLoader
     uiKey: enum.PdaUiKey.Key
+    diskSpace: 10 # Goob
     preinstalled:
       - CrewManifestCartridge
       - NotekeeperCartridge
@@ -973,6 +989,7 @@
       - LogProbeCartridge
       - AstroNavCartridge
       - NanoChatCartridge # DeltaV
+      - BankCartridge # Goob
 
 - type: entity
   parent: CentcomPDA
@@ -1123,6 +1140,7 @@
       - NotekeeperCartridge
       - NanoTaskCartridge
       - NanoChatCartridge # DeltaV
+      - BankCartridge # Goobstation
 
 - type: entity
   parent: [ SyndiPDA, BaseSyndicateContraband ]
@@ -1161,6 +1179,7 @@
       - NotekeeperCartridge
       - NanoTaskCartridge
       - MedTekCartridge
+      - BankCartridge # Goobstation
 
 - type: entity
   parent: [ SyndiOperativePDA, BaseSyndicateContraband ]
@@ -1364,6 +1383,7 @@
     - WantedListCartridge
     - LogProbeCartridge
     - NanoChatCartridge # DeltaV
+    - BankCartridge # Goobstation
 
 - type: entity
   parent: BaseMedicalPDA
@@ -1393,6 +1413,7 @@
     - WantedListCartridge
     - MedTekCartridge
     - NanoChatCartridge # DeltaV
+    - BankCartridge # Goobstation
 
 - type: entity
   parent: ClownPDA
@@ -1558,6 +1579,7 @@
       - NanoTaskCartridge
       - MedTekCartridge
       - NanoChatCartridge # DeltaV
+      - BankCartridge # Goobstation
 
 - type: entity
   parent: [BasePDA, SelectableLock]
