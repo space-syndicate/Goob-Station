@@ -6,14 +6,24 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Funkystation.Clothing.Components;
 
-/// <summary>
-/// Gives the wearer an action to toggle this item's <see cref="SubFloor.TrayScannerComponent"/>.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+// CorvaxGoob-Start
+public enum TrayScannerMode : byte
+{
+    TrayScanner,
+    EyeProtection
+}
+// CorvaxGoob-End
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)] // CorvaxGoob
 public sealed partial class TrayScannerToggleComponent : Component
 {
+    // CorvaxGoob-Start
     [DataField]
-    public EntProtoId Action = "ActionToggleTrayScanner";
+    public EntProtoId ScannerAction = "ActionToggleTrayScanner";
+
+    [DataField]
+    public EntProtoId WeldingAction = "ActionToggleWelding";
+    // CorvaxGoob-End
 
     [DataField, AutoNetworkedField]
     public EntityUid? ActionEntity;
@@ -26,6 +36,11 @@ public sealed partial class TrayScannerToggleComponent : Component
 
     [DataField]
     public SoundSpecifier? SoundOff;
+
+    // CorvaxGoob-Start
+    [DataField, AutoNetworkedField]
+    public TrayScannerMode CurrentMode = TrayScannerMode.EyeProtection; 
+    // CorvaxGoob-End
 }
 
 public sealed partial class ToggleTrayScannerEvent : InstantActionEvent;
