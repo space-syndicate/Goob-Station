@@ -53,3 +53,14 @@ gun-speedloader-empty = Speedloader empty
 # GunSpreadModifier
 examine-gun-spread-modifier-reduction = The spread has been reduced by [color=yellow]{$percentage}%[/color].
 examine-gun-spread-modifier-increase = The spread has been increased by [color=yellow]{$percentage}%[/color].
+
+gun-examine-detail-verb = Stats
+gun-examine-projectile-speed = Projectile speed: {$value} m/s
+gun-examine-min-angle = Min spread: {$value}°
+gun-examine-max-angle = Max spread: {$value}°
+gun-examine-angle-increase = Spread increase per shot: {$value}°
+gun-examine-angle-decay = Spread recovery: {$value}°/s
+gun-examine-fire-rate = Fire rate: {$value} shots/s
+gun-examine-shots-per-burst = Shots per burst: {$value}
+gun-examine-burst-fire-rate = Burst fire rate: {$value} shots/s
+gun-examine-burst-cooldown = Burst cooldown: {$value} s

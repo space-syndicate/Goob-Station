@@ -59,3 +59,14 @@ examine-gun-spread-modifier-increase = Разброс был увеличен н
 gun-set-fire-mode-examine = Установлен в [color=yellow]{ $mode }[/color].
 
 gun-set-fire-mode-popup = Изменён на { $mode }
+
+gun-examine-detail-verb = Характеристики
+gun-examine-projectile-speed = Скорость снаряда: {$value} м/с
+gun-examine-min-angle = Минимальный разброс: {$value}°
+gun-examine-max-angle = Максимальный разброс: {$value}°
+gun-examine-angle-increase = Рост разброса за выстрел: {$value}°
+gun-examine-angle-decay = Восстановление разброса: {$value}°/с
+gun-examine-fire-rate = Скорострельность: {$value} выстр./с
+gun-examine-shots-per-burst = Выстрелов в очереди: {$value}
+gun-examine-burst-fire-rate = Скорострельность очереди: {$value} выстр./с
+gun-examine-burst-cooldown = Перезарядка между очередями: {$value} с
