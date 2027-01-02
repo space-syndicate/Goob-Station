@@ -76,7 +76,7 @@
       sprite: _CorvaxGoob/Clothing/Uniforms/Jumpsuit/centcom_admiral.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: [ClothingUniformBase, ClothingUniformFoldableBase]
   id: ClothingUniformJumpsuitCapTurtleneck
   name: captain's turtleneck
   description: True captain's turtleneck.
