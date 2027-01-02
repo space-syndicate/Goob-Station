@@ -203,4 +203,10 @@ public sealed class CCCVars
 
     public static readonly CVarDef<bool> OldLobby =
         CVarDef.Create("lobby.old", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Громкость музыки от игровых объектов для клиентов
+    /// </summary>
+    public static readonly CVarDef<float> EntityMusicVolume =
+        CVarDef.Create("audio.enity_music_volume", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

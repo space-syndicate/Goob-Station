@@ -80,3 +80,10 @@ public enum JukeboxVisualLayers : byte
 {
     Base
 }
+
+//Corvax-Goob-Client-Music
+[Serializable, NetSerializable]
+public sealed class JukeboxStartPlaying(NetEntity audioSource) : EntityEventArgs
+{
+    public NetEntity AudioSource = audioSource;
+}

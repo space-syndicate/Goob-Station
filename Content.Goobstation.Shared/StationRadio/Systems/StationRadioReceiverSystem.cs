@@ -1,9 +1,12 @@
 using Content.Goobstation.Shared.StationRadio.Components;
 using Content.Goobstation.Shared.StationRadio.Events;
+using Content.Shared._CorvaxGoob.CCCVars;
+using Content.Shared.Audio.Jukebox;
 using Content.Shared.Interaction;
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 
 namespace Content.Goobstation.Shared.StationRadio.Systems;
 
@@ -11,6 +14,7 @@ public sealed partial class StationRadioReceiverSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -46,6 +50,7 @@ public sealed partial class StationRadioReceiverSystem : EntitySystem
     private void OnMediaPlayed(EntityUid uid, StationRadioReceiverComponent comp, StationRadioMediaPlayedEvent args)
     {
         var audio = _audio.PlayPredicted(args.MediaPlayed, uid, uid, comp.DefaultParams);
+
         if (audio != null && _power.IsPowered(uid) && comp.Active)
             comp.SoundEntity = audio.Value.Entity;
         else if (audio != null && !_power.IsPowered(uid) || !comp.Active && audio != null)
@@ -53,6 +58,11 @@ public sealed partial class StationRadioReceiverSystem : EntitySystem
             comp.SoundEntity = audio.Value.Entity;
             _audio.SetGain(comp.SoundEntity, 0);
         }
+
+        //Corvax-Goob-Client-Music-Start
+        var ev = new JukeboxStartPlaying(GetNetEntity(comp.SoundEntity!.Value));
+        RaiseNetworkEvent(ev);
+        //Corvax-Goob-Client-Music-End
     }
 
     private void OnMediaStopped(EntityUid uid, StationRadioReceiverComponent comp, StationRadioMediaStoppedEvent args)

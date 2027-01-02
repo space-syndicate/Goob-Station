@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Shared._CorvaxGoob.CCCVars; //Corvax-Goob-Client-Music
 using Content.Shared.Audio.Jukebox;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+using Robust.Shared.Audio.Components; //Corvax-Goob-Client-Music
+using Robust.Shared.Configuration; //Corvax-Goob-Client-Music
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Audio.Jukebox;
@@ -24,6 +27,10 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         SubscribeLocalEvent<JukeboxComponent, AfterAutoHandleStateEvent>(OnJukeboxAfterState);
 
         _protoManager.PrototypesReloaded += OnProtoReload;
+
+        //Corvax-Goob-Entity-Music-Start
+        AudioInitialize();
+        //Corvax-Goob-Entity-Music-end
     }
 
     public override void Shutdown()
@@ -50,6 +57,12 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
 
     private void OnJukeboxAfterState(Entity<JukeboxComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+
+        //Corvax-Goob-Entity-Music-Start
+        if (ent.Comp.AudioStream != null)
+            AddAudio(ent.Comp.AudioStream.Value, _volume);
+        //Corvax-Goob-Entity-Music-end
+
         if (!_uiSystem.TryGetOpenUi<JukeboxBoundUserInterface>(ent.Owner, JukeboxUiKey.Key, out var bui))
             return;
 
@@ -145,4 +158,69 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         _sprite.LayerSetAutoAnimated(sprite.AsNullable(), layer, true);
         _sprite.LayerSetRsiState(sprite.AsNullable(), layer, state);
     }
+
+    #region Corvax-Goob
+    [Dependency] private IConfigurationManager _configManager = default!;
+
+    private readonly HashSet<EntityUid> _audio = new();
+
+    private float _volume;
+
+    private void AudioInitialize()
+    {
+        Subs.CVar(_configManager, CCCVars.EntityMusicVolume, MusicCVarChanged, true);
+
+        _volume = _configManager.GetCVar(CCCVars.EntityMusicVolume);
+
+        SubscribeLocalEvent<JukeboxComponent, ComponentStartup>(OnJukeboxStartup);
+        SubscribeNetworkEvent<JukeboxStartPlaying>(OnJukeboxStartPlaying);
+    }
+
+    private void OnJukeboxStartup(Entity<JukeboxComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.AudioStream != null)
+        {
+            AddAudio(ent.Comp.AudioStream.Value, _volume);
+        }
+    }
+
+    private void OnJukeboxStartPlaying(JukeboxStartPlaying args)
+    {
+        var ent = GetEntity(args.AudioSource);
+
+        AddAudio(ent, _volume);
+    }
+
+    private void MusicCVarChanged(float volume)
+    {
+        _volume = volume;
+        foreach (var item in _audio)
+        {
+            if (TerminatingOrDeleted(item))
+            {
+                _audio.Remove(item);
+                continue;
+            }
+
+            ChangeGain(item, volume);
+        }
+    }
+
+    private void AddAudio(EntityUid ent, float volume)
+    {
+        _audio.Add(ent);
+
+        ChangeGain(ent, _volume);
+    }
+
+    private void ChangeGain(EntityUid entity, float volume)
+    {
+
+        if (!TryComp<AudioComponent>(entity, out var audioComp))
+            return;
+
+        audioComp.ClientGain = _volume;
+    }
+
+    #endregion
 }
