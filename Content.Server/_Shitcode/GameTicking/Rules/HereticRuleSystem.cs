@@ -19,6 +19,7 @@ using Robust.Server.GameObjects;
 using Content.Server.Popups;
 using Content.Shared.Roles.Components;
 using Content.Shared.Station.Components;
+using Content.Server.RoundEnd; // CorvaxGoob - heretic rebalance
 
 namespace Content.Server.GameTicking.Rules;
 
@@ -31,6 +32,8 @@ public sealed class HereticRuleSystem : GameRuleSystem<HereticRuleComponent>
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly IRobustRandom _rand = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private GameTicker _ticker = default!; // CorvaxGoob - heretic rebalance
+    [Dependency] private readonly RoundEndSystem _roundEnd = default!; // CorvaxGoob - heretic rebalance
 
     public static readonly SoundSpecifier BriefingSound =
         new SoundPathSpecifier("/Audio/_Goobstation/Heretic/Ambience/Antag/Heretic/heretic_gain.ogg");
@@ -136,4 +139,26 @@ public sealed class HereticRuleSystem : GameRuleSystem<HereticRuleComponent>
 
         args.Text = sb.ToString();
     }
+
+// CorvaxGoob - heretic rebalance start
+    public void SpawnERTOnAscension()
+    {
+        var query = QueryActiveRules();
+        while (query.MoveNext(out var ruleUid, out var activeRule, out _, out _))
+        {
+            if (!TryComp<HereticRuleComponent>(ruleUid, out var hereticRule))
+                continue;
+
+            if (hereticRule.HasAHereticAscended)
+                continue;
+
+            hereticRule.HasAHereticAscended = true;
+            _ticker.StartGameRule(hereticRule.ERTEvent);
+            break;
+        }
+
+
+        _roundEnd.RequestRoundEnd(null, false, cantRecall: true);
+    }
+// CorvaxGoob - heretic rebalance end
 }

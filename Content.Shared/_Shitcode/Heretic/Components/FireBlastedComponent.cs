@@ -26,7 +26,7 @@ public sealed partial class FireBlastedComponent : BaseSpriteOverlayComponent
     public float Accumulator;
 
     [DataField]
-    public int MaxBounces = 4;
+    public int MaxBounces = 8; // CorvaxGoob - heretic rebalance 4 => 8
 
     [DataField]
     public TimeSpan BeamTime = TimeSpan.FromSeconds(2);

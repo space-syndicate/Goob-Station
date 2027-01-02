@@ -82,6 +82,13 @@
   - type: ToggleableClothing
     clothingPrototypes:
       head: ClothingHeadHatHoodHereticAsh
+# CorvaxGoob - heretic rebalance start
+  - type: FireProtection
+    reduction: 1
+  - type: TemperatureProtection
+    heatingCoefficient: 0
+    coolingCoefficient: 0
+# CorvaxGoob - heretic rebalance end
 
 - type: entity
   parent: ClothingOuterArmorHeretic

@@ -53,22 +53,24 @@
     slots:
     - back
     - suitStorage
-  - type: SolutionContainerManager
-    solutions:
-      melee:
-        maxVol: 5
-  - type: MeleeChemicalInjector
-    transferAmount: 1
-    solution: melee
-  - type: RefillableSolution
-    solution: melee
-  - type: InjectableSolution
-    solution: melee
-  - type: SolutionInjectOnEmbed
-    transferAmount: 5 # Since it is shattered on hit - inject everything
-    solution: melee
-  - type: SolutionTransfer
-    maxTransferAmount: 5
+  # CorvaxGoob - heretic rebalance
+  # - type: SolutionContainerManager
+  #   solutions:
+  #     melee:
+  #       maxVol: 5
+  # - type: MeleeChemicalInjector
+  #   transferAmount: 1
+  #   solution: melee
+  # - type: RefillableSolution
+  #   solution: melee
+  # - type: InjectableSolution
+  #   solution: melee
+  # - type: SolutionInjectOnEmbed
+  #   transferAmount: 5 # Since it is shattered on hit - inject everything
+  #   solution: melee
+  # - type: SolutionTransfer
+  #   maxTransferAmount: 5
+  # CorvaxGoob - heretic rebalance
   - type: Wieldable
   - type: IncreaseDamageOnWield
     damage:

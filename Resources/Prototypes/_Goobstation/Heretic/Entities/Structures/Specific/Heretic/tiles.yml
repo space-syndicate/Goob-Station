@@ -26,7 +26,7 @@
   - type: TileEntityEffect
     effects:
     - !type:Flammable
-      fireProtectionPenetration: 0.5
+      fireProtectionPenetration: 1 # CorvaxGoob - heretic rebalance 0.5 => 1
       multiplier: 3.75
       multiplierOnExisting: 0.75
     - !type:Ignite

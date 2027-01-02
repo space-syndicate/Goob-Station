@@ -331,7 +331,10 @@ public sealed class ProtectiveBladeSystem : EntitySystem
         var direction = target - pos;
 
         var proj = Spawn(BladeProjecilePrototype, Transform(origin).Coordinates);
-        _gun.ShootProjectile(proj, direction, Vector2.Zero, origin, origin);
+        // CorvaxGoob - heretic rebalance start
+        var comp = EntityManager.GetComponent<ProtectiveBladesComponent>(origin);
+        _gun.ShootProjectile(proj, direction, Vector2.Zero, origin, origin, comp.ProjectileSpeed);
+        // CorvaxGoob - heretic rebalance
         if (targetEntity != EntityUid.Invalid)
             _gun.SetTarget(proj, targetEntity, out _);
 

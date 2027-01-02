@@ -96,6 +96,12 @@
     maxOccurrences: 1
   - type: LoadMapRule
     preloadedGrid: RetortShuttleChaplain
+# CorvaxGoob - heretic rebalance
+  - type: AlertLevelInterceptionRule
+    alertLevel: gamma
+    overrideAlert: true
+    locked: true
+# CorvaxGoob - heretic rebalance
 
 - type: entity
   parent: BaseUnknownShuttleRule
